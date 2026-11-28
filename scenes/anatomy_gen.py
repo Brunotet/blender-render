@@ -37,7 +37,11 @@ def _import(bpy, path):
     bpy.context.view_layer.objects.active = meshes[0]
     if len(meshes) > 1:
         bpy.ops.object.join()
-    return bpy.context.view_layer.objects.active
+    o = bpy.context.view_layer.objects.active
+    for c in list(o.users_collection):
+        c.objects.unlink(o)
+    bpy.context.scene.collection.objects.link(o)
+    return o
 
 def glb_builder(path, protos, rot):
     def build(bpy):
