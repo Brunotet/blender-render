@@ -97,6 +97,15 @@ def apply(an):
             bone, spec, b0 = an.ORGANS[name]
             an.ORGANS[name] = (bone, dict(spec, glb=True), glb_builder(path, [b0], rot))
         done.append(name)
+    _bo = an.build_anatomy
+    def _dbg(bpy, arm, prefix):
+        out = _bo(bpy, arm, prefix)
+        bpy.context.view_layer.update()
+        for n, objs in out.items():
+            for o in objs:
+                print('[gen] world', n, o.name, o.parent_bone, tuple(round(x, 3) for x in o.matrix_world.translation), flush=True)
+        return out
+    an.build_anatomy = _dbg
     for g, lst in list(an.GROUPS.items()):
         an.GROUPS[g] = [n for n in lst if n in an.ORGANS]
     an.GROUPS["all"] = sorted(an.ORGANS)
