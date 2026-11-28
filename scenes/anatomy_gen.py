@@ -43,7 +43,52 @@ def _import(bpy, path):
     bpy.context.scene.collection.objects.link(o)
     return o
 
-def glb_builder(path, protos, rot):
+
+def _fill_unseen(me, mirror):
+    """Image-to-3D leaves unseen sides near-white/grey. Repaint those vertices from the nearest
+    well-coloured vertex (optionally across the x mirror plane for symmetric organs)."""
+    from mathutils import kdtree
+    ca = me.color_attributes.active_color if me.color_attributes else None
+    if ca is None:
+        return 0
+    corner = ca.domain == "CORNER"
+    nv = len(me.vertices)
+    col = [None] * nv
+    if corner:
+        for l in me.loops:
+            col[l.vertex_index] = tuple(ca.data[l.index].color)
+    else:
+        for i in range(nv):
+            col[i] = tuple(ca.data[i].color)
+    def sat(c):
+        return max(c[:3]) - min(c[:3])
+    good = [i for i in range(nv) if sat(col[i]) >= 0.18]
+    bad = [i for i in range(nv) if sat(col[i]) < 0.18]
+    if len(good) < 50 or not bad:
+        return 0
+    kd = kdtree.KDTree(len(good))
+    for k, i in enumerate(good):
+        kd.insert(me.vertices[i].co, k)
+    kd.balance()
+    xs = [v.co.x for v in me.vertices]
+    cx = (min(xs) + max(xs)) / 2
+    new = {}
+    for i in bad:
+        co = me.vertices[i].co.copy()
+        if mirror:
+            co.x = 2 * cx - co.x
+        _, k, _ = kd.find(co)
+        new[i] = col[good[k]]
+    if corner:
+        for l in me.loops:
+            if l.vertex_index in new:
+                ca.data[l.index].color = new[l.vertex_index]
+    else:
+        for i, c in new.items():
+            ca.data[i].color = c
+    return len(new)
+
+def glb_builder(path, protos, rot, mirror=False):
     def build(bpy):
         proxies = [o for p in protos for o in p(bpy)]
         lo, hi = _box(proxies)
@@ -63,6 +108,7 @@ def glb_builder(path, protos, rot):
         me.transform(Matrix.Translation(ctr_t) @ Matrix.Scale(k, 4) @ Matrix.Translation(-ctr_g))
         for p in me.polygons:
             p.use_smooth = True
+        print('[gen] repainted', os.path.basename(path), _fill_unseen(me, mirror), 'of', len(me.vertices), flush=True)
         me.update()
         bpy.context.view_layer.update()
         print('[gen] bbox ctr', os.path.basename(path), tuple(round(sum(c[i] for c in o.bound_box) / 8, 3) for i in range(3)), flush=True)
@@ -89,7 +135,7 @@ def apply(an):
             protos = [an.ORGANS[n][2] for n in ("brain_l", "brain_r", "cerebellum", "brainstem")]
             for n in ("brain_r", "cerebellum", "brainstem"):
                 an.ORGANS.pop(n)
-            an.ORGANS["brain_l"] = (bone, dict(spec, glb=True), glb_builder(path, protos, rot))
+            an.ORGANS["brain_l"] = (bone, dict(spec, glb=True), glb_builder(path, protos, rot, True))
             an.GROUPS["brain"] = ["brain_l"]
         elif name == "heart":
             bone, spec, b0 = an.ORGANS["heart"]
