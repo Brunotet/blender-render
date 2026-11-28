@@ -144,7 +144,21 @@ def trellis_setup():
     if not os.path.isdir("/tmp/k/nvdiffrast"):
         sh("git clone https://github.com/NVlabs/nvdiffrast /tmp/k/nvdiffrast")
     env = dict(os.environ, TORCH_CUDA_ARCH_LIST="7.5", CUDA_HOME=os.environ.get("CUDA_HOME", "/usr/local/cuda"))
-    sh(ip + "--no-build-isolation /tmp/k/nvdiffrast", env=env)
+    log("torch cuda:", subprocess.run(VPY + " -c 'import torch;print(torch.__version__, torch.version.cuda)'", shell=True, capture_output=True, text=True).stdout)
+    ok = False
+    for tag, cmd in (("uv", ip + "--no-build-isolation /tmp/k/nvdiffrast"),
+                     ("uv-iso", ip + "/tmp/k/nvdiffrast"),
+                     ("pip", VPY + " -m pip install --no-build-isolation /tmp/k/nvdiffrast"),
+                     ("pth", "echo /tmp/k/nvdiffrast > $(" + VPY + " -c 'import site;print(site.getsitepackages()[0])')/nvdiffrast.pth")):
+        r = subprocess.run(cmd, shell=True, env=env, capture_output=True, text=True)
+        log("nvdiffrast", tag, "rc", r.returncode, (r.stdout + r.stderr)[-3000:])
+        if r.returncode == 0:
+            ok = True
+            break
+    if not ok:
+        raise RuntimeError("nvdiffrast install failed in all variants")
+    chk = subprocess.run(VPY + " -c 'import nvdiffrast.torch as d;print(d.__file__)'", shell=True, env=env, capture_output=True, text=True)
+    log("nvdiffrast import:", chk.returncode, (chk.stdout + chk.stderr)[-1500:])
 
 
 def triposr_setup():
