@@ -124,16 +124,18 @@ def glb_material(bpy, name, spec):
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     vc = nt.nodes.new("ShaderNodeVertexColor")
+    gm = nt.nodes.new("ShaderNodeGamma"); gm.inputs["Gamma"].default_value = 2.2
+    nt.links.new(vc.outputs["Color"], gm.inputs["Color"])
     dim = nt.nodes.new("ShaderNodeValue"); dim.name = "DIM"; dim.outputs[0].default_value = 1.0
     g = nt.nodes.new("ShaderNodeCombineColor")
     for i in range(3):
         nt.links.new(dim.outputs[0], g.inputs[i])
     mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1.0
-    nt.links.new(vc.outputs["Color"], mx.inputs[6]); nt.links.new(g.outputs[0], mx.inputs[7])
+    nt.links.new(gm.outputs["Color"], mx.inputs[6]); nt.links.new(g.outputs[0], mx.inputs[7])
     nt.links.new(mx.outputs[2], b.inputs["Base Color"])
     em = nt.nodes.new("ShaderNodeMix"); em.data_type = "RGBA"; em.blend_type = "MULTIPLY"; em.inputs[0].default_value = 1.0
-    em.inputs[7].default_value = (0.55, 0.55, 0.55, 1)
-    nt.links.new(vc.outputs["Color"], em.inputs[6]); nt.links.new(em.outputs[2], b.inputs["Emission Color"])
+    em.inputs[7].default_value = (0.3, 0.3, 0.3, 1)
+    nt.links.new(gm.outputs["Color"], em.inputs[6]); nt.links.new(em.outputs[2], b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 0.0
     b.inputs["Roughness"].default_value = spec.get("rough", 0.4)
     b.inputs["Subsurface Weight"].default_value = spec.get("sss", 0.0)
