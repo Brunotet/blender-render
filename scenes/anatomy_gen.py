@@ -63,6 +63,9 @@ def glb_builder(path, protos, rot):
         me.transform(Matrix.Translation(ctr_t) @ Matrix.Scale(k, 4) @ Matrix.Translation(-ctr_g))
         for p in me.polygons:
             p.use_smooth = True
+        me.update()
+        bpy.context.view_layer.update()
+        print('[gen] bbox ctr', os.path.basename(path), tuple(round(sum(c[i] for c in o.bound_box) / 8, 3) for i in range(3)), flush=True)
         o.name = os.path.basename(path)
         print('[gen] fitted', o.name, len(me.vertices), tuple(o.location), tuple(o.rotation_euler), tuple(o.scale), flush=True)
         return [o]
