@@ -10,5 +10,8 @@ for name, ent in spec["organs"].items():
     if os.path.getsize(dst) < 1000:
         sys.exit(f"FATAL: {dst} too small")
     man[name] = {"file": f"{name}.glb", "rot": ent.get("rot", [0, 0, 0])}
+    for k in ("holder", "replaces", "mirror"):
+        if k in ent:
+            man[name][k] = ent[k]
 json.dump(man, open("gen/organs/manifest.json", "w"))
 print("fetched", sorted(man))
