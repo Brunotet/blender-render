@@ -2,5 +2,10 @@
  "provenance": "FLUX.1-schnell (Apache-2.0) -> rembg isnet-general-use (Apache-2.0) -> TripoSR (MIT); outputs need no attribution",
  "organs": {
   "heart": {"release": "gpu-asset3d-9", "file": "asset_0.glb"},
-  "brain": {"release": "gpu-asset3d-9", "file": "asset_1.glb"}
+  "brain": {"release": "gpu-asset3d-9", "file": "asset_1.glb"},
+  "kidneys": {"release": "gpu-asset3d-10", "file": "asset_0.glb"},
+  "liver": {"release": "gpu-asset3d-11", "file": "asset_0.glb"},
+  "stomach": {"release": "gpu-asset3d-11", "file": "asset_1.glb"},
+  "lungs": {"release": "gpu-asset3d-11", "file": "asset_2.glb"},
+  "pancreas": {"release": "gpu-asset3d-11", "file": "asset_3.glb"}
  }}
