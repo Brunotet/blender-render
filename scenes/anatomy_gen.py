@@ -88,11 +88,13 @@ def _fill_unseen(me, mirror):
             ca.data[i].color = c
     return len(new)
 
-def glb_builder(path, protos, rot, mirror=False):
+def glb_builder(path, protos, rot, mirror=False, holder=None):
     def build(bpy):
         proxies = [o for p in protos for o in p(bpy)]
         lo, hi = _box(proxies)
         _drop(bpy, proxies)
+        if holder:
+            _TARGET[holder] = (lo.copy(), hi.copy())
         o = _import(bpy, path)
         me = o.data
         me.transform(o.matrix_world)          # bake import transform (Y-up -> Z-up already applied by importer)
@@ -117,6 +119,15 @@ def glb_builder(path, protos, rot, mirror=False):
         return [o]
     return build
 
+DEFAULTS = {
+    "brain": dict(holder="brain_l", replaces=["brain_l", "brain_r", "cerebellum", "brainstem"], mirror=True),
+    "heart": dict(holder="heart", replaces=["heart", "aorta", "vena_cava"]),
+    "kidneys": dict(holder="kidney_l", replaces=["kidney_l", "kidney_r"]),
+    "lungs": dict(holder="lung_l", replaces=["lung_l", "lung_r", "trachea"], mirror=True),
+}
+_TARGET = {}
+
+
 def apply(an):
     mf = os.path.join(GEN, "manifest.json")
     if not os.path.exists(mf):
@@ -125,42 +136,49 @@ def apply(an):
     done = []
     orig_mat = an.organ_material
     an.organ_material = lambda bpy, name, spec: glb_material(bpy, name, spec) if spec.get("glb") else orig_mat(bpy, name, spec)
+    remap = {}
     for name, ent in man.items():
         path = os.path.join(GEN, ent["file"])
         if not os.path.exists(path) or os.path.getsize(path) < 1000:
             raise RuntimeError(f"generated organ {name}: {path} missing/empty")
-        rot = ent.get("rot", [0, 0, 0])
-        if name == "brain":
-            bone, spec, b0 = an.ORGANS["brain_l"]
-            protos = [an.ORGANS[n][2] for n in ("brain_l", "brain_r", "cerebellum", "brainstem")]
-            for n in ("brain_r", "cerebellum", "brainstem"):
+        d = dict(DEFAULTS.get(name, dict(holder=name, replaces=[name])))
+        d.update({k: ent[k] for k in ("holder", "replaces", "mirror") if k in ent})
+        holder, replaces = d["holder"], d["replaces"]
+        for n in replaces:
+            if n not in an.ORGANS:
+                raise RuntimeError(f"generated organ {name}: unknown organ {n}")
+        bone, spec, _ = an.ORGANS[holder]
+        protos = [an.ORGANS[n][2] for n in replaces]
+        for n in replaces:
+            if n != holder:
                 an.ORGANS.pop(n)
-            an.ORGANS["brain_l"] = (bone, dict(spec, glb=True), glb_builder(path, protos, rot, True))
-            an.GROUPS["brain"] = ["brain_l"]
-        elif name == "heart":
-            bone, spec, b0 = an.ORGANS["heart"]
-            protos = [an.ORGANS[n][2] for n in ("heart", "aorta", "vena_cava")]
-            for n in ("aorta", "vena_cava"):
-                an.ORGANS.pop(n)
-            an.ORGANS["heart"] = (bone, dict(spec, glb=True), glb_builder(path, protos, rot))
-            an.GROUPS["heart"] = ["heart"]
-        else:
-            if name not in an.ORGANS:
-                raise RuntimeError(f"generated organ {name}: unknown organ")
-            bone, spec, b0 = an.ORGANS[name]
-            an.ORGANS[name] = (bone, dict(spec, glb=True), glb_builder(path, [b0], rot))
+                remap[n] = holder
+        an.ORGANS[holder] = (bone, dict(spec, glb=True), glb_builder(path, protos, ent.get("rot", [0, 0, 0]), d.get("mirror", False), holder))
         done.append(name)
     _bo = an.build_anatomy
-    def _dbg(bpy, arm, prefix):
+    def _guard(bpy, arm, prefix):
         out = _bo(bpy, arm, prefix)
         bpy.context.view_layer.update()
         for n, objs in out.items():
+            if n not in _TARGET:
+                continue
+            lo, hi = _TARGET[n]
             for o in objs:
-                print('[gen] world', n, o.name, o.parent_bone, tuple(round(x, 3) for x in o.matrix_world.translation), flush=True)
+                c = sum((o.matrix_world @ Vector(b) for b in o.bound_box), Vector()) / 8
+                tol = (hi - lo) * 0.75 + Vector((0.05, 0.05, 0.05))
+                ctr = (lo + hi) / 2
+                print('[gen] placed', n, tuple(round(x, 3) for x in c), 'target', tuple(round(x, 3) for x in ctr), flush=True)
+                if any(abs(c[i] - ctr[i]) > tol[i] for i in range(3)):
+                    raise RuntimeError(f"generated organ {n} displaced: world centre {tuple(c)} vs target {tuple(ctr)}")
         return out
-    an.build_anatomy = _dbg
+    an.build_anatomy = _guard
     for g, lst in list(an.GROUPS.items()):
-        an.GROUPS[g] = [n for n in lst if n in an.ORGANS]
+        new = []
+        for n in lst:
+            n = remap.get(n, n)
+            if n in an.ORGANS and n not in new:
+                new.append(n)
+        an.GROUPS[g] = new
     an.GROUPS["all"] = sorted(an.ORGANS)
     return done
 
