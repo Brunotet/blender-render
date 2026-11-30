@@ -2,6 +2,7 @@ import difflib, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GLB = os.path.join(HERE, "..", "assets", "ual", "Animation Library[Standard]", "Godot", "AnimationLibrary_Godot_Standard.glb")
+CROSSFADE = 6  # frames of overlapping blend between clips (no pops)
 DEFAULT_SHOTS = os.path.join(HERE, "shots", "demo.json")
 
 def clamp(x, a=0.0, b=1.0):
@@ -103,8 +104,10 @@ def build(bpy, fps):
             mesh.active_material = mat
         chars[c["id"]] = dict(root=root, arm=arm, mesh=mesh, cfg=c)
     sys.path.insert(0, HERE)
-    import anatomy, anatomy_gen
-    anatomy_gen.apply(anatomy)
+    import anatomy
+    if any(c.get("anatomy") for c in spec["characters"]):
+        import anatomy_gen
+        anatomy_gen.apply(anatomy)
     for cid, ch in chars.items():
         if ch["cfg"].get("anatomy"):
             ms = ch["mesh"]
@@ -120,38 +123,28 @@ def build(bpy, fps):
     n_frames = int(round(total_seconds(spec) * fps))
     sc.frame_start, sc.frame_end = 1, n_frames
 
-    for cid, ch in chars.items():
-        ad = ch["arm"].animation_data
-        idle = clip_actions["Idle_Loop"]
-        tr = ad.nla_tracks.new()
-        tr.name = "base_idle"
-        st = tr.strips.new("idle", 1, idle)
-        ln = max(idle.frame_range[1] - idle.frame_range[0], 1)
-        st.repeat = max(1.0, (n_frames) / ln)
-        st.extrapolation = "HOLD"
+    import posebake
+    clips_c = {n: posebake.Clip(a_) for n, a_ in clip_actions.items()}
+    segs = {cid: [] for cid in chars}
     t0 = 0.0
     bounds = set()
     moves = {cid: [] for cid in chars}
     for sh in spec["shots"]:
         for a in sh.get("actions", []):
-            ch = chars[a["char"]]
-            act = clip_actions[a["clip"]]
             start_f = 1 + int(round((t0 + a.get("at", 0)) * fps))
             dur_s = a.get("dur", sh["dur"] - a.get("at", 0))
             dur_f = max(2, int(round(dur_s * fps)))
-            ln = max(act.frame_range[1] - act.frame_range[0], 1) / a.get("speed", 1.0)
-            tr = ch["arm"].animation_data.nla_tracks.new()
-            tr.name = a["clip"]
-            st = tr.strips.new(a["clip"], start_f, act)
-            st.scale = 1.0 / a.get("speed", 1.0)
-            loop = a.get("loop", a["clip"].endswith("_Loop"))
-            st.repeat = max(1.0, dur_f / ln) if loop else 1.0
-            st.blend_in, st.blend_out = 0, 0
+            xf = min(a.get("blend", CROSSFADE), max(1, dur_f // 2))
+            segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clips_c[a["clip"]], speed=a.get("speed", 1.0),
+                                        loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf))
             bounds.add(start_f); bounds.add(start_f + dur_f)
-            st.extrapolation = "NOTHING"
             if "move" in a:
                 moves[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur_s, a["move"]))
         t0 += sh["dur"]
+    for cid, ch in chars.items():
+        poses = posebake.compose(sorted(segs[cid], key=lambda s: s["start"]), n_frames,
+                                 dict(clip=clips_c["Idle_Loop"], speed=1.0))
+        posebake.bake(bpy, ch["arm"], poses, f"baked_{cid}")
 
     sc["clip_boundaries"] = sorted(bounds)
 
