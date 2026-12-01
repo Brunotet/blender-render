@@ -159,9 +159,10 @@ def build(bpy, fps):
             ch["root"].animation_data_clear()
             ch["root"].parent = made[r["prop"]]
             ch["root"].matrix_parent_inverse = ch["root"].matrix_parent_inverse.Identity(4)
-            ch["root"].location = tuple(r.get("offset", [0, 0, 0]))
+            ps = made[r["prop"]].scale.x or 1.0     # prop was resized to fit: undo it so offset/scale are world metres
+            ch["root"].location = tuple(v / ps for v in r.get("offset", [0, 0, 0]))
             ch["root"].rotation_euler = (0, 0, math.radians(r.get("rot_z", 0)))
-            ch["root"].scale = tuple(r.get("scale", [1, 1, 1]))
+            ch["root"].scale = tuple(v / ps for v in r.get("scale", [1, 1, 1]))
 
     def mat(name, color, rough=0.8):
         m = bpy.data.materials.new(name)
