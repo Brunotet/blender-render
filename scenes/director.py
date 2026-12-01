@@ -42,7 +42,7 @@ def validate(spec, clips):
                     from anatomy import resolve; resolve([tg["organ"]])
                 except ValueError as e:
                     errs.append(f"shot {i}: {e}")
-        elif tg.get("char") not in ids and "point" not in tg:
+        elif tg.get("char") not in ids and "point" not in tg and "prop" not in tg:
             errs.append(f"shot {i}: camera.target needs a valid char or point")
         for a in sh.get("actions", []):
             if a.get("char") not in ids:
@@ -148,6 +148,21 @@ def build(bpy, fps):
 
     sc["clip_boundaries"] = sorted(bounds)
 
+    made = {}
+    if spec.get("props"):
+        import props
+        made = {p.name: p for p in props.apply(bpy, spec, fps, n_frames)}
+        for r in spec.get("rides", []):          # character rides a prop (e.g. drives a car)
+            if r["prop"] not in made:
+                raise ValueError(f"ride: unknown prop {r['prop']!r} (have {sorted(made)})")
+            ch = chars[r["char"]]
+            ch["root"].animation_data_clear()
+            ch["root"].parent = made[r["prop"]]
+            ch["root"].matrix_parent_inverse = ch["root"].matrix_parent_inverse.Identity(4)
+            ch["root"].location = tuple(r.get("offset", [0, 0, 0]))
+            ch["root"].rotation_euler = (0, 0, math.radians(r.get("rot_z", 0)))
+            ch["root"].scale = tuple(r.get("scale", [1, 1, 1]))
+
     def mat(name, color, rough=0.8):
         m = bpy.data.materials.new(name)
         m.use_nodes = True
@@ -175,7 +190,10 @@ def build(bpy, fps):
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
 
+    ridden = {r["char"] for r in spec.get("rides", [])}
     for cid, ch in chars.items():
+        if cid in ridden:
+            continue
         cfg = ch["cfg"]
         px, py, pz = cfg.get("pos", [0, 0, 0])
         yaw = math.radians(cfg.get("rot_z", 0))
@@ -241,6 +259,10 @@ def build(bpy, fps):
     def target_pos(tg):
         if "point" in tg:
             return mathutils.Vector(tg["point"])
+        if "prop" in tg:
+            if tg["prop"] not in made:
+                raise ValueError(f"camera target prop {tg['prop']!r} unknown (have {sorted(made)})")
+            return made[tg["prop"]].matrix_world.translation + mathutils.Vector(tg.get("offset", [0, 0, 0]))
         ch = chars[tg["char"]]
         off = mathutils.Vector(tg.get("offset", [0, 0, 0]))
         if "organ" in tg:
