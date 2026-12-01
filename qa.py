@@ -55,7 +55,7 @@ def main():
                     if bn.startswith("DEF-foot") and p.z < -LIM["floor_tol"]:
                         errs.append((f, k, f"below floor z={p.z:.3f}"))
                     if bn == "DEF-head":
-                        c = world_to_camera_view(sc, cam, p)
+                        c = world_to_camera_view(sc, sc.camera, p)
                         vis = vis or (0.02 <= c.x <= 0.98 and 0.02 <= c.y <= 0.98 and c.z > 0)
             if not vis:
                 errs.append((f, "char", "no character head visible in frame"))
@@ -79,7 +79,7 @@ def main():
                 errs.append((f, o.name, f"below floor z={z:.3f}"))
         ys, xs = [], []
         for o in key:
-            c = world_to_camera_view(sc, cam, o.matrix_world.translation)
+            c = world_to_camera_view(sc, sc.camera, o.matrix_world.translation)
             m = LIM["frame_margin"]
             if not (m <= c.x <= 1 - m and m <= c.y <= 1 - m and c.z > 0):
                 errs.append((f, o.name, f"out of frame ({c.x:.2f},{c.y:.2f})"))
