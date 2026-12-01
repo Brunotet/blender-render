@@ -1,14 +1,171 @@
-{"fps": 24,
- "characters": [{"id": "A", "pos": [0, 0, 0], "color": [0.9, 0.55, 0.2]}],
+{
+ "fps": 24,
+ "characters": [
+  {
+   "id": "A",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "color": [
+    0.9,
+    0.55,
+    0.2
+   ]
+  }
+ ],
  "props": [
-  {"find": "road straight", "row": {"from": [-40, 0], "to": [40, 0]}, "id": "road", "scale": 4},
-  {"find": "suburban house", "id": "h1", "pos": [-9, 8, 0], "length": 6, "rot_z": -90},
-  {"find": "suburban house", "id": "h2", "pos": [3, 8, 0], "length": 6, "rot_z": -90},
-  {"find": "tree", "id": "t1", "pos": [9, 7, 0], "height": 4},
-  {"find": "kart oobi", "id": "car", "pos": [0, 0, 0], "length": 4, "drive": {"path": [[-24, -1.2], [30, -1.2]], "speed": 7}}],
- "rides": [{"char": "A", "prop": "car", "offset": [0.0, 0.1, 0.35], "rot_z": 180, "scale": [0.6, 0.6, 0.6]}],
+  {
+   "find": "road straight",
+   "row": {
+    "from": [
+     -40,
+     0
+    ],
+    "to": [
+     40,
+     0
+    ]
+   },
+   "id": "road",
+   "scale": 4
+  },
+  {
+   "find": "suburban house",
+   "id": "h1",
+   "pos": [
+    -9,
+    8,
+    0
+   ],
+   "length": 6,
+   "rot_z": -90
+  },
+  {
+   "find": "suburban house",
+   "id": "h2",
+   "pos": [
+    3,
+    8,
+    0
+   ],
+   "length": 6,
+   "rot_z": -90
+  },
+  {
+   "find": "tree",
+   "id": "t1",
+   "pos": [
+    9,
+    7,
+    0
+   ],
+   "height": 4
+  },
+  {
+   "find": "race",
+   "id": "car",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "length": 4.5,
+   "drive": {
+    "path": [
+     [
+      -24,
+      -1.2
+     ],
+     [
+      30,
+      -1.2
+     ]
+    ],
+    "speed": 7
+   }
+  }
+ ],
+ "rides": [
+  {
+   "char": "A",
+   "prop": "car",
+   "offset": [
+    -0.1,
+    0,
+    0.15
+   ],
+   "rot_z": 180,
+   "scale": [
+    0.75,
+    0.75,
+    0.75
+   ]
+  }
+ ],
  "shots": [
-  {"dur": 3, "camera": {"from": {"az": 20, "dist": 9, "h": 2.2}, "to": {"az": -10, "dist": 8, "h": 1.8}, "target": {"prop": "car", "offset": [0, 0, 0.6]}},
-   "actions": [{"char": "A", "clip": "Driving_Loop", "at": 0, "dur": 3}]},
-  {"dur": 3, "camera": {"from": {"az": 60, "dist": 6, "h": 1.6}, "to": {"az": 60, "dist": 5, "h": 1.5}, "target": {"prop": "car", "offset": [0, 0, 0.7]}},
-   "actions": [{"char": "A", "clip": "Driving_Loop", "at": 0, "dur": 3}]}]}
+  {
+   "dur": 3,
+   "camera": {
+    "from": {
+     "az": 25,
+     "dist": 6,
+     "h": 1.8
+    },
+    "to": {
+     "az": -15,
+     "dist": 5,
+     "h": 1.3
+    },
+    "target": {
+     "prop": "car",
+     "offset": [
+      0,
+      0,
+      0.5
+     ]
+    }
+   },
+   "actions": [
+    {
+     "char": "A",
+     "clip": "Driving_Loop",
+     "at": 0,
+     "dur": 3
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "camera": {
+    "from": {
+     "az": 70,
+     "dist": 5,
+     "h": 1.2
+    },
+    "to": {
+     "az": 60,
+     "dist": 4,
+     "h": 1.1
+    },
+    "target": {
+     "prop": "car",
+    "offset": [
+      0,
+      0,
+      0.5
+     ]
+    }
+   },
+   "actions": [
+    {
+     "char": "A",
+     "clip": "Driving_Loop",
+     "at": 0,
+     "dur": 3
+    }
+   ]
+  }
+ ]
+}
