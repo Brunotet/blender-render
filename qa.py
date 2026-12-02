@@ -2,7 +2,7 @@
 Usage: python qa.py --scene scenes/parkour.py [--report qa_report.json]
 Checks every frame: NaN, floor penetration, rotation/position spikes, camera framing, foot slide."""
 import argparse, importlib.util, json, math, sys
-import bpy
+import bpy, os
 from mathutils import Vector
 
 LIM = dict(
@@ -35,6 +35,8 @@ def main():
     dt = 1.0 / a.fps
     sx, sy = sc.render.resolution_x, sc.render.resolution_y
     from bpy_extras.object_utils import world_to_camera_view
+    sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(a.scene)))); import sanity
+    rides = json.loads(sc.get("rides", "[]")); riders = {r["char"] for r in rides}; track = {}
     for f in range(sc.frame_start, sc.frame_end + 1):
         sc.frame_set(f)
         bpy.context.view_layer.update()
@@ -59,6 +61,16 @@ def main():
                         vis = vis or (0.02 <= c.x <= 0.98 and 0.02 <= c.y <= 0.98 and c.z > 0)
             if not vis:
                 errs.append((f, "char", "no character head visible in frame"))
+            for ai, ao in enumerate(arms):
+                fw = sanity.facing_world(ao)
+                if fw is not None:
+                    track.setdefault(ai, {})[f] = ((ao.matrix_world @ ao.pose.bones["DEF-hips"].head).copy(), fw)
+                for rd in rides:                      # rider must sit inside the vehicle footprint
+                    if ao.parent is not None and ao.parent.parent is not None and rd["char"] in (ao.parent.name, ao.parent.parent.name) or ao.parent is not None and ao.parent.name == rd["char"]:
+                        lo, hi = sanity.prop_bbox(bpy.data.objects[rd["prop"]])
+                        h = ao.matrix_world @ ao.pose.bones["DEF-hips"].head; m = 0.15
+                        if not (lo.x - m <= h.x <= hi.x + m and lo.y - m <= h.y <= hi.y + m and lo.z - 0.2 <= h.z <= hi.z + 1.0):
+                            errs.append((f, "rider", f"outside {rd['prop']} footprint"))
             continue
         for k, o in J.items():
             p = o.matrix_world.translation.copy(); r = o.matrix_world.to_quaternion()
@@ -87,6 +99,17 @@ def main():
         ext = max(max(ys) - min(ys), (max(xs) - min(xs)) * sx / sy)
         if ext < LIM["min_extent_frac"]:
             errs.append((f, "char", f"too small in frame {ext:.2f}"))
+    for ai, tr in track.items():                  # facing must match direction of travel (measured, not assumed)
+        ao = arms[ai]; rider = ao.parent is not None and (ao.parent.name in riders or (ao.parent.parent is not None and ao.parent.parent.name in riders))
+        thr = 0.5 if rider else -0.3
+        bad = []
+        for f in sorted(tr):
+            if f - 6 in tr:
+                v = tr[f][0] - tr[f - 6][0]; v.z = 0
+                if v.length / (6 * dt) > 0.8 and tr[f][1].dot(v.normalized()) < thr:
+                    bad.append(f)
+        if len(bad) >= 8:
+            for f in bad: errs.append((f, "facing", "faces away from travel direction"))
     import collections
     summ = collections.defaultdict(list)
     for fr, name, msg in errs:
