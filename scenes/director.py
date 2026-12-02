@@ -157,12 +157,18 @@ def build(bpy, fps):
                 raise ValueError(f"ride: unknown prop {r['prop']!r} (have {sorted(made)})")
             ch = chars[r["char"]]
             ch["root"].animation_data_clear()
+            ps = made[r["prop"]].scale.x or 1.0     # prop was resized to fit: undo it so offset/scale are world metres
+            import sanity                           # facing is measured from the rig and aligned to the prop's forward
+            pspec = next(p_ for p_ in spec["props"] if p_.get("id") == r["prop"])
+            paxis = (pspec.get("drive") or {}).get("fwd_axis", "-Y")
+            ch["root"].parent = None; ch["root"].rotation_euler = (0, 0, 0); ch["root"].location = (0, 0, 0); ch["root"].scale = (1, 1, 1)
+            yaw = sanity.ride_yaw(bpy, sc, ch["arm"], ch["root"], paxis, r.get("rot_z", 0))
             ch["root"].parent = made[r["prop"]]
             ch["root"].matrix_parent_inverse = ch["root"].matrix_parent_inverse.Identity(4)
-            ps = made[r["prop"]].scale.x or 1.0     # prop was resized to fit: undo it so offset/scale are world metres
             ch["root"].location = tuple(v / ps for v in r.get("offset", [0, 0, 0]))
-            ch["root"].rotation_euler = (0, 0, math.radians(r.get("rot_z", 0)))
+            ch["root"].rotation_euler = (0, 0, yaw)
             ch["root"].scale = tuple(v / ps for v in r.get("scale", [1, 1, 1]))
+            sc["rides"] = json.dumps(json.loads(sc.get("rides", "[]")) + [{"char": ch["root"].name, "prop": r["prop"]}])
 
     def mat(name, color, rough=0.8):
         m = bpy.data.materials.new(name)
