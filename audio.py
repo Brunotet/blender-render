@@ -1,6 +1,9 @@
 """Audio stage: plan from shot list -> synthesize original SFX/music (no attribution needed)
 -> mix onto final.mp4 -> QA gate. Hard-fails on silent/clipped/mismatched output.
-usage: python audio.py SHOTS.json IN.mp4 OUT.mp4 [--no-music]
+usage: python audio.py SHOTS.json IN.mp4 OUT.mp4 [--no-music] [--no-burn]
+Optional per-shot "narration": "text" (+ optional "voice", default af_heart) -> Kokoro TTS voiceover,
+music ducked under speech, captions as OUT.srt and burned in (unless --no-burn).
+Kokoro model files: dir in $KOKORO_DIR with kokoro-v1.0.int8.onnx + voices-v1.0.bin (hard-fail if missing).
 """
 import json, math, os, re, subprocess, sys, wave
 import numpy as np
@@ -120,6 +123,66 @@ def music(total):
             x[s + qs:s + qs + ql] += np.sin(2 * math.pi * ch[q % 3] * 2 * qt) * np.exp(-qt / 0.12) * 0.18
     return (x * 0.5).astype(np.float32)
 
+KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+MAX_SPEEDUP = 1.25
+
+def tts(text, voice, speed):
+    d = os.environ.get("KOKORO_DIR")
+    if not d: raise RuntimeError("narration present but KOKORO_DIR is not set")
+    m, v = os.path.join(d, "kokoro-v1.0.int8.onnx"), os.path.join(d, "voices-v1.0.bin")
+    for p in (m, v):
+        if not os.path.exists(p): raise RuntimeError(f"kokoro model file missing: {p}")
+    from kokoro_onnx import Kokoro
+    global _K
+    try: _K
+    except NameError: _K = Kokoro(m, v)
+    x, sr = _K.create(text, voice=voice, speed=speed, lang="en-us")
+    x = np.asarray(x, np.float32)
+    if sr != SR:  # linear resample
+        x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x).astype(np.float32)
+    return x
+
+def narrate(spec, total):
+    """-> (voice track float32 [total*SR], captions [(start,end,text)]). Hard-fails if a line cannot fit its shot."""
+    N = int(SR * total); voice = np.zeros(N, np.float32); caps = []; t0 = 0.0
+    for i, sh in enumerate(spec["shots"]):
+        text = (sh.get("narration") or "").strip()
+        if text:
+            vc = sh.get("voice", "af_heart")
+            room = sh["dur"] - 0.3
+            x = tts(text, vc, 1.0)
+            if len(x) / SR > room:
+                need = len(x) / SR / room
+                if need > MAX_SPEEDUP:
+                    raise RuntimeError(f"narration shot {i}: {len(x)/SR:.1f}s of speech does not fit {room:.1f}s "
+                                       f"(needs x{need:.2f} > {MAX_SPEEDUP}) - shorten text or lengthen shot")
+                x = tts(text, vc, need * 1.02)
+            if len(x) / SR > room + 0.05:
+                raise RuntimeError(f"narration shot {i}: still {len(x)/SR:.2f}s after speed-up, room {room:.2f}s")
+            s = int((t0 + 0.2) * SR); voice[s:s + len(x)] += x[: N - s]
+            dur = len(x) / SR
+            sents = [q.strip() for q in re.split(r"(?<=[.!?])\s+", text) if q.strip()]
+            words = [max(len(q.split()), 1) for q in sents]; tw = sum(words); cur = t0 + 0.2
+            for q, w in zip(sents, words):
+                seg = dur * w / tw; caps.append((cur, cur + seg, q)); cur += seg
+        t0 += sh["dur"]
+    return voice, caps
+
+def duck(music, voice):
+    """Lower music to 35% under speech (smoothed)."""
+    a = (np.abs(voice) > 0.01).astype(np.float32)
+    k = np.ones(int(0.15 * SR), np.float32) / int(0.15 * SR)
+    a = np.clip(np.convolve(a, k, "same") * 3, 0, 1)
+    return music * (1 - 0.65 * a)
+
+def srt_time(t):
+    ms = int(round(t * 1000)); return f"{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d},{ms%1000:03d}"
+
+def write_srt(path, caps):
+    with open(path, "w") as f:
+        for i, (a, b, q) in enumerate(caps, 1):
+            f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{q}\n\n")
+
 def write_wav(path, x):
     x = np.clip(x, -1, 1)
     with wave.open(path, "wb") as w:
@@ -153,17 +216,26 @@ def main():
         raise RuntimeError(f"audio: video {vd:.2f}s vs shot list {total:.2f}s")
     sfx = render_events(ev, vd)
     mus = np.zeros_like(sfx) if "--no-music" in sys.argv else music(vd)[: len(sfx)]
-    mix = sfx + mus
+    voice, caps = narrate(spec, vd)
+    if caps: mus = duck(mus, voice)
+    mix = sfx + mus + voice * 1.3
     pk = np.abs(mix).max()
     if pk == 0: raise RuntimeError("audio: nothing synthesized")
     mix = mix / pk * 0.89
     wav = os.path.splitext(vout)[0] + ".wav"
     write_wav(wav, mix)
-    subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", vin, "-i", wav, "-map", "0:v", "-map", "1:a",
-                           "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", vout])
+    base = os.path.splitext(vout)[0]
+    vcodec = ["-c:v", "copy"]; vf = []
+    if caps:
+        write_srt(base + ".srt", caps)
+        if "--no-burn" not in sys.argv:
+            style = "FontName=DejaVu Sans,FontSize=22,Bold=1,Outline=2,Shadow=0,MarginV=36,Alignment=2"
+            vf = ["-vf", f"subtitles={base}.srt:force_style='{style}'"]; vcodec = ["-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p"]
+    subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", vin, "-i", wav, "-map", "0:v", "-map", "1:a", *vf,
+                           *vcodec, "-c:a", "aac", "-b:a", "160k", "-shortest", vout])
     mean, peak = qa_audio(vout, vd)
     json.dump(dict(events=ev, mean_db=mean, peak_db=peak), open(os.path.splitext(vout)[0] + "_audio.json", "w"), indent=1)
-    print(f"audio OK: {len(ev)} events, mean {mean} dB, peak {peak} dB")
+    print(f"audio OK: {len(ev)} events, {len(caps)} captions, mean {mean} dB, peak {peak} dB")
 
 if __name__ == "__main__":
     main()
