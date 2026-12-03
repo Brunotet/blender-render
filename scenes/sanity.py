@@ -41,3 +41,17 @@ def prop_bbox(obj):
         raise RuntimeError(f"prop {obj.name} has no mesh")
     return (Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))),
             Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts))))
+
+
+def ground_snap(bpy, top, z_expect=0.0, snap=True, tol=0.02, hard=0.05):
+    """Prop must rest at z_expect. Auto-snap if off (snap=True); hard-fail if still off by > hard."""
+    bpy.context.view_layer.update()
+    lo, _ = prop_bbox(top)
+    d = lo.z - z_expect
+    if abs(d) > tol and snap:
+        top.location.z -= d
+        bpy.context.view_layer.update()
+        lo, _ = prop_bbox(top); d = lo.z - z_expect
+    if abs(d) > hard:
+        raise RuntimeError(f"prop {top.name!r} {'floats' if d > 0 else 'sinks'} {abs(d):.2f} m and could not be grounded")
+    return d
