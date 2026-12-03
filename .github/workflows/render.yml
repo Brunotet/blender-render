@@ -121,6 +121,15 @@ jobs:
           ls segments/seg_*.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > list.txt
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy final.mp4
           test -s final.mp4
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - name: Audio (plan, synthesize, mix, QA gate)
+        run: |
+          pip install numpy
+          mv final.mp4 silent.mp4
+          python3 src/audio.py "src/${{ inputs.shots }}" silent.mp4 final.mp4
+          test -s final.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: final-video
