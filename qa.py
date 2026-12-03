@@ -35,7 +35,8 @@ def main():
     dt = 1.0 / a.fps
     sx, sy = sc.render.resolution_x, sc.render.resolution_y
     from bpy_extras.object_utils import world_to_camera_view
-    sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(a.scene)))); import sanity
+    sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(a.scene)))); import sanity, checks
+    ctx = {}
     rides = json.loads(sc.get("rides", "[]")); riders = {r["char"] for r in rides}; track = {}
     for f in range(sc.frame_start, sc.frame_end + 1):
         sc.frame_set(f)
@@ -71,6 +72,7 @@ def main():
                         h = ao.matrix_world @ ao.pose.bones["DEF-hips"].head; m = 0.15
                         if not (lo.x - m <= h.x <= hi.x + m and lo.y - m <= h.y <= hi.y + m and lo.z - 0.2 <= h.z <= hi.z + 1.0):
                             errs.append((f, "rider", f"outside {rd['prop']} footprint"))
+            errs += checks.run_all(bpy, sc, f, ctx)     # registry: ground, intersect (+ any check added to checks.py)
             continue
         for k, o in J.items():
             p = o.matrix_world.translation.copy(); r = o.matrix_world.to_quaternion()
