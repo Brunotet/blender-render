@@ -1,0 +1,169 @@
+"""Audio stage: plan from shot list -> synthesize original SFX/music (no attribution needed)
+-> mix onto final.mp4 -> QA gate. Hard-fails on silent/clipped/mismatched output.
+usage: python audio.py SHOTS.json IN.mp4 OUT.mp4 [--no-music]
+"""
+import json, math, os, re, subprocess, sys, wave
+import numpy as np
+
+SR = 44100
+rng = np.random.default_rng(7)
+
+# clip-name keyword -> sound category (first match wins). Unknown clips hard-fail.
+CATS = [
+    (r"driving|drive|car", "engine"),
+    (r"sprint|run|jog", "steps_run"),
+    (r"walk", "steps_walk"),
+    (r"jump|land|hop|leap|vault|climb|roll|slide|fall|hit|punch|kick", "impact"),
+    (r"dance", "dance"),
+    (r"idle|talk|sit|stand|wave|look|breath|nod|shrug|think|point|clap|cheer|laugh", "quiet"),
+]
+
+def categorize(clip):
+    for pat, cat in CATS:
+        if re.search(pat, clip, re.I):
+            return cat
+    raise ValueError(f"audio: no sound category for clip {clip!r} - add it to CATS")
+
+def plan(spec):
+    """-> list of events {t, dur, cat, vol} in seconds."""
+    ev, t0 = [], 0.0
+    for sh in spec["shots"]:
+        for a in sh.get("actions", []):
+            at = t0 + a.get("at", 0)
+            dur = a.get("dur", sh["dur"] - a.get("at", 0))
+            ev.append(dict(t=at, dur=dur, cat=categorize(a["clip"]), clip=a["clip"],
+                           spd=a.get("speed", 1.0)))
+        ev.append(dict(t=t0, dur=sh["dur"], cat="whoosh_cut", clip="cut", spd=1.0))
+        t0 += sh["dur"]
+    return ev, t0
+
+def env(n, a=0.002, d=0.08):
+    t = np.arange(n) / SR
+    return np.minimum(t / a, 1) * np.exp(-t / d)
+
+def lowpass(x, fc):
+    k = math.exp(-2 * math.pi * fc / SR)
+    y = np.empty_like(x); s = 0.0
+    for i, v in enumerate(x):
+        s = (1 - k) * v + k * s; y[i] = s
+    return y
+
+def step(heavy=1.0):
+    n = int(SR * 0.12)
+    thud = np.sin(2 * math.pi * (90 + 30 * rng.random()) * np.arange(n) / SR) * env(n, 0.001, 0.035)
+    scuff = lowpass(rng.standard_normal(n), 2500) * env(n, 0.003, 0.025) * 0.5
+    return (thud * 0.8 + scuff) * heavy
+
+def impact():
+    n = int(SR * 0.35)
+    t = np.arange(n) / SR
+    body = np.sin(2 * math.pi * (70 - 30 * t) * t) * np.exp(-t / 0.10)
+    return (body * 0.9 + lowpass(rng.standard_normal(n), 1800) * np.exp(-t / 0.06) * 0.5)
+
+def whoosh(dur):
+    n = int(SR * min(dur, 0.5))
+    t = np.arange(n) / SR
+    x = lowpass(rng.standard_normal(n), 3000) * np.sin(math.pi * t / t[-1]) ** 2
+    return x * 0.18
+
+def engine(dur, speed):
+    n = int(SR * dur); t = np.arange(n) / SR
+    f = 55 + 25 * speed
+    x = sum(np.sin(2 * math.pi * f * h * t + h) / h for h in (1, 2, 3, 4, 5))
+    x *= 0.5 + 0.5 * (np.sin(2 * math.pi * 11 * t) * 0.3 + 0.7)
+    return (x / 3.5 + lowpass(rng.standard_normal(n), 400) * 0.25) * 0.55
+
+def render_events(ev, total):
+    N = int(SR * total) + SR
+    mix = np.zeros(N, np.float32)
+    def put(snd, t, vol=1.0):
+        i = int(t * SR)
+        if i >= N: return
+        seg = snd[: N - i]
+        mix[i:i + len(seg)] += (seg * vol).astype(np.float32)
+    for e in ev:
+        c, t, d = e["cat"], e["t"], e["dur"]
+        if c in ("steps_walk", "steps_run"):
+            period = (0.52 if c == "steps_walk" else 0.30) / max(e["spd"], 0.1)
+            k = 0
+            while k * period < d:
+                put(step(1.0 if c == "steps_run" else 0.75), t + k * period, 0.7)
+                k += 1
+        elif c == "impact":
+            put(impact(), t + 0.05, 0.8)
+        elif c == "engine":
+            snd = engine(d, e["spd"])
+            fade = np.minimum(np.arange(len(snd)) / (0.2 * SR), 1) * np.minimum((len(snd) - np.arange(len(snd))) / (0.2 * SR), 1)
+            put(snd * fade, t, 0.55)
+        elif c == "whoosh_cut" and t > 0:
+            put(whoosh(0.4), max(t - 0.2, 0), 0.7)
+    return mix[: int(SR * total)]
+
+def music(total):
+    """Calm original loop: Am-F-C-G pads + soft pluck, 100 bpm."""
+    n = int(SR * total); t = np.arange(n) / SR
+    chords = [(220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (261.6, 329.6, 392.0), (196.0, 246.9, 293.7)]
+    beat = 60 / 100; bar = beat * 4
+    x = np.zeros(n)
+    for b in range(int(total / bar) + 1):
+        ch = chords[b % 4]; s = int(b * bar * SR); m = min(int(bar * SR), n - s)
+        if m <= 0: break
+        tt = np.arange(m) / SR
+        pad = sum(np.sin(2 * math.pi * f * tt) for f in ch) / 3
+        pad *= np.minimum(tt / 0.3, 1) * np.minimum((bar - tt) / 0.3, 1).clip(0)
+        x[s:s + m] += pad * 0.5
+        for q in range(8):
+            qs = int(q * beat / 2 * SR)
+            if qs >= m: break
+            ql = min(int(0.4 * SR), m - qs)
+            qt = np.arange(ql) / SR
+            x[s + qs:s + qs + ql] += np.sin(2 * math.pi * ch[q % 3] * 2 * qt) * np.exp(-qt / 0.12) * 0.18
+    return (x * 0.5).astype(np.float32)
+
+def write_wav(path, x):
+    x = np.clip(x, -1, 1)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((x * 32767).astype(np.int16).tobytes())
+
+def probe_dur(p):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                          "-of", "default=nw=1:nk=1", p]))
+
+def qa_audio(path, expect_dur):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "volumedetect", "-vn", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.search(r"mean_volume: (-?[\d.]+) dB", r.stderr); mx = re.search(r"max_volume: (-?[\d.]+) dB", r.stderr)
+    if not m: raise RuntimeError("audio QA: no audio stream in output")
+    mean, peak = float(m.group(1)), float(mx.group(1))
+    errs = []
+    if mean < -45: errs.append(f"silent (mean {mean} dB)")
+    if peak > -0.1: errs.append(f"clipping (peak {peak} dB)")
+    d = probe_dur(path)
+    if abs(d - expect_dur) > 0.15: errs.append(f"duration {d:.2f}s != video {expect_dur:.2f}s")
+    if errs: raise RuntimeError("audio QA FAILED: " + "; ".join(errs))
+    return mean, peak
+
+def main():
+    shots, vin, vout = sys.argv[1:4]
+    with open(shots) as f: spec = json.load(f)
+    ev, total = plan(spec)
+    vd = probe_dur(vin)
+    if abs(vd - total) > 0.2:
+        raise RuntimeError(f"audio: video {vd:.2f}s vs shot list {total:.2f}s")
+    sfx = render_events(ev, vd)
+    mus = np.zeros_like(sfx) if "--no-music" in sys.argv else music(vd)[: len(sfx)]
+    mix = sfx + mus
+    pk = np.abs(mix).max()
+    if pk == 0: raise RuntimeError("audio: nothing synthesized")
+    mix = mix / pk * 0.89
+    wav = os.path.splitext(vout)[0] + ".wav"
+    write_wav(wav, mix)
+    subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", vin, "-i", wav, "-map", "0:v", "-map", "1:a",
+                           "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", vout])
+    mean, peak = qa_audio(vout, vd)
+    json.dump(dict(events=ev, mean_db=mean, peak_db=peak), open(os.path.splitext(vout)[0] + "_audio.json", "w"), indent=1)
+    print(f"audio OK: {len(ev)} events, mean {mean} dB, peak {peak} dB")
+
+if __name__ == "__main__":
+    main()
