@@ -104,6 +104,7 @@ def build(bpy, fps):
             mesh.active_material = mat
         chars[c["id"]] = dict(root=root, arm=arm, mesh=mesh, cfg=c)
     sys.path.insert(0, HERE)
+    import sanity
     import anatomy
     if any(c.get("anatomy") for c in spec["characters"]):
         import anatomy_gen
@@ -299,21 +300,61 @@ def build(bpy, fps):
         shot_t0 += sh["dur"]
     if cams:
         sc.camera = cams[0][0]
-    for co, te, sh, f0, f1 in cams:
+    from bpy_extras.object_utils import world_to_camera_view
+
+    def subject_pts(tg):
+        """World points that must fit in frame for this shot's target (None for free-point targets)."""
+        if "prop" in tg:
+            lo, hi = sanity.prop_bbox(made[tg["prop"]])
+            return [mathutils.Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+        if "char" in tg and "organ" not in tg:
+            ch = chars[tg["char"]]; a = ch["arm"]
+            return [a.matrix_world @ a.pose.bones[b].head for b in ("DEF-head", "DEF-foot.L", "DEF-foot.R")]
+        return None
+
+    fit_log = []
+    for si, (co, te, sh, f0, f1) in enumerate(cams):
         cam = sh["camera"]
         a0 = dict(az=0, dist=6, h=1.5, lens=38); a0.update(cam.get("from", {}))
         a1 = dict(a0); a1.update(cam.get("to", {}))
-        for f in range(f0, f1 + 1):
-            sc.frame_set(f)
-            u = smooth((f - f0) / max(f1 - f0, 1))
-            tp = target_pos(cam["target"])
-            az = math.radians(lerp(a0["az"], a1["az"], u))
-            d, h = lerp(a0["dist"], a1["dist"], u), lerp(a0["h"], a1["h"], u)
-            co.data.lens = lerp(a0["lens"], a1["lens"], u)
-            co.data.keyframe_insert("lens", frame=f)
-            te.location = tp
-            co.location = (tp.x + d * math.sin(az), tp.y - d * math.cos(az), h)
-            te.keyframe_insert("location", frame=f)
-            co.keyframe_insert("location", frame=f)
+
+        def bake(k):
+            for ob in (co, te, co.data):
+                ob.animation_data_clear()
+            for f in range(f0, f1 + 1):
+                sc.frame_set(f)
+                u = smooth((f - f0) / max(f1 - f0, 1))
+                tp = target_pos(cam["target"])
+                az = math.radians(lerp(a0["az"], a1["az"], u))
+                dd, hh = lerp(a0["dist"], a1["dist"], u) * k, lerp(a0["h"], a1["h"], u) * (1 + (k - 1) * 0.5)
+                co.data.lens = lerp(a0["lens"], a1["lens"], u)
+                co.data.keyframe_insert("lens", frame=f)
+                te.location = tp
+                co.location = (tp.x + dd * math.sin(az), tp.y - dd * math.cos(az), hh)
+                te.keyframe_insert("location", frame=f)
+                co.keyframe_insert("location", frame=f)
+
+        def fits():
+            bad = []
+            for fr in (f0, (f0 + f1) // 2, f1):
+                sc.frame_set(fr); bpy.context.view_layer.update()
+                pts = subject_pts(cam["target"])
+                if pts is None:
+                    return []
+                for p in pts:
+                    c = world_to_camera_view(sc, co, p)
+                    if not (0.04 <= c.x <= 0.96 and 0.04 <= c.y <= 0.96 and c.z > 0):
+                        bad.append((fr, round(c.x, 2), round(c.y, 2)))
+            return bad
+
+        for k in (1.0, 1.2, 1.45, 1.75, 2.1, 2.5):          # auto-correct: pull the camera back until the subject fits
+            bake(k)
+            bad = fits()
+            if not bad:
+                break
+        else:
+            raise RuntimeError(f"shot {si}: subject does not fit in frame even at x2.5 distance (e.g. {bad[:3]})")
+        fit_log.append({"shot": si, "dist_scale": k})
+    sc["cam_fit"] = json.dumps(fit_log)
     sc.frame_set(1)
     return spec
