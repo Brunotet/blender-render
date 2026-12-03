@@ -3,7 +3,7 @@ Library: CC0 mirror of Kenney/Quaternius/Poly Haven models (assets/props/catalog
 Spec (shot-list top level):  "props": [{"id":"car1","find":"sedan","pos":[x,y,z],"rot_z":deg,"height":1.5,"length":4.5,
    "drive":{"path":[[x,y],...],"speed":8.0,"t0":0}}, {"find":"road straight","row":{"from":[x,y],"to":[x,y]}},
    {"glb":"path/to.glb",...}, {"gen":"prompt"}]   (gen = GPU image-to-3D job output, referenced by manifest name)"""
-import json, math, os, re, sys, urllib.parse, urllib.request
+import json, math, os, re, sys, urllib.error, urllib.parse, urllib.request
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -66,16 +66,27 @@ def find(query, k=1):
     scored.sort(key=lambda x: -x[0])
     return [it for _, it in scored[:k]]
 
-def _get(url, dst):
+def _get(url, dst, tries=4):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if os.path.exists(dst) and os.path.getsize(dst) > 0:
         return
-    req = urllib.request.Request(url, headers={"User-Agent": "blender-render"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = r.read()
-    if not data:
-        raise RuntimeError(f"empty download {url}")
-    open(dst, "wb").write(data)
+    import time
+    last = None
+    for i in range(tries):                        # transient network errors retry with backoff; then hard-fail
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "blender-render"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+            if not data:
+                raise RuntimeError("empty body")
+            tmp = dst + ".part"; open(tmp, "wb").write(data); os.replace(tmp, dst)
+            return
+        except Exception as e:
+            last = e
+            if isinstance(e, urllib.error.HTTPError) and e.code in (403, 404):
+                break                             # permanent: retrying will not help
+            time.sleep(min(2 ** i, 8) * (0.5 + 0.5 * (i + 1) / tries))
+    raise RuntimeError(f"asset fetch failed after retries: {url}: {last}")
 
 def fetch(it):
     base = f"https://raw.githubusercontent.com/zuujis-cc0/{it['r']}/{catalog()['repos'][it['r']]}/"
@@ -150,6 +161,9 @@ def place(bpy, spec, fps, n_frames, gen_dir=None):
     top.location = Vector((px, py, pz)) - top.rotation_euler.to_matrix() @ Vector((c.x, c.y, lo.z))
     top["label"] = label
     top.name = spec.get("id", label)
+    import sanity
+    bpy.context.view_layer.update()
+    sanity.ground_snap(bpy, top, pz, snap="drive" not in spec)   # auto-fix floating/sunk props, hard-fail if unfixable
     if "drive" in spec:
         _drive(bpy, top, objs, spec["drive"], fps, n_frames, (c.x, c.y, lo.z), k)
     return top
@@ -200,7 +214,12 @@ def row(bpy, spec, fps, n_frames):
     return out
 
 def apply(bpy, spec, fps, n_frames):
-    made = []
+    made, reg = [], []
     for p in spec.get("props", []):
-        made += row(bpy, p, fps, n_frames) if "row" in p else [place(bpy, p, fps, n_frames)]
+        got = row(bpy, p, fps, n_frames) if "row" in p else [place(bpy, p, fps, n_frames)]
+        made += got
+        for o in got:
+            reg.append({"id": o.name, "group": p.get("id", o.name), "moving": "drive" in p,
+                        "z": (p.get("pos") or [0, 0, 0])[2] if len(p.get("pos") or []) > 2 else 0.0})
+    bpy.context.scene["props_reg"] = json.dumps(reg)
     return made
