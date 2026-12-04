@@ -1,0 +1,4 @@
+{"repo": "Brunotet/blender-render",
+ "provenance": "same pipeline as organs.json: FLUX.1-schnell (Apache-2.0) -> rembg isnet-general-use (Apache-2.0) -> TripoSR (MIT)/TRELLIS (MIT). To add a prop: run the gpu-job workflow (job asset3d, args {\"prompts\": [...]}) and list the release + asset_N.glb here keyed by the exact prompt used in the shot list.",
+ "props": {}
+}
