@@ -50,7 +50,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Fetch generated organs
-        run: python fetch_gen.py
+        run: python fetch_gen.py && python fetch_sky.py
       - name: License check
         run: python check_licenses.py
       - name: Quality gate (hard-fails the whole run)
@@ -74,7 +74,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Fetch generated organs
-        run: python fetch_gen.py
+        run: python fetch_gen.py && python fetch_sky.py
       - name: Render frames
         env:
           SHOTS: ${{ inputs.shots }}
@@ -127,6 +127,18 @@ jobs:
       - name: Audio (plan, synthesize, mix, QA gate)
         run: |
           pip install numpy
+          if grep -q '"narration"' "src/${{ inputs.shots }}"; then
+            pip install kokoro-onnx soundfile
+            sudo apt-get install -y -qq fonts-dejavu
+            mkdir -p kokoro && cd kokoro
+            for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do
+              curl -fsSL --retry 4 --retry-delay 5 -O "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"
+              test -s "$f"
+            done
+            cd ..
+            echo "KOKORO_DIR=$PWD/kokoro" >> "$GITHUB_ENV"
+            export KOKORO_DIR="$PWD/kokoro"
+          fi
           mv final.mp4 silent.mp4
           python3 src/audio.py "src/${{ inputs.shots }}" silent.mp4 final.mp4
           test -s final.mp4
