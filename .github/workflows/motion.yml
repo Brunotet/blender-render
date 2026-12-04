@@ -1,0 +1,58 @@
+name: motion
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: walk
+            url: https://assets.mixkit.co/videos/4855/4855-360.mp4
+          - name: stretch
+            url: https://assets.mixkit.co/videos/40787/40787-360.mp4
+          - name: dance
+            url: https://assets.mixkit.co/videos/40929/40929-360.mp4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Video to motion
+        env:
+          OUT_DIR: ${{ github.workspace }}/out
+          JOB_ARGS: '{"video_url":"${{ matrix.url }}","name":"${{ matrix.name }}","max_frames":300,"backends":["mediapipe_heavy","mediapipe_legacy"]}'
+        run: |
+          python3 motion/motion.py
+          test -s out/${{ matrix.name }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-${{ matrix.name }}
+          path: out/
+  commit:
+    needs: extract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clip-*
+          path: dl
+      - name: Commit clips
+        run: |
+          mkdir -p motion/clips
+          for n in walk stretch dance; do
+            cp dl/clip-$n/$n.json motion/clips/$n.json
+            cp dl/clip-$n/${n}_preview.mp4 motion/clips/${n}_preview.mp4 || true
+          done
+          cat > motion/clips/PROVENANCE.md <<'EOT'
+          Source videos: Mixkit free stock videos (Mixkit License: free commercial use, no attribution required).
+          walk = mixkit 4855, stretch = mixkit 40787, dance = mixkit 40929.
+          Only extracted skeleton motion (joint positions) is stored, not the video.
+          EOT
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add motion/clips
+          git commit -m "motion clips from video" || true
+          git push
