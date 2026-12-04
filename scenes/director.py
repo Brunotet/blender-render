@@ -162,7 +162,7 @@ def build(bpy, fps):
     if spec.get("props"):
         import props
         made = {p.name: p for p in props.apply(bpy, spec, fps, n_frames)}
-        for r in spec.get("rides", []):         # character rides a prop (e.g. drives a car)
+        for r in spec.get("rides", []):          # character rides a prop (e.g. drives a car)
             if r["prop"] not in made:
                 raise ValueError(f"ride: unknown prop {r['prop']!r} (have {sorted(made)})")
             ch = chars[r["char"]]
@@ -298,7 +298,7 @@ def build(bpy, fps):
     for i, sh in enumerate(spec["shots"]):
         cd = bpy.data.cameras.new(f"cam{i}")
         cd.clip_end = 400
-        co = bpy.data.objects.new(f"cam«i}", cd)
+        co = bpy.data.objects.new(f"cam{i}", cd)
         sc.collection.objects.link(co)
         te = bpy.data.objects.new(f"tgt{i}", None)
         sc.collection.objects.link(te)
@@ -366,7 +366,7 @@ def build(bpy, fps):
                 break
         else:
             raise RuntimeError(f"shot {si}: subject does not fit in frame even at x2.5 distance (e.g. {bad[:3]})")
-        fit_log.append({"shot": si, "dist_scale": k,})
+        fit_log.append({"shot": si, "dist_scale": k})
     sc["cam_fit"] = json.dumps(fit_log)
     sc.frame_set(1)
     return spec
