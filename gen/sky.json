@@ -1,0 +1,7 @@
+{"license": "CC0-1.0", "license_url": "https://polyhaven.com/license", "source": "Poly Haven (polyhaven.com) - every HDRI there is CC0",
+ "skies": {
+  "clear_day": {"slug": "kloofendal_48d_partly_cloudy_puresky", "res": "1k", "author": "Greg Zaal"},
+  "overcast":  {"slug": "overcast_soil_puresky", "res": "1k", "author": "Greg Zaal"},
+  "sunset":    {"slug": "kiara_1_dawn", "res": "1k", "author": "Greg Zaal"}
+ },
+ "note": "slugs/URLs were NOT reachable from the authoring sandbox (host blocked); fetch_sky.py hard-fails on 404, so a wrong slug is caught in CI, never silently skipped"}
