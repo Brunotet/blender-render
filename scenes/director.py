@@ -118,7 +118,15 @@ def build(bpy, fps):
                 anatomy.make_body_xray(bpy, m2)
                 ch["xr"].append(m2.node_tree.nodes["XR"])
             ch["organs"] = anatomy.build_anatomy(bpy, ch["arm"], f"{cid}")
-    clips = sorted(k for k in clip_actions if k != "A_TPose")
+    mocap_c = {}
+    if spec.get("mocap"):   # {"clip_name": "path/to/motion.json"} from the video-to-motion GPU job; hard-fails on bad data
+        import mocap
+        rest = mocap.rest_from_armature(next(ch["arm"] for ch in chars.values()))
+        for mn, mp_ in spec["mocap"].items():
+            if mn in clip_actions:
+                raise ValueError(f"mocap clip name {mn!r} collides with a library clip")
+            mocap_c[mn] = mocap.load_clip(os.path.join(os.path.dirname(spec_path), mp_) if not os.path.isabs(mp_) else mp_, rest)
+    clips = sorted([k for k in clip_actions if k != "A_TPose"] + list(mocap_c))
     validate(spec, clips)
 
     n_frames = int(round(total_seconds(spec) * fps))
@@ -126,6 +134,7 @@ def build(bpy, fps):
 
     import posebake
     clips_c = {n: posebake.Clip(a_) for n, a_ in clip_actions.items()}
+    clips_c.update(mocap_c)
     segs = {cid: [] for cid in chars}
     t0 = 0.0
     bounds = set()
@@ -153,7 +162,7 @@ def build(bpy, fps):
     if spec.get("props"):
         import props
         made = {p.name: p for p in props.apply(bpy, spec, fps, n_frames)}
-        for r in spec.get("rides", []):          # character rides a prop (e.g. drives a car)
+        for r in spec.get("rides", []):         # character rides a prop (e.g. drives a car)
             if r["prop"] not in made:
                 raise ValueError(f"ride: unknown prop {r['prop']!r} (have {sorted(made)})")
             ch = chars[r["char"]]
@@ -195,6 +204,9 @@ def build(bpy, fps):
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.45, 0.7, 0.85, 1)
     w.node_tree.nodes["Background"].inputs[1].default_value = 0.8
     sc.world = w
+    if spec.get("sky"):   # optional CC0 HDRI (assets/sky, fetch_sky.py); hard-fails if missing
+        import sky as _sky
+        _sky.apply(bpy, sc, spec["sky"], spec.get("sky_strength", 1.0), spec.get("sky_rotation", 0.0))
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
 
@@ -286,7 +298,7 @@ def build(bpy, fps):
     for i, sh in enumerate(spec["shots"]):
         cd = bpy.data.cameras.new(f"cam{i}")
         cd.clip_end = 400
-        co = bpy.data.objects.new(f"cam{i}", cd)
+        co = bpy.data.objects.new(f"cam«i}", cd)
         sc.collection.objects.link(co)
         te = bpy.data.objects.new(f"tgt{i}", None)
         sc.collection.objects.link(te)
@@ -354,7 +366,7 @@ def build(bpy, fps):
                 break
         else:
             raise RuntimeError(f"shot {si}: subject does not fit in frame even at x2.5 distance (e.g. {bad[:3]})")
-        fit_log.append({"shot": si, "dist_scale": k})
+        fit_log.append({"shot": si, "dist_scale": k,})
     sc["cam_fit"] = json.dumps(fit_log)
     sc.frame_set(1)
     return spec
