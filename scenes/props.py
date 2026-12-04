@@ -137,7 +137,8 @@ def place(bpy, spec, fps, n_frames, gen_dir=None):
     elif "gen" in spec:
         path = os.path.join(gen_dir or "gen/props", spec["gen"].replace(" ", "_") + ".glb")
         if not os.path.exists(path):
-            raise FileNotFoundError(f"generated prop {spec['gen']!r} not produced yet: run the asset3d GPU job first ({path})")
+            raise FileNotFoundError(f"generated prop {spec['gen']!r} not available ({path}): run the asset3d GPU job with args "
+                                    f'{{"prompts": [{spec["gen"]!r}]}}, add its release/asset_N.glb under that exact prompt in gen/props.json, then run fetch_gen.py')
         label = path
     else:
         it = find(spec["find"])[0]; path = fetch(it); label = f"{it['kit']}/{it['n']}"
