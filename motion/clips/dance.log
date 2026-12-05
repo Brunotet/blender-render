@@ -3,25 +3,6 @@
 + uv venv --python 3.11 /tmp/k/v311
 + uv pip install -q --python /tmp/k/v311/bin/python numpy==1.26.4 opencv-python-headless==4.10.0.84 mediapipe==0.10.21
 + /tmp/k/v311/bin/python /tmp/k/w/mp_heavy.py /tmp/k/w/in.mp4 /tmp/k/w/raw_mediapipe_heavy.npz 300 /tmp/k/w/pose_landmarker_heavy.task
-BACKEND FAILED mediapipe_heavy 
-Traceback (most recent call last):
-  File "/tmp/motion.py", line 352, in <module>
-    result = run_backend(b)
-  File "/tmp/motion.py", line 344, in run_backend
-    return post(npz, b)
-  File "/tmp/motion.py", line 176, in post
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-
-=== backend mediapipe_legacy
-+ /tmp/k/v311/bin/python /tmp/k/w/mp_legacy.py /tmp/k/w/in.mp4 /tmp/k/w/raw_mediapipe_legacy.npz 300
-BACKEND FAILED mediapipe_legacy 
-Traceback (most recent call last):
-  File "/tmp/motion.py", line 352, in <module>
-    result = run_backend(b)
-  File "/tmp/motion.py", line 344, in run_backend
-    return post(npz, b)
-  File "/tmp/motion.py", line 176, in post
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-
+backend frames 300 valid 296
++ /tmp/k/v311/bin/python /tmp/k/w/preview.py /home/runner/work/blender-render/blender-render/out/dance.json /home/runner/work/blender-render/blender-render/out/dance_preview.mp4
+done mediapipe_heavy 300 frames 26 s
