@@ -1,0 +1,237 @@
+{
+ "fps": 24,
+ "sky": "clear_day",
+ "characters": [
+  {
+   "id": "a",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot_z": 0
+  }
+ ],
+ "mocap": {
+  "vid_walk": "../../motion/clips/walk.json",
+  "vid_stretch": "../../motion/clips/stretch.json",
+  "vid_dance": "../../motion/clips/dance.json"
+ },
+ "shots": [
+  {
+   "dur": 4.5,
+   "narration": "Did you know this character can copy moves from real videos?",
+   "camera": {
+    "target": {
+     "char": "a"
+    },
+    "from": {
+     "az": -20,
+     "dist": 6,
+     "h": 1.5
+    },
+    "to": {
+     "az": 10,
+     "dist": 5,
+     "h": 1.5
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "Idle_Talking_Loop"
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "narration": "First, a normal walk from our motion library.",
+   "camera": {
+    "target": {
+     "char": "a"
+    },
+    "from": {
+     "az": 60,
+     "dist": 7,
+     "h": 1.4
+    },
+    "to": {
+     "az": 20,
+     "dist": 7,
+     "h": 1.4
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "Walk_Loop",
+     "move": {
+      "to": [
+       2.5,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "narration": "Now watch this walk. It was copied from a video of a real person.",
+   "camera": {
+    "target": {
+     "char": "a"
+    },
+    "from": {
+     "az": -30,
+     "dist": 6,
+     "h": 1.4
+    },
+    "to": {
+     "az": 10,
+     "dist": 6,
+     "h": 1.4
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "vid_walk"
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "narration": "Jumping is easy for the library as well.",
+   "camera": {
+    "target": {
+     "char": "a"
+    },
+    "from": {
+     "az": 0,
+     "dist": 8,
+     "h": 1.2
+    },
+    "to": {
+     "az": -20,
+     "dist": 6,
+     "h": 1.2
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "Jump_Loop"
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "narration": "This stretch was also taken from a real video.",
+   "camera": {
+    "target": {
+     "char": "a"
+    },
+    "from": {
+     "az": 35,
+     "dist": 6,
+     "h": 1.4
+    },
+    "to": {
+     "az": -10,
+     "dist": 5.5,
+     "h": 1.4
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "vid_stretch"
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "narration": "And this dance came from a video of a dancer.",
+   "camera": {
+    "target": {
+     "char": "a"
+    },
+    "from": {
+     "az": -40,
+     "dist": 6.5,
+     "h": 1.4
+    },
+    "to": {
+     "az": 20,
+     "dist": 5.5,
+     "h": 1.4
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "vid_dance"
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "narration": "Then he sprints, as fast as he can.",
+   "camera": {
+    "target": {
+     "char": "a"
+    },
+    "from": {
+     "az": 70,
+     "dist": 7,
+     "h": 1.4
+    },
+    "to": {
+     "az": 30,
+     "dist": 7,
+     "h": 1.4
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "Sprint_Loop",
+     "move": {
+      "to": [
+       -3,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "narration": "Real video in, smooth movement out. That is the whole trick.",
+   "camera": {
+    "target": {
+     "char": "a",
+     "bone": "DEF-head"
+    },
+    "from": {
+     "az": 0,
+     "dist": 5,
+     "h": 1.7,
+     "lens": 38
+    },
+    "to": {
+     "az": 0,
+     "dist": 2.2,
+     "h": 1.7,
+     "lens": 55
+    }
+   },
+   "actions": [
+    {
+     "char": "a",
+     "clip": "Idle_Talking_Loop"
+    }
+   ]
+  }
+ ]
+}
