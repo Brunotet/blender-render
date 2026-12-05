@@ -22,17 +22,20 @@ jobs:
       - name: Video to motion
         env:
           OUT_DIR: ${{ github.workspace }}/out
+          PIP_BREAK_SYSTEM_PACKAGES: '1'
           JOB_ARGS: '{"video_url":"${{ matrix.url }}","name":"${{ matrix.name }}","max_frames":300,"backends":["mediapipe_heavy","mediapipe_legacy"]}'
         run: |
           gunzip -c motion/motion.py.gz > /tmp/motion.py
           python3 /tmp/motion.py
           test -s out/${{ matrix.name }}.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: clip-${{ matrix.name }}
           path: out/
   commit:
     needs: extract
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +47,8 @@ jobs:
         run: |
           mkdir -p motion/clips
           for n in walk stretch dance; do
-            cp dl/clip-$n/$n.json motion/clips/$n.json
+            cp dl/clip-$n/$n.json motion/clips/$n.json || true
+            cp dl/clip-$n/motion.log motion/clips/$n.log || true
             cp dl/clip-$n/${n}_preview.mp4 motion/clips/${n}_preview.mp4 || true
           done
           cat > motion/clips/PROVENANCE.md <<'EOT'
