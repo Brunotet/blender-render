@@ -134,7 +134,7 @@ def retarget(motion, rest, min_cutoff=1.5, beta=0.4, ik=True, max_reach_err=0.05
     R = {n: {k: np.array(v[k], float) for k in ("head", "tail")} for n, v in rest.items()}
     Rm = {n: np.array(v["m"], float) for n, v in rest.items()}
     ual_leg = np.linalg.norm(R["DEF-thigh.L"]["tail"] - R["DEF-thigh.L"]["head"]) + np.linalg.norm(R["DEF-shin.L"]["tail"] - R["DEF-shin.L"]["head"])
-    src_leg = np.median(sum(np.linalg.norm(P[:, J[f"{s}_{a}"]] - P[:, J[f"{s}_{b}"]], axis=1) for s in "lr" for a, b in (("hip", "knee"), ("knee", "ankle"))) / 2)
+    src_leg = np.percentile(sum(np.linalg.norm(P[:, J[f"{s}_{a}"]] - P[:, J[f"{s}_{b}"]], axis=1) for s in "lr" for a, b in (("hip", "knee"), ("knee", "ankle"))) / 2, 85)  # 85th pct: pose-estimator leg length jitters long, so rarely over-reach
     sc = ual_leg / max(src_leg, 1e-6)
     pel0 = (R["DEF-hips"]["head"])
     P = (P - P[0:1, J["pelvis"]:J["pelvis"] + 1]) * sc + pel0   # pelvis starts at UAL rest hips
@@ -188,6 +188,19 @@ def retarget(motion, rest, min_cutoff=1.5, beta=0.4, ik=True, max_reach_err=0.05
                 P[t, J[f"{s}_toe"]] = ank + dtoe
         if stats["reach_bad"] > max_bad_frac * T * 2:
             raise RuntimeError(f"retarget: foot reach error >{max_reach_err} m on {stats['reach_bad']} leg-frames - skeleton/root mismatch")
+
+    # floor gate: pose estimators put feet slightly under/over the floor -> lift the whole body per frame (bounded, hard-fail beyond)
+    lift = np.zeros(T)
+    for s_ in ("l", "r"):
+        lift = np.maximum(lift, ank_floor - P[:, J[f"{s_}_ankle"], 2])
+        if f"{s_}_toe" in J:
+            lift = np.maximum(lift, -P[:, J[f"{s_}_toe"], 2])
+    lift = np.maximum(lift, 0.0)
+    if lift.max() > 0.30:
+        raise RuntimeError(f"retarget: floor lift {lift.max():.2f} m needed - feet far below floor, bad pose estimate")
+    k_ = np.ones(5) / 5; lift = np.maximum(lift, np.convolve(np.pad(lift, 2, mode="edge"), k_, mode="valid"))
+    P[:, :, 2] += lift[:, None]
+    stats["floor_lift_max"] = round(float(lift.max()), 4)
 
     # direction aim -> world rotations (armature space), then locals
     out = {b: np.zeros((T, 4)) for b in ORDER}
