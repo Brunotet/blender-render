@@ -25,6 +25,7 @@ jobs:
           PIP_BREAK_SYSTEM_PACKAGES: '1'
           JOB_ARGS: '{"video_url":"${{ matrix.url }}","name":"${{ matrix.name }}","max_frames":300,"backends":["mediapipe_heavy","mediapipe_legacy"]}'
         run: |
+          pip -q install numpy
           gunzip -c motion/motion.py.gz > /tmp/motion.py
           python3 /tmp/motion.py
           test -s out/${{ matrix.name }}.json
