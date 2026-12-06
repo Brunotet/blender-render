@@ -210,20 +210,17 @@
    "narration": "Real video in, smooth movement out. That is the whole trick.",
    "camera": {
     "target": {
-     "char": "a",
-     "bone": "DEF-head"
+     "char": "a"
     },
     "from": {
-     "az": 0,
-     "dist": 5,
-     "h": 1.7,
-     "lens": 38
+     "az": 15,
+     "dist": 7,
+     "h": 1.4
     },
     "to": {
-     "az": 0,
-     "dist": 2.2,
-     "h": 1.7,
-     "lens": 55
+     "az": -5,
+     "dist": 5.5,
+     "h": 1.3
     }
    },
    "actions": [
