@@ -14,7 +14,7 @@
  ],
  "mocap": {
   "vid_walk": "../../motion/clips/walk.json",
-  "vid_stretch": "../../motion/clips/stretch.json",
+  "vid_stretch_idle": "../../motion/clips/stretch.json",
   "vid_dance": "../../motion/clips/dance.json"
  },
  "shots": [
@@ -145,7 +145,7 @@
    "actions": [
     {
      "char": "a",
-     "clip": "vid_stretch"
+     "clip": "vid_stretch_idle"
     }
    ]
   },
