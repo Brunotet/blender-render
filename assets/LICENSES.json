@@ -56,6 +56,61 @@
    "path": "assets/ual/MANIFEST.txt",
    "license": "Original",
    "source": "generated"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Female Mannequin/Mannequin_F.blend",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Female Mannequin/README.txt",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Female Mannequin/Unity/Mannequin_F.fbx",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Female Mannequin/Unreal-Godot/Mannequin_F.glb",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Godot_Setup.png",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/License.txt",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Unity/UAL2_Standard.fbx",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Unity_Setup.png",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Unreal-Godot/UAL2_Standard.glb",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/Universal Animation Library 2 [Standard]/Unreal_Setup.png",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/universal-animation-library-2"
+  },
+  {
+   "path": "assets/ual2/MANIFEST.txt",
+   "license": "Original",
+   "source": "generated"
   }
  ]
 }

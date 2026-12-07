@@ -1,0 +1,14 @@
+source: https://opengameart.org/content/universal-animation-library-2
+license: CC0-1.0
+url: https://opengameart.org/sites/default/files/universal_animation_library_2standard.zip
+
+1442824 ./Universal
+148412 ./Universal
+237945 ./Universal
+24371692 ./Universal
+275 ./Universal
+4012576 ./Universal
+499312 ./Universal
+541 ./Universal
+575100 ./Universal
+8061600 ./Universal
