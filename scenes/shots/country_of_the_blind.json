@@ -1,0 +1,3336 @@
+{
+ "fps": 24,
+ "voice": "bm_george",
+ "terrain": {
+  "kind": "cliff_valley",
+  "seed": 7
+ },
+ "characters": [
+  {
+   "id": "nunez",
+   "model": "male",
+   "pos": [
+    0.0,
+    119.0
+   ],
+   "rot_z": -0.0,
+   "scale": 1.0,
+   "color": [
+    0.65,
+    0.12,
+    0.1
+   ]
+  },
+  {
+   "id": "villagers_1",
+   "model": "male",
+   "pos": [
+    5.17,
+    32.383
+   ],
+   "rot_z": -100.64,
+   "scale": 1.025,
+   "color": [
+    0.35,
+    0.08,
+    0.12
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_2",
+   "model": "female",
+   "pos": [
+    2.685,
+    28.422
+   ],
+   "rot_z": -82.03,
+   "scale": 0.965,
+   "color": [
+    0.32,
+    0.2,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_3",
+   "model": "male",
+   "pos": [
+    0.324,
+    25.091
+   ],
+   "rot_z": 24.44,
+   "scale": 0.995,
+   "color": [
+    0.1,
+    0.5,
+    0.5
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_4",
+   "model": "female",
+   "pos": [
+    3.512,
+    29.678
+   ],
+   "rot_z": -122.31,
+   "scale": 0.957,
+   "color": [
+    0.55,
+    0.25,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_5",
+   "model": "male",
+   "pos": [
+    -3.724,
+    28.576
+   ],
+   "rot_z": 26.55,
+   "scale": 1.049,
+   "color": [
+    0.35,
+    0.38,
+    0.14
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_6",
+   "model": "female",
+   "pos": [
+    -5.531,
+    27.174
+   ],
+   "rot_z": -57.73,
+   "scale": 1.036,
+   "color": [
+    0.35,
+    0.08,
+    0.12
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_7",
+   "model": "male",
+   "pos": [
+    -5.075,
+    34.528
+   ],
+   "rot_z": -8.08,
+   "scale": 0.994,
+   "color": [
+    0.35,
+    0.38,
+    0.14
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_8",
+   "model": "female",
+   "pos": [
+    -5.286,
+    29.494
+   ],
+   "rot_z": -106.61,
+   "scale": 1.048,
+   "color": [
+    0.55,
+    0.25,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_9",
+   "model": "male",
+   "pos": [
+    0.289,
+    36.908
+   ],
+   "rot_z": 65.35,
+   "scale": 0.998,
+   "color": [
+    0.7,
+    0.58,
+    0.38
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "elder",
+   "model": "male",
+   "pos": [
+    3.0,
+    30.0
+   ],
+   "rot_z": -5.71,
+   "scale": 0.97,
+   "color": [
+    0.38,
+    0.38,
+    0.4
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "id": "woman",
+   "model": "female",
+   "pos": [
+    6.0,
+    24.0
+   ],
+   "rot_z": -14.04,
+   "scale": 1.0,
+   "color": [
+    0.1,
+    0.5,
+    0.5
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "id": "doctors_1",
+   "model": "male",
+   "pos": [
+    -14.0,
+    22.0
+   ],
+   "rot_z": -148.62,
+   "scale": 0.982,
+   "color": [
+    0.78,
+    0.72,
+    0.58
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "id": "doctors_2",
+   "model": "male",
+   "pos": [
+    -10.0,
+    22.0
+   ],
+   "rot_z": -82.48,
+   "scale": 0.982,
+   "color": [
+    0.78,
+    0.72,
+    0.58
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "fire_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "campfire_logs"
+   },
+   "pos": [
+    -7.299,
+    22.069
+   ],
+   "rot_z": 71.1,
+   "height": 0.5
+  },
+  {
+   "id": "huts_0",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-h"
+   },
+   "pos": [
+    -37.185,
+    42.363
+   ],
+   "rot_z": 265.1,
+   "height": 3.854
+  },
+  {
+   "id": "huts_1",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-i"
+   },
+   "pos": [
+    -25.483,
+    18.439
+   ],
+   "rot_z": 4.8,
+   "height": 3.414
+  },
+  {
+   "id": "huts_2",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-a"
+   },
+   "pos": [
+    0.503,
+    53.551
+   ],
+   "rot_z": 87.9,
+   "height": 3.536
+  },
+  {
+   "id": "huts_3",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-d"
+   },
+   "pos": [
+    22.481,
+    16.908
+   ],
+   "rot_z": 101.5,
+   "height": 3.477
+  },
+  {
+   "id": "huts_4",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-l"
+   },
+   "pos": [
+    24.643,
+    34.528
+   ],
+   "rot_z": 277.5,
+   "height": 3.64
+  },
+  {
+   "id": "huts_5",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-c"
+   },
+   "pos": [
+    -23.638,
+    30.272
+   ],
+   "rot_z": 275.5,
+   "height": 3.438
+  },
+  {
+   "id": "huts_6",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-l"
+   },
+   "pos": [
+    -13.458,
+    57.251
+   ],
+   "rot_z": 1.1,
+   "height": 3.572
+  },
+  {
+   "id": "pines_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallD"
+   },
+   "pos": [
+    44.906,
+    34.552
+   ],
+   "rot_z": 189.7,
+   "height": 8.849
+  },
+  {
+   "id": "pines_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    -63.826,
+    -12.981
+   ],
+   "rot_z": 101.4,
+   "height": 8.685
+  },
+  {
+   "id": "pines_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallD"
+   },
+   "pos": [
+    -51.976,
+    18.273
+   ],
+   "rot_z": 115.0,
+   "height": 9.179
+  },
+  {
+   "id": "pines_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    -52.563,
+    -32.838
+   ],
+   "rot_z": 206.2,
+   "height": 9.025
+  },
+  {
+   "id": "pines_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone"
+   },
+   "pos": [
+    -21.756,
+    -46.377
+   ],
+   "rot_z": 201.5,
+   "height": 9.388
+  },
+  {
+   "id": "pines_5",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundC"
+   },
+   "pos": [
+    -60.4,
+    25.104
+   ],
+   "rot_z": 83.6,
+   "height": 8.443
+  },
+  {
+   "id": "pines_6",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundB"
+   },
+   "pos": [
+    -51.834,
+    -18.075
+   ],
+   "rot_z": 230.3,
+   "height": 8.396
+  },
+  {
+   "id": "pines_7",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultB"
+   },
+   "pos": [
+    17.803,
+    54.584
+   ],
+   "rot_z": 95.0,
+   "height": 8.653
+  },
+  {
+   "id": "pines_8",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultA"
+   },
+   "pos": [
+    52.494,
+    -5.029
+   ],
+   "rot_z": 81.7,
+   "height": 8.793
+  },
+  {
+   "id": "pines_9",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    -61.639,
+    -21.933
+   ],
+   "rot_z": 295.9,
+   "height": 8.557
+  },
+  {
+   "id": "pines_10",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    20.609,
+    51.248
+   ],
+   "rot_z": 7.8,
+   "height": 9.683
+  },
+  {
+   "id": "pines_11",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    63.962,
+    -10.29
+   ],
+   "rot_z": 231.1,
+   "height": 8.958
+  },
+  {
+   "id": "pines_12",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallB"
+   },
+   "pos": [
+    57.634,
+    10.386
+   ],
+   "rot_z": 152.5,
+   "height": 9.658
+  },
+  {
+   "id": "pines_13",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundB"
+   },
+   "pos": [
+    27.631,
+    -53.158
+   ],
+   "rot_z": 83.7,
+   "height": 9.485
+  },
+  {
+   "id": "pines_14",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    34.07,
+    44.601
+   ],
+   "rot_z": 117.8,
+   "height": 9.056
+  },
+  {
+   "id": "pines_15",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundB"
+   },
+   "pos": [
+    43.341,
+    30.72
+   ],
+   "rot_z": 188.7,
+   "height": 9.62
+  },
+  {
+   "id": "pines_16",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundB"
+   },
+   "pos": [
+    41.114,
+    22.657
+   ],
+   "rot_z": 242.8,
+   "height": 9.442
+  },
+  {
+   "id": "pines_17",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultA"
+   },
+   "pos": [
+    -46.018,
+    37.047
+   ],
+   "rot_z": 138.2,
+   "height": 9.537
+  },
+  {
+   "id": "pines_18",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallA"
+   },
+   "pos": [
+    62.401,
+    4.899
+   ],
+   "rot_z": 262.2,
+   "height": 8.639
+  },
+  {
+   "id": "pines_19",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundB"
+   },
+   "pos": [
+    53.609,
+    -12.212
+   ],
+   "rot_z": 67.3,
+   "height": 9.472
+  },
+  {
+   "id": "pines_20",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    -33.916,
+    -46.327
+   ],
+   "rot_z": 257.4,
+   "height": 8.936
+  },
+  {
+   "id": "pines_21",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundA"
+   },
+   "pos": [
+    -10.144,
+    50.166
+   ],
+   "rot_z": 304.6,
+   "height": 8.571
+  },
+  {
+   "id": "pines_22",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone"
+   },
+   "pos": [
+    -14.06,
+    52.174
+   ],
+   "rot_z": 353.1,
+   "height": 8.778
+  },
+  {
+   "id": "pines_23",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundC"
+   },
+   "pos": [
+    5.604,
+    -46.935
+   ],
+   "rot_z": 203.5,
+   "height": 9.442
+  },
+  {
+   "id": "pines_24",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    -33.162,
+    -42.159
+   ],
+   "rot_z": 131.7,
+   "height": 9.538
+  },
+  {
+   "id": "pines_25",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultB"
+   },
+   "pos": [
+    55.135,
+    8.057
+   ],
+   "rot_z": 331.2,
+   "height": 9.214
+  },
+  {
+   "id": "pines_26",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallA"
+   },
+   "pos": [
+    46.329,
+    -17.423
+   ],
+   "rot_z": 297.4,
+   "height": 9.297
+  },
+  {
+   "id": "pines_27",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    -51.385,
+    -5.318
+   ],
+   "rot_z": 177.3,
+   "height": 9.137
+  },
+  {
+   "id": "pines_28",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundB"
+   },
+   "pos": [
+    28.267,
+    -59.633
+   ],
+   "rot_z": 111.2,
+   "height": 8.489
+  },
+  {
+   "id": "pines_29",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundA"
+   },
+   "pos": [
+    44.47,
+    -21.419
+   ],
+   "rot_z": 133.6,
+   "height": 9.538
+  },
+  {
+   "id": "oaks_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_tall"
+   },
+   "pos": [
+    53.069,
+    20.326
+   ],
+   "rot_z": 318.3,
+   "height": 6.852
+  },
+  {
+   "id": "oaks_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_tall_dark"
+   },
+   "pos": [
+    -5.967,
+    -50.812
+   ],
+   "rot_z": 293.1,
+   "height": 6.644
+  },
+  {
+   "id": "oaks_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_default_dark"
+   },
+   "pos": [
+    23.761,
+    -34.178
+   ],
+   "rot_z": 123.6,
+   "height": 7.012
+  },
+  {
+   "id": "oaks_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_detailed_dark"
+   },
+   "pos": [
+    -37.94,
+    -35.574
+   ],
+   "rot_z": 95.6,
+   "height": 6.625
+  },
+  {
+   "id": "oaks_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_default"
+   },
+   "pos": [
+    -43.277,
+    0.346
+   ],
+   "rot_z": 74.1,
+   "height": 7.217
+  },
+  {
+   "id": "oaks_5",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_thin"
+   },
+   "pos": [
+    36.841,
+    -26.205
+   ],
+   "rot_z": 230.7,
+   "height": 7.264
+  },
+  {
+   "id": "oaks_6",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_tall_dark"
+   },
+   "pos": [
+    33.558,
+    4.292
+   ],
+   "rot_z": 195.5,
+   "height": 6.625
+  },
+  {
+   "id": "oaks_7",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_oak_dark"
+   },
+   "pos": [
+    -31.653,
+    24.652
+   ],
+   "rot_z": 328.5,
+   "height": 6.989
+  },
+  {
+   "id": "boulders_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeA"
+   },
+   "pos": [
+    -38.053,
+    12.104
+   ],
+   "rot_z": 24.0,
+   "height": 2.073
+  },
+  {
+   "id": "boulders_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeB"
+   },
+   "pos": [
+    64.973,
+    14.98
+   ],
+   "rot_z": 162.0,
+   "height": 2.036
+  },
+  {
+   "id": "boulders_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeF"
+   },
+   "pos": [
+    37.274,
+    0.816
+   ],
+   "rot_z": 8.0,
+   "height": 2.126
+  },
+  {
+   "id": "boulders_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeC"
+   },
+   "pos": [
+    -9.818,
+    -63.637
+   ],
+   "rot_z": 2.6,
+   "height": 2.08
+  },
+  {
+   "id": "boulders_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeD"
+   },
+   "pos": [
+    25.716,
+    -29.2
+   ],
+   "rot_z": 92.8,
+   "height": 2.105
+  },
+  {
+   "id": "boulders_5",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeA"
+   },
+   "pos": [
+    -0.699,
+    -23.376
+   ],
+   "rot_z": 165.8,
+   "height": 1.883
+  },
+  {
+   "id": "boulders_6",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeD"
+   },
+   "pos": [
+    -46.349,
+    32.111
+   ],
+   "rot_z": 294.0,
+   "height": 2.158
+  },
+  {
+   "id": "boulders_7",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeE"
+   },
+   "pos": [
+    -65.57,
+    1.774
+   ],
+   "rot_z": 47.9,
+   "height": 1.847
+  },
+  {
+   "id": "boulders_8",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeF"
+   },
+   "pos": [
+    13.624,
+    -43.155
+   ],
+   "rot_z": 218.5,
+   "height": 1.921
+  },
+  {
+   "id": "boulders_9",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeE"
+   },
+   "pos": [
+    30.897,
+    -32.235
+   ],
+   "rot_z": 201.8,
+   "height": 2.09
+  },
+  {
+   "id": "boulders_10",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeA"
+   },
+   "pos": [
+    -39.208,
+    -45.302
+   ],
+   "rot_z": 341.9,
+   "height": 1.871
+  },
+  {
+   "id": "boulders_11",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeC"
+   },
+   "pos": [
+    -27.909,
+    -28.883
+   ],
+   "rot_z": 150.8,
+   "height": 2.06
+  },
+  {
+   "id": "ridge_rocks_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeC"
+   },
+   "pos": [
+    10.605,
+    122.516
+   ],
+   "rot_z": 241.5,
+   "height": 1.855
+  },
+  {
+   "id": "ridge_rocks_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeA"
+   },
+   "pos": [
+    -11.089,
+    117.514
+   ],
+   "rot_z": 268.1,
+   "height": 2.129
+  },
+  {
+   "id": "ridge_rocks_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeC"
+   },
+   "pos": [
+    3.131,
+    124.645
+   ],
+   "rot_z": 36.2,
+   "height": 1.884
+  },
+  {
+   "id": "ridge_rocks_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeF"
+   },
+   "pos": [
+    -1.746,
+    124.891
+   ],
+   "rot_z": 113.3,
+   "height": 2.031
+  },
+  {
+   "id": "ridge_rocks_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeA"
+   },
+   "pos": [
+    8.906,
+    118.177
+   ],
+   "rot_z": 197.6,
+   "height": 1.913
+  },
+  {
+   "id": "bushes_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bush"
+   },
+   "pos": [
+    -18.208,
+    52.407
+   ],
+   "rot_z": 323.3,
+   "height": 1.026
+  },
+  {
+   "id": "bushes_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bush"
+   },
+   "pos": [
+    2.253,
+    58.646
+   ],
+   "rot_z": 201.9,
+   "height": 0.992
+  },
+  {
+   "id": "bushes_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushSmall"
+   },
+   "pos": [
+    25.937,
+    -5.718
+   ],
+   "rot_z": 314.2,
+   "height": 1.055
+  },
+  {
+   "id": "bushes_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bush"
+   },
+   "pos": [
+    54.053,
+    12.48
+   ],
+   "rot_z": 251.5,
+   "height": 0.941
+  },
+  {
+   "id": "bushes_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bush"
+   },
+   "pos": [
+    -50.681,
+    35.201
+   ],
+   "rot_z": 23.9,
+   "height": 1.008
+  },
+  {
+   "id": "bushes_5",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushDetailed"
+   },
+   "pos": [
+    27.753,
+    -24.542
+   ],
+   "rot_z": 344.6,
+   "height": 0.976
+  },
+  {
+   "id": "bushes_6",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushSmall"
+   },
+   "pos": [
+    16.407,
+    20.997
+   ],
+   "rot_z": 282.1,
+   "height": 1.019
+  },
+  {
+   "id": "bushes_7",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushLarge"
+   },
+   "pos": [
+    -3.804,
+    -53.523
+   ],
+   "rot_z": 4.4,
+   "height": 1.048
+  },
+  {
+   "id": "bushes_8",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bush"
+   },
+   "pos": [
+    -49.55,
+    12.878
+   ],
+   "rot_z": 290.8,
+   "height": 1.016
+  },
+  {
+   "id": "bushes_9",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushLarge"
+   },
+   "pos": [
+    6.285,
+    -57.495
+   ],
+   "rot_z": 78.1,
+   "height": 1.048
+  },
+  {
+   "id": "bushes_10",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushLarge"
+   },
+   "pos": [
+    39.74,
+    -25.885
+   ],
+   "rot_z": 201.5,
+   "height": 1.038
+  },
+  {
+   "id": "bushes_11",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushSmall"
+   },
+   "pos": [
+    13.88,
+    -0.785
+   ],
+   "rot_z": 87.6,
+   "height": 0.931
+  },
+  {
+   "id": "bushes_12",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushSmall"
+   },
+   "pos": [
+    13.81,
+    47.409
+   ],
+   "rot_z": 232.1,
+   "height": 1.032
+  },
+  {
+   "id": "bushes_13",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushDetailed"
+   },
+   "pos": [
+    9.359,
+    -28.907
+   ],
+   "rot_z": 341.1,
+   "height": 0.978
+  },
+  {
+   "id": "bushes_14",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushLarge"
+   },
+   "pos": [
+    63.476,
+    -0.687
+   ],
+   "rot_z": 316.8,
+   "height": 0.949
+  },
+  {
+   "id": "bushes_15",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "plant_bushLarge"
+   },
+   "pos": [
+    -30.554,
+    -32.106
+   ],
+   "rot_z": 147.1,
+   "height": 0.981
+  },
+  {
+   "id": "flowers_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_redA"
+   },
+   "pos": [
+    37.216,
+    3.597
+   ],
+   "rot_z": 173.8,
+   "height": 0.399
+  },
+  {
+   "id": "flowers_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_yellowA"
+   },
+   "pos": [
+    -5.284,
+    -7.694
+   ],
+   "rot_z": 117.4,
+   "height": 0.399
+  },
+  {
+   "id": "flowers_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_redB"
+   },
+   "pos": [
+    -6.887,
+    -5.692
+   ],
+   "rot_z": 251.3,
+   "height": 0.388
+  },
+  {
+   "id": "flowers_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_purpleA"
+   },
+   "pos": [
+    -3.717,
+    13.892
+   ],
+   "rot_z": 309.9,
+   "height": 0.381
+  },
+  {
+   "id": "flowers_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_purpleB"
+   },
+   "pos": [
+    -12.544,
+    -26.195
+   ],
+   "rot_z": 31.7,
+   "height": 0.398
+  },
+  {
+   "id": "flowers_5",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_purpleB"
+   },
+   "pos": [
+    25.746,
+    19.815
+   ],
+   "rot_z": 91.5,
+   "height": 0.407
+  },
+  {
+   "id": "flowers_6",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_redB"
+   },
+   "pos": [
+    -6.215,
+    -36.131
+   ],
+   "rot_z": 4.5,
+   "height": 0.395
+  },
+  {
+   "id": "flowers_7",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_purpleC"
+   },
+   "pos": [
+    -20.015,
+    22.267
+   ],
+   "rot_z": 175.5,
+   "height": 0.404
+  },
+  {
+   "id": "flowers_8",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_redC"
+   },
+   "pos": [
+    24.695,
+    12.001
+   ],
+   "rot_z": 264.8,
+   "height": 0.397
+  },
+  {
+   "id": "flowers_9",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_purpleC"
+   },
+   "pos": [
+    12.348,
+    -13.872
+   ],
+   "rot_z": 298.9,
+   "height": 0.424
+  },
+  {
+   "id": "flowers_10",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_purpleC"
+   },
+   "pos": [
+    18.821,
+    20.674
+   ],
+   "rot_z": 293.4,
+   "height": 0.378
+  },
+  {
+   "id": "flowers_11",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "flower_purpleC"
+   },
+   "pos": [
+    29.404,
+    24.95
+   ],
+   "rot_z": 359.8,
+   "height": 0.372
+  },
+  {
+   "id": "grass_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_large"
+   },
+   "pos": [
+    -11.625,
+    -11.102
+   ],
+   "rot_z": 81.0,
+   "height": 0.496
+  },
+  {
+   "id": "grass_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    -9.833,
+    -19.8
+   ],
+   "rot_z": 255.6,
+   "height": 0.474
+  },
+  {
+   "id": "grass_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass"
+   },
+   "pos": [
+    26.458,
+    14.01
+   ],
+   "rot_z": 157.2,
+   "height": 0.526
+  },
+  {
+   "id": "grass_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    15.383,
+    11.248
+   ],
+   "rot_z": 30.5,
+   "height": 0.519
+  },
+  {
+   "id": "grass_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_large"
+   },
+   "pos": [
+    -7.391,
+    -35.528
+   ],
+   "rot_z": 165.9,
+   "height": 0.512
+  },
+  {
+   "id": "grass_5",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    -13.216,
+    -51.099
+   ],
+   "rot_z": 209.3,
+   "height": 0.483
+  },
+  {
+   "id": "grass_6",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    4.687,
+    5.085
+   ],
+   "rot_z": 174.3,
+   "height": 0.464
+  },
+  {
+   "id": "grass_7",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    15.741,
+    44.9
+   ],
+   "rot_z": 233.0,
+   "height": 0.523
+  },
+  {
+   "id": "grass_8",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    33.214,
+    -27.053
+   ],
+   "rot_z": 101.5,
+   "height": 0.54
+  },
+  {
+   "id": "grass_9",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_large"
+   },
+   "pos": [
+    16.917,
+    -29.624
+   ],
+   "rot_z": 119.4,
+   "height": 0.518
+  },
+  {
+   "id": "grass_10",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_large"
+   },
+   "pos": [
+    36.239,
+    -9.908
+   ],
+   "rot_z": 285.3,
+   "height": 0.502
+  },
+  {
+   "id": "grass_11",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass"
+   },
+   "pos": [
+    -19.487,
+    -10.675
+   ],
+   "rot_z": 23.2,
+   "height": 0.485
+  },
+  {
+   "id": "grass_12",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass"
+   },
+   "pos": [
+    12.766,
+    -34.659
+   ],
+   "rot_z": 225.4,
+   "height": 0.465
+  },
+  {
+   "id": "grass_13",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_large"
+   },
+   "pos": [
+    -13.144,
+    11.733
+   ],
+   "rot_z": 186.4,
+   "height": 0.499
+  },
+  {
+   "id": "grass_14",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass"
+   },
+   "pos": [
+    1.749,
+    -17.588
+   ],
+   "rot_z": 126.6,
+   "height": 0.498
+  },
+  {
+   "id": "grass_15",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_large"
+   },
+   "pos": [
+    -7.57,
+    15.11
+   ],
+   "rot_z": 309.6,
+   "height": 0.498
+  },
+  {
+   "id": "grass_16",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass"
+   },
+   "pos": [
+    40.23,
+    26.556
+   ],
+   "rot_z": 258.6,
+   "height": 0.514
+  },
+  {
+   "id": "grass_17",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    41.937,
+    -2.829
+   ],
+   "rot_z": 204.2,
+   "height": 0.491
+  },
+  {
+   "id": "grass_18",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass"
+   },
+   "pos": [
+    31.875,
+    -18.41
+   ],
+   "rot_z": 237.7,
+   "height": 0.516
+  },
+  {
+   "id": "grass_19",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass"
+   },
+   "pos": [
+    -46.411,
+    -25.819
+   ],
+   "rot_z": 181.0,
+   "height": 0.484
+  },
+  {
+   "id": "grass_20",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_leafs"
+   },
+   "pos": [
+    45.143,
+    4.298
+   ],
+   "rot_z": 249.5,
+   "height": 0.488
+  },
+  {
+   "id": "grass_21",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "grass_large"
+   },
+   "pos": [
+    -32.198,
+    30.281
+   ],
+   "rot_z": 155.3,
+   "height": 0.523
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    -7.299,
+    22.069,
+    0.614
+   ],
+   "color": [
+    1.0,
+    0.55,
+    0.22
+   ],
+   "energy": 900,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk",
+    "sunrise"
+   ]
+  },
+  {
+   "pos": [
+    -37.185,
+    42.363,
+    1.405
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    -25.483,
+    18.439,
+    1.131
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    0.503,
+    53.551,
+    1.222
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    22.481,
+    16.908,
+    1.067
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    24.643,
+    34.528,
+    1.507
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    -23.638,
+    30.272,
+    1.412
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    -13.458,
+    57.251,
+    1.396
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "dur": 4.05,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": -90.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Walk_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       0.0,
+       110.2
+      ],
+      "to": [
+       0.0,
+       103.6
+      ]
+     },
+     "dur": 3.697,
+     "speed": 1.7
+    }
+   ],
+   "narration": "A mountaineer named Nu\u00f1ez falls down a cliff into a hidden valley where every person has been blind for generations.",
+   "narration_span": 3
+  },
+  {
+   "dur": 6.08,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -38.0,
+     "dist": 14.544,
+     "h": 4.545,
+     "lens": 36
+    },
+    "to": {
+     "az": -52.0,
+     "dist": 16.726,
+     "h": 4.545,
+     "lens": 36
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Hit_Knockback",
+     "at": 0.0,
+     "dur": 1.0
+    },
+    {
+     "char": "nunez",
+     "clip": "Jump_Loop",
+     "at": 1.0,
+     "dur": 4.735,
+     "move": {
+      "to": [
+       0.0,
+       70.0
+      ],
+      "mode": "fall",
+      "turns": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "dur": 3.5,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez",
+     "offset": [
+      0.0,
+      0.0,
+      -0.7
+     ]
+    },
+    "from": {
+     "az": -150.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": -150.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Death01",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       70.0
+      ],
+      "face_at": [
+       0.0,
+       0.0
+      ]
+     },
+     "speed": 0.8,
+     "dur": 3.5
+    }
+   ]
+  },
+  {
+   "dur": 7.0,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": 0.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "LayToIdle",
+     "at": 0.0,
+     "dur": 1.912,
+     "speed": 0.8
+    },
+    {
+     "char": "nunez",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 1.912,
+     "move": {
+      "to": [
+       0.0,
+       70.0
+      ],
+      "face_at": [
+       0.0,
+       0.0
+      ]
+     },
+     "dur": 5.088
+    },
+    {
+     "char": "villagers_1",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.242,
+     "move": {
+      "place": [
+       6.019,
+       32.132
+      ],
+      "to": [
+       7.494,
+       25.505
+      ]
+     },
+     "dur": 6.409,
+     "speed": 1.009
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.386,
+     "move": {
+      "place": [
+       3.275,
+       28.936
+      ],
+      "to": [
+       5.092,
+       23.56
+      ]
+     },
+     "dur": 5.55,
+     "speed": 0.974
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.479,
+     "move": {
+      "place": [
+       0.647,
+       26.144
+      ],
+      "to": [
+       2.776,
+       21.759
+      ]
+     },
+     "dur": 4.571,
+     "speed": 1.016
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.092,
+     "move": {
+      "place": [
+       3.562,
+       31.103
+      ],
+      "to": [
+       4.89,
+       26.021
+      ]
+     },
+     "dur": 4.994,
+     "speed": 1.002
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.412,
+     "move": {
+      "place": [
+       -3.827,
+       30.407
+      ],
+      "to": [
+       -1.144,
+       25.79
+      ]
+     },
+     "dur": 5.065,
+     "speed": 1.004
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.329,
+     "move": {
+      "place": [
+       -5.92,
+       29.314
+      ],
+      "to": [
+       -3.048,
+       25.163
+      ]
+     },
+     "dur": 4.812,
+     "speed": 0.999
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.454,
+     "move": {
+      "place": [
+       -5.74,
+       36.891
+      ],
+      "to": [
+       -3.124,
+       31.404
+      ]
+     },
+     "dur": 5.76,
+     "speed": 1.005
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.555,
+     "move": {
+      "place": [
+       -6.169,
+       32.205
+      ],
+      "to": [
+       -3.64,
+       27.932
+      ]
+     },
+     "dur": 4.554,
+     "speed": 1.038
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.541,
+     "move": {
+      "place": [
+       -0.776,
+       39.792
+      ],
+      "to": [
+       0.527,
+       34.141
+      ]
+     },
+     "dur": 5.302,
+     "speed": 1.042
+    }
+   ],
+   "narration": "He remembers the saying,"
+  },
+  {
+   "dur": 4.9,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": 150.0,
+     "dist": 4.68,
+     "h": 1.71,
+     "lens": 40
+    },
+    "to": {
+     "az": 150.0,
+     "dist": 3.65,
+     "h": 1.71,
+     "lens": 41.6
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Walk_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       1.091,
+       37.808
+      ],
+      "to": [
+       1.091,
+       31.808
+      ]
+     },
+     "dur": 4.0,
+     "speed": 1.429
+    },
+    {
+     "char": "villagers_1",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.242,
+     "dur": 4.0,
+     "speed": 1.021,
+     "move": {
+      "to": [
+       3.213,
+       25.766
+      ]
+     }
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.386,
+     "dur": 4.0,
+     "speed": 0.94,
+     "move": {
+      "to": [
+       1.197,
+       24.215
+      ]
+     }
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.479,
+     "dur": 4.0,
+     "speed": 0.873,
+     "move": {
+      "to": [
+       -0.743,
+       22.789
+      ]
+     }
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.092,
+     "dur": 4.0,
+     "speed": 0.958,
+     "move": {
+      "to": [
+       0.87,
+       26.222
+      ]
+     }
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.412,
+     "dur": 4.0,
+     "speed": 0.694,
+     "move": {
+      "to": [
+       -4.046,
+       26.041
+      ]
+     }
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.329,
+     "dur": 4.0,
+     "speed": 0.622,
+     "move": {
+      "to": [
+       -5.634,
+       25.545
+      ]
+     }
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.454,
+     "dur": 4.0,
+     "speed": 0.658,
+     "move": {
+      "to": [
+       -5.752,
+       30.547
+      ]
+     }
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.555,
+     "dur": 4.0,
+     "speed": 0.617,
+     "move": {
+      "to": [
+       -6.223,
+       27.75
+      ]
+     }
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.541,
+     "dur": 4.0,
+     "speed": 0.894,
+     "move": {
+      "to": [
+       -2.947,
+       32.713
+      ]
+     }
+    }
+   ],
+   "narration": "\"in the country of the blind,"
+  },
+  {
+   "dur": 4.86,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -33.77,
+     "dist": 6.12,
+     "h": 0.27,
+     "lens": 28
+    },
+    "to": {
+     "az": -33.77,
+     "dist": 6.732,
+     "h": 1.53,
+     "lens": 28
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       1.091,
+       31.808
+      ],
+      "face_at": [
+       -2.229,
+       26.843
+      ]
+     },
+     "dur": 4.86
+    }
+   ],
+   "narration": "the one-eyed man is king,\" and expects to rule them."
+  },
+  {
+   "dur": 4.4,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      0.652,
+      29.805,
+      0.914
+     ]
+    },
+    "from": {
+     "az": 160.0,
+     "dist": 8.39,
+     "h": 2.114,
+     "lens": 45
+    },
+    "to": {
+     "az": 160.0,
+     "dist": 6.545,
+     "h": 2.114,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "villagers_1",
+     "clip": "Walk_Loop",
+     "at": 0.242,
+     "dur": 3.5,
+     "speed": 0.76,
+     "move": {
+      "to": [
+       5.445,
+       27.446
+      ]
+     }
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Walk_Loop",
+     "at": 0.386,
+     "dur": 3.5,
+     "speed": 0.831,
+     "move": {
+      "to": [
+       3.634,
+       26.056
+      ]
+     }
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Walk_Loop",
+     "at": 0.479,
+     "dur": 3.5,
+     "speed": 0.888,
+     "move": {
+      "to": [
+       1.865,
+       24.752
+      ]
+     }
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Walk_Loop",
+     "at": 0.092,
+     "dur": 3.5,
+     "speed": 0.634,
+     "move": {
+      "to": [
+       2.924,
+       27.324
+      ]
+     }
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Walk_Loop",
+     "at": 0.412,
+     "dur": 3.5,
+     "speed": 0.827,
+     "move": {
+      "to": [
+       -1.192,
+       27.081
+      ]
+     }
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Walk_Loop",
+     "at": 0.329,
+     "dur": 3.5,
+     "speed": 0.844,
+     "move": {
+      "to": [
+       -2.716,
+       26.592
+      ]
+     }
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Walk_Loop",
+     "at": 0.454,
+     "dur": 3.5,
+     "speed": 0.73,
+     "move": {
+      "to": [
+       -3.07,
+       30.5
+      ]
+     }
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Walk_Loop",
+     "at": 0.555,
+     "dur": 3.5,
+     "speed": 0.705,
+     "move": {
+      "to": [
+       -3.685,
+       28.267
+      ]
+     }
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Walk_Loop",
+     "at": 0.541,
+     "dur": 2.758,
+     "speed": 0.6,
+     "move": {
+      "to": [
+       -1.29,
+       32.191
+      ]
+     }
+    },
+    {
+     "char": "nunez",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       1.091,
+       31.808
+      ],
+      "face_at": [
+       0.213,
+       27.801
+      ]
+     },
+     "dur": 4.4
+    }
+   ],
+   "narration": "He is wrong."
+  },
+  {
+   "dur": 3.5,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "elder"
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 2.968,
+     "h": 1.659,
+     "lens": 58
+    },
+    "to": {
+     "az": 180.0,
+     "dist": 2.315,
+     "h": 1.659,
+     "lens": 60.3
+    }
+   },
+   "actions": [
+    {
+     "char": "elder",
+     "clip": "Idle_No_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       1.091,
+       29.408
+      ],
+      "to": [
+       1.091,
+       29.408
+      ],
+      "face_at": [
+       1.091,
+       31.808
+      ]
+     },
+     "dur": 3.5
+    }
+   ],
+   "narration": "They have no word for sight,"
+  },
+  {
+   "dur": 4.2,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -38.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": -38.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       1.091,
+       31.808
+      ],
+      "face_at": [
+       1.091,
+       29.408
+      ]
+     },
+     "dur": 4.2
+    },
+    {
+     "char": "villagers_1",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.242,
+     "dur": 3.958
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.386,
+     "dur": 3.814
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.479,
+     "dur": 3.721
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.092,
+     "dur": 4.108
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.412,
+     "dur": 3.788
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.329,
+     "dur": 3.871
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.454,
+     "dur": 3.746
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.555,
+     "dur": 3.645
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.541,
+     "dur": 3.659
+    }
+   ],
+   "narration": "and they think his talk of seeing is madness."
+  },
+  {
+   "dur": 7.14,
+   "time": "dusk",
+   "camera": {
+    "target": {
+     "point": [
+      -7.299,
+      22.069,
+      1.314
+     ]
+    },
+    "from": {
+     "az": 200.0,
+     "dist": 21.511,
+     "h": 5.808,
+     "lens": 32
+    },
+    "to": {
+     "az": 200.0,
+     "dist": 27.964,
+     "h": 5.808,
+     "lens": 32
+    }
+   },
+   "actions": [
+    {
+     "char": "villagers_1",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.242,
+     "dur": 6.546,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       -0.613,
+       17.454
+      ]
+     }
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.386,
+     "dur": 5.726,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       -1.523,
+       17.231
+      ]
+     }
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.479,
+     "dur": 4.992,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       -2.48,
+       16.972
+      ]
+     }
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.092,
+     "dur": 4.858,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       -1.247,
+       19.721
+      ]
+     }
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.412,
+     "dur": 4.199,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       -4.169,
+       20.202
+      ]
+     }
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.329,
+     "dur": 4.0,
+     "speed": 1.577,
+     "move": {
+      "to": [
+       -5.123,
+       20.423
+      ]
+     }
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.454,
+     "dur": 4.0,
+     "speed": 1.606,
+     "move": {
+      "to": [
+       -5.193,
+       24.098
+      ]
+     }
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.555,
+     "dur": 4.0,
+     "speed": 1.353,
+     "move": {
+      "to": [
+       -5.496,
+       22.88
+      ]
+     }
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.541,
+     "dur": 4.0,
+     "speed": 1.447,
+     "move": {
+      "to": [
+       -3.419,
+       26.498
+      ]
+     }
+    },
+    {
+     "char": "elder",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.0,
+     "dur": 4.885,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       -4.344,
+       22.59
+      ]
+     }
+    }
+   ],
+   "narration": "They are better at living in the dark than he is,"
+  },
+  {
+   "dur": 4.35,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": 240.0,
+     "dist": 6.48,
+     "h": 1.62,
+     "lens": 38
+    },
+    "to": {
+     "az": 240.0,
+     "dist": 6.48,
+     "h": 1.62,
+     "lens": 38
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -19.423,
+       29.069
+      ],
+      "to": [
+       -15.093,
+       26.569
+      ]
+     },
+     "dur": 4.0,
+     "speed": 1.316
+    }
+   ],
+   "narration": "and they say his eyes are diseased."
+  },
+  {
+   "dur": 3.0,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "elder"
+    },
+    "from": {
+     "az": -110.31,
+     "dist": 2.968,
+     "h": 1.659,
+     "lens": 58
+    },
+    "to": {
+     "az": -110.31,
+     "dist": 2.315,
+     "h": 1.659,
+     "lens": 60.3
+    }
+   },
+   "actions": [
+    {
+     "char": "elder",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       -4.344,
+       22.59
+      ],
+      "face_at": [
+       -15.093,
+       26.569
+      ]
+     },
+     "dur": 3.0
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      -7.299,
+      22.069,
+      1.214
+     ]
+    },
+    "from": {
+     "az": 20.0,
+     "dist": 11.55,
+     "h": 2.911,
+     "lens": 45
+    },
+    "to": {
+     "az": 20.0,
+     "dist": 9.009,
+     "h": 2.911,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -10.499,
+       22.069
+      ],
+      "to": [
+       -10.499,
+       22.069
+      ],
+      "face_at": [
+       6.0,
+       24.0
+      ]
+     },
+     "dur": 4.0
+    },
+    {
+     "char": "woman",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -4.099,
+       22.069
+      ],
+      "to": [
+       -4.099,
+       22.069
+      ],
+      "face_at": [
+       -10.499,
+       22.069
+      ]
+     },
+     "dur": 4.0
+    }
+   ],
+   "narration": "To marry the woman he loves,"
+  },
+  {
+   "dur": 4.45,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -159.42,
+     "dist": 4.68,
+     "h": 1.71,
+     "lens": 40
+    },
+    "to": {
+     "az": -159.42,
+     "dist": 3.65,
+     "h": 1.71,
+     "lens": 41.6
+    }
+   },
+   "actions": [
+    {
+     "char": "doctors_1",
+     "clip": "Walk_Loop",
+     "at": 0.127,
+     "move": {
+      "place": [
+       -14.087,
+       8.913
+      ],
+      "to": [
+       -12.921,
+       9.532
+      ]
+     },
+     "dur": 2.095,
+     "speed": 0.6
+    },
+    {
+     "char": "doctors_2",
+     "clip": "Walk_Loop",
+     "at": 0.1,
+     "move": {
+      "place": [
+       -10.627,
+       15.147
+      ],
+      "to": [
+       -10.584,
+       19.506
+      ]
+     },
+     "dur": 4.0,
+     "speed": 1.038
+    },
+    {
+     "char": "nunez",
+     "clip": "Idle_No_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       -10.499,
+       22.069
+      ],
+      "face_at": [
+       -11.752,
+       14.519
+      ]
+     },
+     "dur": 4.45
+    }
+   ],
+   "narration": "he must let the doctors remove them."
+  },
+  {
+   "dur": 3.0,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": 30.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": 30.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Sitting_Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -9.549,
+       25.966
+      ],
+      "to": [
+       -9.549,
+       25.966
+      ],
+      "face_at": [
+       -7.299,
+       22.069
+      ]
+     },
+     "dur": 3.0
+    }
+   ],
+   "narration": "The night before,"
+  },
+  {
+   "dur": 4.0,
+   "time": "sunrise",
+   "camera": {
+    "target": {
+     "char": "nunez",
+     "offset": [
+      0.0,
+      0.0,
+      1.354
+     ]
+    },
+    "from": {
+     "az": -75.0,
+     "dist": 11.7,
+     "h": 0.81,
+     "lens": 30
+    },
+    "to": {
+     "az": -75.0,
+     "dist": 9.126,
+     "h": 0.81,
+     "lens": 31.2
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -0.0,
+       -70.0
+      ],
+      "to": [
+       -0.0,
+       -70.0
+      ],
+      "face_at": [
+       -0.0,
+       -179.0
+      ]
+     },
+     "dur": 4.0
+    }
+   ],
+   "env": {
+    "sun_az": 75.0,
+    "sun_elev": 11.0
+   },
+   "narration": "he sees the sunrise on the mountains,"
+  },
+  {
+   "dur": 6.44,
+   "time": "sunrise",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 6.48,
+     "h": 1.62,
+     "lens": 38
+    },
+    "to": {
+     "az": 180.0,
+     "dist": 7.128,
+     "h": 2.88,
+     "lens": 38
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Crouch_Fwd_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -0.0,
+       -74.0
+      ],
+      "to": [
+       -0.0,
+       -81.15
+      ]
+     },
+     "dur": 6.095,
+     "speed": 1.7
+    }
+   ],
+   "env": {
+    "sun_az": 75.0,
+    "sun_elev": 11.0
+   },
+   "narration": "and he climbs out."
+  },
+  {
+   "dur": 4.35,
+   "time": "sunrise",
+   "camera": {
+    "target": {
+     "char": "nunez",
+     "offset": [
+      0.0,
+      0.0,
+      1.354
+     ]
+    },
+    "from": {
+     "az": -75.0,
+     "dist": 11.7,
+     "h": 0.81,
+     "lens": 30
+    },
+    "to": {
+     "az": -75.0,
+     "dist": 15.21,
+     "h": 0.81,
+     "lens": 30
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Crouch_Fwd_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -0.0,
+       -106.9
+      ],
+      "to": [
+       -0.0,
+       -111.02
+      ]
+     },
+     "dur": 4.0,
+     "speed": 1.493
+    }
+   ],
+   "env": {
+    "sun_az": 75.0,
+    "sun_elev": 11.0
+   }
+  }
+ ],
+ "title": "The Country of the Blind"
+}
