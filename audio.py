@@ -1,8 +1,9 @@
 """Audio stage: plan from shot list -> synthesize original SFX/music (no attribution needed)
 -> mix onto final.mp4 -> QA gate. Hard-fails on silent/clipped/mismatched output.
-usage: python audio.py SHOTS.json IN.mp4 OUT.mp4 [--no-music] [--no-burn]
-Optional per-shot "narration": "text" (+ optional "voice", default af_heart) -> Kokoro TTS voiceover,
-music ducked under speech, captions as OUT.srt and burned in (unless --no-burn).
+usage: python audio.py SHOTS.json IN.mp4 OUT.mp4 [--no-music] [--burn]
+Optional per-shot "narration": "text" (+ optional "voice"; top-level spec "voice" is the default, else bm_george = male British
+narrator) -> Kokoro TTS voiceover, music ducked under speech, captions written as OUT.srt and burned in ONLY with --burn.
+Per-shot "time" (day/dusk/night/...) adds a quiet ambience bed; actions with move.mode=fall get a wind-rush + landing thud.
 Kokoro model files: dir in $KOKORO_DIR with kokoro-v1.0.int8.onnx + voices-v1.0.bin (hard-fail if missing).
 """
 import json, math, os, re, subprocess, sys, wave
@@ -14,18 +15,23 @@ rng = np.random.default_rng(7)
 # clip-name keyword -> sound category (first match wins). Unknown clips hard-fail.
 CATS = [
     (r"driving|drive|car", "engine"),
-    (r"sprint|run|jog", "steps_run"),
-    (r"walk", "steps_walk"),
-    (r"jump|land|hop|leap|vault|climb|roll|slide|fall|hit|punch|kick", "impact"),
+    (r"swim", "water"),
+    (r"sprint|run|jog|dash", "steps_run"),
+    (r"crouch|sneak", "steps_walk"),
+    (r"walk|carry", "steps_walk"),
+    (r"jump|land|hop|leap|vault|climb|roll|slide|fall|hit|punch|kick|knockback|death|melee|sword|slash|shield|shoot|throw|chop|attack|block", "impact"),
     (r"dance", "dance"),
-    (r"idle|talk|sit|stand|wave|look|breath|nod|shrug|think|point|clap|cheer|laugh", "quiet"),
+    (r"idle|talk|sit|stand|wave|look|breath|nod|shrug|think|point|clap|cheer|laugh|yes|no_|interact|consume|open|pick|farm|plant|water|harvest|fix|lay|spell|rail|lantern|torch|fold|phone|zombie|pistol|reload", "quiet"),
 ]
+UNCATEGORIZED = []
 
 def categorize(clip):
+    """Every library clip gets a sound; a name no pattern knows gets soft cloth foley and is reported in the audio json."""
     for pat, cat in CATS:
         if re.search(pat, clip, re.I):
             return cat
-    raise ValueError(f"audio: no sound category for clip {clip!r} - add it to CATS")
+    UNCATEGORIZED.append(clip)
+    return "quiet"
 
 def plan(spec):
     """-> list of events {t, dur, cat, vol} in seconds."""
@@ -34,8 +40,10 @@ def plan(spec):
         for a in sh.get("actions", []):
             at = t0 + a.get("at", 0)
             dur = a.get("dur", sh["dur"] - a.get("at", 0))
-            ev.append(dict(t=at, dur=dur, cat=categorize(a["clip"]), clip=a["clip"],
-                           spd=a.get("speed", 1.0)))
+            cat = "fall" if a.get("move", {}).get("mode") == "fall" else categorize(a["clip"])
+            ev.append(dict(t=at, dur=dur, cat=cat, clip=a["clip"], spd=a.get("speed", 1.0)))
+        if sh.get("time"):
+            ev.append(dict(t=t0, dur=sh["dur"], cat="amb_" + ("night" if sh["time"] in ("night", "midnight", "moonlit") else "day"), clip="ambience", spd=1.0))
         ev.append(dict(t=t0, dur=sh["dur"], cat="whoosh_cut", clip="cut", spd=1.0))
         t0 += sh["dur"]
     return ev, t0
@@ -76,6 +84,29 @@ def engine(dur, speed):
     x *= 0.5 + 0.5 * (np.sin(2 * math.pi * 11 * t) * 0.3 + 0.7)
     return (x / 3.5 + lowpass(rng.standard_normal(n), 400) * 0.25) * 0.55
 
+def ambience(kind, dur):
+    """Quiet looping bed: day = soft wind; night = lower wind + crickets (pulsed 4.3 kHz chirps). Original synthesis."""
+    n = int(SR * dur); t = np.arange(n) / SR
+    wind = lowpass(rng.standard_normal(n), 380 if kind == "night" else 520)
+    wind *= 0.5 + 0.5 * np.sin(2 * math.pi * 0.11 * t + 1.3) ** 2
+    x = wind * (0.16 if kind == "night" else 0.12)
+    if kind == "night":
+        gate = (np.sin(2 * math.pi * 31 * t) > 0.2) * (np.sin(2 * math.pi * 2.2 * t) > -0.3)
+        x += np.sin(2 * math.pi * 4300 * t) * gate * 0.018 + np.sin(2 * math.pi * 3900 * t + 1) * (np.roll(gate, 777)) * 0.012
+    fade = np.minimum(t / 0.4, 1) * np.minimum((dur - t) / 0.4, 1).clip(0)
+    return (x * fade).astype(np.float32)
+
+def fall_sound(dur):
+    """Descending wind rush that swells, then a heavy landing thud at the end."""
+    n = int(SR * dur); t = np.arange(n) / SR
+    k = np.linspace(0, 1, n)
+    rush = lowpass(rng.standard_normal(n), 1400) * (0.1 + 0.9 * k ** 2) * 0.5
+    rush += np.sin(2 * math.pi * (420 + 380 * k) * t) * 0.05 * k
+    land = int(SR * 0.7); tt = np.arange(land) / SR
+    thud = np.sin(2 * math.pi * (55 - 20 * tt) * tt) * np.exp(-tt / 0.16) + lowpass(rng.standard_normal(land), 900) * np.exp(-tt / 0.07) * 0.7
+    out = np.concatenate([rush, np.zeros(land)]); out[n:n + land] += thud * 1.0
+    return out.astype(np.float32)
+
 def render_events(ev, total):
     N = int(SR * total) + SR
     mix = np.zeros(N, np.float32)
@@ -98,6 +129,12 @@ def render_events(ev, total):
             snd = engine(d, e["spd"])
             fade = np.minimum(np.arange(len(snd)) / (0.2 * SR), 1) * np.minimum((len(snd) - np.arange(len(snd))) / (0.2 * SR), 1)
             put(snd * fade, t, 0.55)
+        elif c in ("amb_day", "amb_night"):
+            put(ambience(c[4:], d), t, 1.0)
+        elif c == "fall":
+            put(fall_sound(d), t, 0.9)
+        elif c == "water":
+            put(lowpass(rng.standard_normal(int(SR * d)), 900).astype(np.float32) * 0.2, t, 0.6)
         elif c == "whoosh_cut" and t > 0:
             put(whoosh(0.4), max(t - 0.2, 0), 0.7)
     return mix[: int(SR * total)]
@@ -123,8 +160,12 @@ def music(total):
             x[s + qs:s + qs + ql] += np.sin(2 * math.pi * ch[q % 3] * 2 * qt) * np.exp(-qt / 0.12) * 0.18
     return (x * 0.5).astype(np.float32)
 
+DEFAULT_VOICE = "bm_george"          # male British narrator (override per spec/shot: am_michael, am_fenrir, bm_fable, bm_lewis, ...)
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 MAX_SPEEDUP = 1.25
+
+def lang_of(voice):
+    return "en-gb" if voice.startswith("b") else "en-us"
 
 def tts(text, voice, speed):
     d = os.environ.get("KOKORO_DIR")
@@ -136,7 +177,7 @@ def tts(text, voice, speed):
     global _K
     try: _K
     except NameError: _K = Kokoro(m, v)
-    x, sr = _K.create(text, voice=voice, speed=speed, lang="en-us")
+    x, sr = _K.create(text, voice=voice, speed=speed, lang=lang_of(voice))
     x = np.asarray(x, np.float32)
     if sr != SR:  # linear resample
         x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x).astype(np.float32)
@@ -148,8 +189,9 @@ def narrate(spec, total):
     for i, sh in enumerate(spec["shots"]):
         text = (sh.get("narration") or "").strip()
         if text:
-            vc = sh.get("voice", "af_heart")
-            room = sh["dur"] - 0.3
+            vc = sh.get("voice", spec.get("voice", DEFAULT_VOICE))
+            span = int(sh.get("narration_span", 1))          # one long line may run under several consecutive shots
+            room = sum(x_["dur"] for x_ in spec["shots"][i:i + span]) - 0.3
             x = tts(text, vc, 1.0)
             if len(x) / SR > room:
                 need = len(x) / SR / room
@@ -228,13 +270,13 @@ def main():
     vcodec = ["-c:v", "copy"]; vf = []
     if caps:
         write_srt(base + ".srt", caps)
-        if "--no-burn" not in sys.argv:
+        if "--burn" in sys.argv and "--no-burn" not in sys.argv:
             style = "FontName=DejaVu Sans,FontSize=22,Bold=1,Outline=2,Shadow=0,MarginV=36,Alignment=2"
             vf = ["-vf", f"subtitles={base}.srt:force_style='{style}'"]; vcodec = ["-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p"]
     subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", vin, "-i", wav, "-map", "0:v", "-map", "1:a", *vf,
                            *vcodec, "-c:a", "aac", "-b:a", "160k", "-shortest", vout])
     mean, peak = qa_audio(vout, vd)
-    json.dump(dict(events=ev, mean_db=mean, peak_db=peak), open(os.path.splitext(vout)[0] + "_audio.json", "w"), indent=1)
+    json.dump(dict(events=ev, uncategorized_clips=sorted(set(UNCATEGORIZED)), mean_db=mean, peak_db=peak), open(os.path.splitext(vout)[0] + "_audio.json", "w"), indent=1)
     print(f"audio OK: {len(ev)} events, {len(caps)} captions, mean {mean} dB, peak {peak} dB")
 
 if __name__ == "__main__":

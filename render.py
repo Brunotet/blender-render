@@ -34,6 +34,7 @@ def main():
     a = p.parse_args()
 
     os.makedirs(a.out, exist_ok=True)
+    os.environ["RENDER_RANGE"] = f"{a.start},{a.end}"     # director poses/fits only the shots this job renders
     mod = load_scene_module(a.scene)
     mod.build(bpy, a.fps)
 

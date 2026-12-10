@@ -53,11 +53,14 @@ def _blend(a, b, w):
                 out[(p, i)] = x + (y - x) * w
     return out
 
-def compose(segs, n_frames, base):
+def compose(segs, n_frames, base, frames=None):
     """segs: list of dict(start, dur, clip(Clip), speed, loop, xf) ordered by start; base: dict(clip, speed).
-    Returns [pose dict per frame 1..n_frames]."""
+    Returns [pose dict per frame 1..n_frames]; with `frames` (set) only those frames are evaluated, others are None."""
     poses = []
     for f in range(1, n_frames + 1):
+        if frames is not None and f not in frames:
+            poses.append(None)
+            continue
         pose = base["clip"].sample(base["clip"].start + (f - 1) * base["speed"], True)
         for s in segs:
             h = s["xf"] / 2.0
@@ -72,7 +75,8 @@ def compose(segs, n_frames, base):
 
 def bake(bpy, arm, poses, name):
     pb_names = {b.name for b in arm.pose.bones}
-    for (p, _i) in poses[0]:
+    first = next(p for p in poses if p is not None)
+    for (p, _i) in first:
         bn = p.split('"')[1]
         if bn not in pb_names:
             raise RuntimeError(f"baked channel for unknown bone {bn}")
@@ -81,12 +85,13 @@ def bake(bpy, arm, poses, name):
     for t in list(ad.nla_tracks):
         ad.nla_tracks.remove(t)
     ad.action = act
-    keys = sorted(poses[0])
+    keys = sorted(first)
+    have = [(n, pose) for n, pose in enumerate(poses) if pose is not None]
     for (p, i) in keys:
         fc = act.fcurve_ensure_for_datablock(arm, p, index=i)
-        fc.keyframe_points.add(len(poses))
-        for n, pose in enumerate(poses):
-            kp = fc.keyframe_points[n]
+        fc.keyframe_points.add(len(have))
+        for j, (n, pose) in enumerate(have):
+            kp = fc.keyframe_points[j]
             kp.co = (n + 1, pose.get((p, i), 0.0))
             kp.interpolation = "LINEAR"
         fc.update()

@@ -8,6 +8,7 @@ from mathutils import Vector
 LIM = dict(
     floor_tol=0.03,        # m a foot may sink below floor
     max_speed=18.0,        # m/s any joint (limb tips in fast flips)
+    max_fall_speed=45.0,   # m/s while deliberately falling (terminal velocity ballpark)
     max_accel=450.0,       # m/s^2 any joint (spike detector)
     max_rot_step=1.4,      # rad/frame per joint at 24 fps (~1900 deg/s, upper bound for a human limb)
     frame_margin=0.04,     # keypoints must be this far inside the frame (fraction)
@@ -38,6 +39,17 @@ def main():
     sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(a.scene)))); import sanity, checks
     ctx = {}
     rides = json.loads(sc.get("rides", "[]")); riders = {r["char"] for r in rides}; track = {}
+    free = set()                                   # frames where a character is deliberately airborne/tumbling (falls)
+    for a_, b_ in json.loads(sc.get("free_frames", "[]")):
+        free.update(range(a_, b_ + 1))
+    shot_kind = {}
+    for si_ in json.loads(sc.get("shot_info", "[]")):
+        for f_ in range(si_["f0"], si_["f1"] + 1):
+            shot_kind[f_] = si_["kind"]
+    G = lambda x, y: 0.0
+    if sc.get("terrain_spec"):                     # ground = the same deterministic heightfield the mesh was built from
+        import terrain_core
+        _T = terrain_core.Terrain(json.loads(sc["terrain_spec"])); G = lambda x, y: float(_T.h(x, y))
     for f in range(sc.frame_start, sc.frame_end + 1):
         sc.frame_set(f)
         bpy.context.view_layer.update()
@@ -51,16 +63,16 @@ def main():
                         errs.append((f, k, "NaN")); continue
                     if k in prev:
                         v = (p - prev[k]).length / dt
-                        if v > LIM["max_speed"]: errs.append((f, k, f"speed {v:.1f} m/s"))
-                        if k in prev2 and (p - 2 * prev[k] + prev2[k]).length / dt ** 2 > LIM["max_accel"]:
+                        if v > (LIM["max_fall_speed"] if f in free else LIM["max_speed"]): errs.append((f, k, f"speed {v:.1f} m/s"))
+                        if f not in free and k in prev2 and (p - 2 * prev[k] + prev2[k]).length / dt ** 2 > LIM["max_accel"]:
                             (warns if any(abs(f - b) <= 2 for b in bounds) else errs).append((f, k, f"accel spike {(p - 2 * prev[k] + prev2[k]).length / dt ** 2:.0f}"))
                     prev2[k] = prev.get(k, p); prev[k] = p
-                    if bn.startswith("DEF-foot") and p.z < -LIM["floor_tol"]:
+                    if bn.startswith("DEF-foot") and f not in free and p.z < G(p.x, p.y) - LIM["floor_tol"]:
                         errs.append((f, k, f"below floor z={p.z:.3f}"))
                     if bn == "DEF-head":
                         c = world_to_camera_view(sc, sc.camera, p)
                         vis = vis or (0.02 <= c.x <= 0.98 and 0.02 <= c.y <= 0.98 and c.z > 0)
-            if not vis:
+            if not vis and shot_kind.get(f, "char") == "char":
                 errs.append((f, "char", "no character head visible in frame"))
             for ai, ao in enumerate(arms):
                 fw = sanity.facing_world(ao)
@@ -106,6 +118,8 @@ def main():
         thr = 0.5 if rider else -0.3
         bad = []
         for f in sorted(tr):
+            if f in free or f - 6 in free:
+                continue
             if f - 6 in tr:
                 v = tr[f][0] - tr[f - 6][0]; v.z = 0
                 if v.length / (6 * dt) > 0.8 and tr[f][1].dot(v.normalized()) < thr:

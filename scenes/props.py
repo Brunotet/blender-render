@@ -4,7 +4,10 @@ Spec (shot-list top level):  "props": [{"id":"car1","find":"sedan","pos":[x,y,z]
    "drive":{"path":[[x,y],...],"speed":8.0,"t0":0}}, {"find":"road straight","row":{"from":[x,y],"to":[x,y]}},
    {"glb":"path/to.glb",...}, {"gen":"prompt"}]   (gen = GPU image-to-3D job output, referenced by manifest name)"""
 import json, math, os, re, sys, urllib.error, urllib.parse, urllib.request
-from mathutils import Vector
+try:
+    from mathutils import Vector      # only inside Blender; catalog search (find) also works in plain python for the story compiler
+except ImportError:
+    Vector = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.environ.get("PROPS_CACHE", os.path.join(HERE, "..", "props_cache"))   # outside assets/ (not licence-tracked: remote CC0 mirror)
@@ -65,6 +68,13 @@ def find(query, k=1):
         raise LookupError(f"no library match for {query!r}; ask the generator: {{\"gen\": \"{query}\"}}")
     scored.sort(key=lambda x: -x[0])
     return [it for _, it in scored[:k]]
+
+def exact(kit, name):
+    """One catalog item by kit + file stem (used by the story compiler, which has already chosen a concrete asset)."""
+    for it in catalog()["items"]:
+        if it["kit"] == kit and it["n"] == name:
+            return it
+    raise LookupError(f"catalog has no {kit}/{name}")
 
 def _get(url, dst, tries=4):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -131,7 +141,7 @@ def _import(bpy, path):
     bpy.context.view_layer.update()
     return top, new
 
-def place(bpy, spec, fps, n_frames, gen_dir=None):
+def place(bpy, spec, fps, n_frames, gen_dir=None, ground=None):
     if "glb" in spec:
         path = spec["glb"]; label = path
     elif "gen" in spec:
@@ -140,6 +150,8 @@ def place(bpy, spec, fps, n_frames, gen_dir=None):
             raise FileNotFoundError(f"generated prop {spec['gen']!r} not available ({path}): run the asset3d GPU job with args "
                                     f'{{"prompts": [{spec["gen"]!r}]}}, add its release/asset_N.glb under that exact prompt in gen/props.json, then run fetch_gen.py')
         label = path
+    elif "asset" in spec:
+        it = exact(spec["asset"]["kit"], spec["asset"]["n"]); path = fetch(it); label = f"{it['kit']}/{it['n']}"
     else:
         it = find(spec["find"])[0]; path = fetch(it); label = f"{it['kit']}/{it['n']}"
     top, objs = _import(bpy, path)
@@ -155,21 +167,24 @@ def place(bpy, spec, fps, n_frames, gen_dir=None):
     c = (lo + hi) / 2
     for o in objs:
         pass
-    px, py, pz = spec.get("pos", [0, 0, 0])
+    px, py, pz = (list(spec.get("pos", [0, 0, 0])) + [None])[:3] if len(spec.get("pos", [0, 0, 0])) < 3 else spec["pos"]
+    if pz is None:
+        pz = float(ground(px, py)) if ground else 0.0       # terrain: sit on the ground under the footprint centre
     top.location = Vector((px - c.x, py - c.y, pz - lo.z))   # centre on xy, sit on ground
     top.rotation_euler = (0, 0, math.radians(spec.get("rot_z", 0)))
     # rotate about the footprint centre rather than the origin
     top.location = Vector((px, py, pz)) - top.rotation_euler.to_matrix() @ Vector((c.x, c.y, lo.z))
     top["label"] = label
+    top["z_expect"] = pz
     top.name = spec.get("id", label)
     import sanity
     bpy.context.view_layer.update()
     sanity.ground_snap(bpy, top, pz, snap="drive" not in spec)   # auto-fix floating/sunk props, hard-fail if unfixable
     if "drive" in spec:
-        _drive(bpy, top, objs, spec["drive"], fps, n_frames, (c.x, c.y, lo.z), k)
+        _drive(bpy, top, objs, spec["drive"], fps, n_frames, (c.x, c.y, lo.z), k, pz)
     return top
 
-def _drive(bpy, top, objs, d, fps, n_frames, off, k):
+def _drive(bpy, top, objs, d, fps, n_frames, off, k, z0=0.0):
     pts = [Vector((p[0], p[1], 0)) for p in d["path"]]
     seglen = [(pts[i + 1] - pts[i]).length for i in range(len(pts) - 1)]
     total = sum(seglen)
@@ -189,14 +204,14 @@ def _drive(bpy, top, objs, d, fps, n_frames, off, k):
         dirv = (pts[i + 1] - pts[i]).normalized()
         yaw = math.atan2(dirv.y, dirv.x) + math.radians(base_yaw + 0)
         top.rotation_euler = (0, 0, yaw)
-        top.location = Vector((p.x, p.y, 0)) - top.rotation_euler.to_matrix() @ Vector(off)
+        top.location = Vector((p.x, p.y, z0)) - top.rotation_euler.to_matrix() @ Vector(off)
         top.keyframe_insert("location", frame=f); top.keyframe_insert("rotation_euler", frame=f)
         for w in wheels:
             w.rotation_mode = "XYZ"
             w.rotation_euler.x = dist / max(0.15, 0.3 * k) * -1
             w.keyframe_insert("rotation_euler", frame=f)
 
-def row(bpy, spec, fps, n_frames):
+def row(bpy, spec, fps, n_frames, ground=None):
     """Repeat a tile along a line (roads, fences, sidewalks)."""
     a, b = Vector(spec["row"]["from"] + [0] * (3 - len(spec["row"]["from"]))), Vector(spec["row"]["to"] + [0] * (3 - len(spec["row"]["to"])))
     it = find(spec["find"])[0]; path = fetch(it)
@@ -211,16 +226,16 @@ def row(bpy, spec, fps, n_frames):
         s = dict(spec); s.pop("row"); s["pos"] = list(a + d * (tile * (i + 0.5))); s["rot_z"] = math.degrees(math.atan2(d.y, d.x)) + spec.get("rot_z", 0)
         s["id"] = f"{spec.get('id', 'row')}_{i}"
         if "scale" not in s: s["scale"] = 1.0
-        out.append(place(bpy, s, fps, n_frames))
+        out.append(place(bpy, s, fps, n_frames, ground=ground))
     return out
 
-def apply(bpy, spec, fps, n_frames):
+def apply(bpy, spec, fps, n_frames, ground=None):
     made, reg = [], []
     for p in spec.get("props", []):
-        got = row(bpy, p, fps, n_frames) if "row" in p else [place(bpy, p, fps, n_frames)]
+        got = row(bpy, p, fps, n_frames, ground) if "row" in p else [place(bpy, p, fps, n_frames, ground=ground)]
         made += got
         for o in got:
             reg.append({"id": o.name, "group": p.get("id", o.name), "moving": "drive" in p,
-                        "z": (p.get("pos") or [0, 0, 0])[2] if len(p.get("pos") or []) > 2 else 0.0})
+                        "z": float(o.get("z_expect", 0.0))})
     bpy.context.scene["props_reg"] = json.dumps(reg)
     return made

@@ -1,0 +1,854 @@
+"""Story compiler: storyboard JSON (written by an LLM from any script) -> director shot list JSON (scenes/shots/*.json).
+
+    python story/compile.py story/x.story.json --out scenes/shots/x.json [--tts] [--report story/x.report.json]
+
+The storyboard only DESCRIBES (cast, things, locations, actions, shots, narration, time of day). This compiler does the work:
+  * resolves every word -> library clip / CC0 catalog asset / terrain location (fuzzy, never silent: unknown -> hard error with closest names)
+  * scales things to real-world size, scatters them on the terrain avoiding paths, grounds them, lights them at night
+  * turns "walk from A to B" into travel with the clip's measured ground speed (no foot sliding), falls into ballistic physics
+  * times every shot from the narration (measured with Kokoro when --tts, else estimated) so picture and voice stay aligned
+  * plans the camera (framing relative to the subject's real size, facing, sun direction) for every beat
+Hard-fails with the full list of problems; the n8n interpreter feeds that list back to the LLM for one automatic repair round."""
+import argparse, difflib, json, math, os, random, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "scenes"))
+sys.path.insert(0, os.path.join(HERE, ".."))
+import vocab as V
+import terrain_core
+import skyfx
+
+TERRAIN_KEYS = ("kind", "seed", "size", "res", "valley_r", "wall_w", "rim", "cliff_deg", "cliff_w", "roughness", "snow", "floor_noise")
+MAX_PROPS = 130
+WORDS_PER_SEC = 2.45
+
+
+class StoryError(Exception):
+    def __init__(self, errs):
+        self.errs = errs
+        super().__init__("Storyboard rejected:\n  " + "\n  ".join(errs))
+
+
+def tok(s):
+    return [t for t in re.split(r"[^a-z0-9]+", str(s).lower()) if t]
+
+
+def est_speech(text):
+    w = len(re.findall(r"[\w'’-]+", text))
+    return w / WORDS_PER_SEC + 0.25 * len(re.findall(r"[,;:—–]", text)) + 0.35 * len(re.findall(r"[.!?]", text))
+
+
+def split_narration(text, n):
+    """Cut narration into n consecutive pieces (sentence ends, then clause boundaries, then conjunctions),
+    choosing the cuts that make the pieces' word counts as even as possible."""
+    import itertools
+    text = " ".join(text.split())
+    if n <= 1:
+        return [text]
+    q = r'["”’\']?'
+    units = [u for u in re.split(r"(?<=[.!?])" + q + r"\s+", text) if u]
+    # re.split drops the quote when it matches; rebuild units by position instead
+    def cut(units, pat):
+        out = []
+        for u in units:
+            out += [c for c in re.split(pat, u) if c]
+        return out
+    units = _keep_quotes(text, r"(?:(?<=[.!?])|(?<=[.!?][\"”]))\s+")
+    if len(units) < n:
+        units = [c for u in units for c in _keep_quotes(u, r"(?:(?<=[,;:—–])|(?<=[,;:—–][\"”]))\s+")]
+    if len(units) < n:
+        units = [c for u in units for c in re.split(r"\s+(?=(?:and|but|where|while|so|because|then|who|which)\s)", u) if c]
+    if len(units) < n:
+        return [text]
+    w = [max(1, len(u.split())) for u in units]
+    best, bm = None, 1e9
+    for cuts in itertools.combinations(range(1, len(units)), n - 1):
+        edges = (0,) + cuts + (len(units),)
+        m = max(sum(w[edges[i]:edges[i + 1]]) for i in range(n))
+        if m < bm:
+            best, bm = edges, m
+    return [" ".join(units[best[i]:best[i + 1]]) for i in range(n)]
+
+
+def _keep_quotes(text, pat):
+    return [u for u in re.split(pat, text) if u]
+
+
+class Compiler:
+    def __init__(self, sb, tts=None, fps=24):
+        self.sb, self.tts, self.fps = sb, tts, fps
+        self.errs, self.warns = [], []
+        self.sun_over = {}
+        self.rng_seed = int(sb.get("seed", 7))
+        self.things, self.chars, self.groups, self.order, self.props, self.lights = {}, {}, {}, [], [], []
+
+    # ------------------------------------------------------------------------------------------------ helpers
+    def err(self, m):
+        self.errs.append(m)
+
+    def warn(self, m):
+        self.warns.append(m)
+
+    def G(self, x, y):
+        return float(self.T.h(x, y))
+
+    def slope(self, x, y):
+        return float(self.T.slope(x, y))
+
+    def speech(self, text, voice):
+        if not text:
+            return 0.0
+        if self.tts:
+            return float(self.tts(text, voice))
+        return est_speech(text) * 1.06
+
+    # ------------------------------------------------------------------------------------------------ world
+    def build_world(self):
+        w = dict(self.sb.get("world") or {})
+        spec = {k: w[k] for k in TERRAIN_KEYS if k in w}
+        if "terrain" in w:
+            spec["kind"] = w["terrain"]
+        spec.setdefault("kind", "hills")
+        spec.setdefault("seed", self.rng_seed)
+        try:
+            self.T = terrain_core.Terrain(spec)
+        except Exception as e:
+            raise StoryError([f"world.terrain {spec.get('kind')!r} rejected: {e} (kinds: flat, hills, mountain, valley, cliff_valley)"])
+        self.terrain_spec = spec
+        self.anchors = {k: (float(v[0]), float(v[1])) for k, v in self.T.anchors().items()}
+        self.half = float(self.T.spec().get("size", 820)) / 2 - 25
+
+    # ------------------------------------------------------------------------------------------------ locations
+    def _name(self, name):
+        """-> (x, y) of a named thing: character (current), group (centroid), thing (centroid / name[i]), terrain anchor."""
+        name = name.strip()
+        m = re.match(r"^(.+?)\[(\d+)\]$", name)
+        if m and self.things.get(m.group(1)):
+            items = self.things[m.group(1)]
+            return items[int(m.group(2)) % len(items)]["pos"]
+        if name in self.chars:
+            return tuple(self.chars[name]["pos"])
+        if name in self.groups:
+            ms = [self.chars[i]["pos"] for i in self.groups[name]]
+            return (sum(p[0] for p in ms) / len(ms), sum(p[1] for p in ms) / len(ms))
+        if name in self.things and self.things[name]:
+            it = self.things[name]
+            return (sum(i["pos"][0] for i in it) / len(it), sum(i["pos"][1] for i in it) / len(it))
+        if name in self.anchors:
+            return self.anchors[name]
+        return None
+
+    def loc(self, ref, ctx):
+        """Location grammar: "name" | "name[i]" | "name+[dx,dy]" | [x,y] | {"at":ref,"dx":..,"dy":..} | {"near":ref,"dist":m,"az":deg}
+        | {"between":[a,b],"t":0..1} | {"toward":ref,"from":ref,"dist":m} | {"scatter":ref,"r":m,"seed":n}."""
+        if isinstance(ref, (list, tuple)) and len(ref) >= 2 and all(isinstance(v, (int, float)) for v in ref[:2]):
+            return (float(ref[0]), float(ref[1]))
+        if isinstance(ref, str):
+            m = re.match(r"^(.+?)\s*\+\s*\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\]$", ref)
+            if m:
+                b = self.loc(m.group(1), ctx)
+                return (b[0] + float(m.group(2)), b[1] + float(m.group(3))) if b else None
+            p = self._name(ref)
+            if p is None:
+                pool = list(self.anchors) + list(self.chars) + list(self.groups) + list(self.things)
+                near = difflib.get_close_matches(ref, pool, n=4)
+                self.err(f"{ctx}: location {ref!r} unknown (closest: {near}; terrain anchors: {sorted(self.anchors)})")
+                return None
+            return (float(p[0]), float(p[1]))
+        if isinstance(ref, dict):
+            if "at" in ref:
+                b = self.loc(ref["at"], ctx)
+                off = ref.get("offset", [ref.get("dx", 0), ref.get("dy", 0)])
+                return (b[0] + off[0], b[1] + off[1]) if b else None
+            if "near" in ref:
+                b = self.loc(ref["near"], ctx)
+                if not b:
+                    return None
+                a = math.radians(ref.get("az", 90)); d = ref.get("dist", 2.5)
+                return (b[0] + d * math.sin(a), b[1] + d * math.cos(a))          # compass bearing: 0 = +Y, 90 = +X
+            if "between" in ref:
+                a, b = self.loc(ref["between"][0], ctx), self.loc(ref["between"][1], ctx)
+                if not (a and b):
+                    return None
+                t = ref.get("t", 0.5)
+                return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            if "toward" in ref:
+                a, b = self.loc(ref["from"], ctx), self.loc(ref["toward"], ctx)
+                if not (a and b):
+                    return None
+                d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+                k = ref.get("dist", 3.0) / d
+                return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+            if "scatter" in ref:
+                b = self.loc(ref["scatter"], ctx)
+                if not b:
+                    return None
+                r = random.Random(ref.get("seed", 1))
+                a, d = r.uniform(0, 2 * math.pi), ref.get("r", 5.0) * math.sqrt(r.random())
+                return (b[0] + d * math.sin(a), b[1] + d * math.cos(a))
+        self.err(f"{ctx}: cannot read location {ref!r}")
+        return None
+
+    def check_pos(self, p, ctx, standing=True):
+        if p is None:
+            return
+        if abs(p[0]) > self.half or abs(p[1]) > self.half:
+            self.err(f"{ctx}: location ({p[0]:.0f},{p[1]:.0f}) is outside the terrain (+-{self.half:.0f} m)")
+        elif standing and self.slope(*p) > 1.6:
+            self.warn(f"{ctx}: ({p[0]:.0f},{p[1]:.0f}) is a very steep spot (slope {self.slope(*p):.1f})")
+
+    # ------------------------------------------------------------------------------------------------ cast
+    def color_of(self, v, default=None):
+        if v is None:
+            return default
+        if isinstance(v, str) and v.startswith("#") and len(v) == 7:
+            return tuple(round((int(v[i:i + 2], 16) / 255.0) ** 2.2, 4) for i in (1, 3, 5))
+        if isinstance(v, (list, tuple)) and len(v) == 3:
+            return tuple(float(x) for x in v)
+        if isinstance(v, str) and v.lower() in V.COLORS:
+            return V.COLORS[v.lower()]
+        self.err(f"colour {v!r} unknown (names: {sorted(V.COLORS)} or #rrggbb)")
+        return default
+
+    def build_cast(self):
+        self.chars, self.groups, self.order = {}, {}, []
+        rng = random.Random(self.rng_seed + 11)
+        for c in self.sb.get("cast", []):
+            cid = c.get("id")
+            if not cid or not re.match(r"^[A-Za-z0-9_]+$", cid) or cid in self.chars or cid in self.groups:
+                self.err(f"cast: bad or duplicate id {cid!r} (letters/digits/underscore only)")
+                continue
+            if c.get("crowd"):
+                n = int(c["crowd"])
+                if not 2 <= n <= 40:
+                    self.err(f"cast {cid}: crowd size {n} outside 2..40")
+                    continue
+                centre = self.loc(c.get("at", "center"), f"cast {cid}.at") or (0.0, 0.0)
+                spread = float(c.get("spread", 8.0))
+                form = c.get("formation", "cluster")
+                look = self.loc(c["face"], f"cast {cid}.face") if c.get("face") else None
+                pal = c.get("palette") or V.CROWD_PALETTE
+                pts = []
+                if form == "ring":
+                    pts = [(centre[0] + spread * math.sin(2 * math.pi * i / n), centre[1] + spread * math.cos(2 * math.pi * i / n)) for i in range(n)]
+                elif form == "line":
+                    a = math.radians(c.get("az", 90))
+                    pts = [(centre[0] + (i - (n - 1) / 2) * spread / max(n - 1, 1) * 2 * math.sin(a),
+                            centre[1] + (i - (n - 1) / 2) * spread / max(n - 1, 1) * 2 * math.cos(a)) for i in range(n)]
+                elif form == "grid":
+                    cols = max(2, int(math.ceil(math.sqrt(n))))
+                    pts = [(centre[0] + (i % cols - (cols - 1) / 2) * 1.6, centre[1] + (i // cols - (cols - 1) / 2) * 1.6) for i in range(n)]
+                else:
+                    tries = 0
+                    while len(pts) < n and tries < 4000:
+                        tries += 1
+                        a, d = rng.uniform(0, 2 * math.pi), spread * math.sqrt(rng.random())
+                        p = (centre[0] + d * math.sin(a), centre[1] + d * math.cos(a))
+                        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 1.2 for q in pts):
+                            pts.append(p)
+                    if len(pts) < n:
+                        self.err(f"cast {cid}: could not fit {n} people in spread {spread} m")
+                        continue
+                self.groups[cid] = []
+                for i, p in enumerate(pts):
+                    mid = f"{cid}_{i + 1}"
+                    g = c.get("gender", "mixed")
+                    gender = ("female" if i % 2 else "male") if g == "mixed" else g
+                    yaw = math.atan2(look[0] - p[0], -(look[1] - p[1])) if look else math.atan2(centre[0] - p[0], -(centre[1] - p[1])) if form == "ring" else rng.uniform(-math.pi, math.pi)
+                    self.chars[mid] = dict(id=mid, pos=p, yaw=yaw, model="female" if gender == "female" else "male",
+                                           scale=round(float(c.get("scale", 1.0)) * rng.uniform(0.93, 1.06), 3),
+                                           color=self.color_of(rng.choice(pal)), group=cid, hidden=set(), seen=False,
+                                           delay=rng.uniform(0.0, 0.7), vary=rng.uniform(0.94, 1.06), anatomy=False)
+                    self.groups[cid].append(mid)
+                    self.order.append(mid)
+                continue
+            g = c.get("gender", "male")
+            if g not in ("male", "female"):
+                self.err(f"cast {cid}: gender must be male|female")
+                g = "male"
+            p = self.loc(c.get("at", "center"), f"cast {cid}.at") or (0.0, 0.0)
+            yaw = math.radians(float(c.get("rot", 0.0)))
+            if c.get("face"):
+                f = self.loc(c["face"], f"cast {cid}.face")
+                if f:
+                    yaw = math.atan2(f[0] - p[0], -(f[1] - p[1]))
+            self.chars[cid] = dict(id=cid, pos=p, yaw=yaw, model=g, scale=float(c.get("scale", 1.0)), color=self.color_of(c.get("color")),
+                                   group=None, hidden=set(), seen=False, delay=0.0, vary=1.0, anatomy=bool(c.get("anatomy")))
+            self.order.append(cid)
+        if not self.chars:
+            self.err("cast: need at least one character")
+
+    # ------------------------------------------------------------------------------------------------ things
+    def concept(self, what, ctx):
+        q = tok(what)
+        best, bs = None, 0.0
+        for name, c in V.CONCEPTS.items():
+            words = set(c["words"]) | set(tok(name))
+            s = sum(2.0 for t in q if t in words)
+            s += sum(1.0 for t in q for w in words if len(t) > 3 and (w.startswith(t) or t.startswith(w)) and t not in words)
+            s += 0.5 * sum(1 for t in q for w in words if difflib.SequenceMatcher(None, t, w).ratio() > 0.84 and t not in words)
+            if tok(name) == q:
+                s += 3
+            if s > bs:
+                best, bs = name, s
+        if best is None:
+            near = difflib.get_close_matches(str(what).lower(), list(V.CONCEPTS) + [w for c in V.CONCEPTS.values() for w in c["words"]], n=5)
+            self.err(f"{ctx}: no known concept for {what!r} (closest: {near}). Known: {sorted(V.CONCEPTS)}. "
+                     f"Unknown things need the asset generator: add the word to story/vocab.py CONCEPTS or request a generated model")
+        return best
+
+    def catalog_items(self, c, ctx):
+        import props
+        cat = props.catalog()["items"]
+        out = []
+        for kit, pat in c["picks"]:
+            rx = re.compile(pat)
+            out += [i for i in cat if i["kit"] == kit and rx.search(i["n"]) and i["p"].lower().endswith((".glb", ".gltf"))]
+        seen, uniq = set(), []
+        for i in out:
+            k = (i["kit"], i["n"])
+            if k not in seen:
+                seen.add(k); uniq.append(i)
+        if not uniq:
+            self.err(f"{ctx}: catalog has no asset matching {c['picks']}")
+        return uniq
+
+    def scatter_things(self, keep):
+        """Place every storyboard thing on the terrain. keep: list of (x, y, r) no-go discs (cast, paths, camera subjects)."""
+        self.things, self.props, self.lights = {}, [], []
+        rng = random.Random(self.rng_seed + 101)
+        placed = []                                           # (x, y, r) of everything placed (spacing)
+        for t in sorted(self.sb.get("things", []), key=lambda t: (int(t.get("count", 1)) > 1)):      # single hero things first
+            tid = t.get("id")
+            ctx = f"thing {tid}"
+            if not tid or tid in self.things or tid in self.chars or tid in self.groups or tid in self.anchors:
+                self.err(f"{ctx}: bad or duplicate id")
+                continue
+            cname = self.concept(t.get("what", ""), ctx)
+            if not cname:
+                continue
+            c = V.CONCEPTS[cname]
+            items = self.catalog_items(c, ctx)
+            if not items:
+                continue
+            n = int(t.get("count", 1))
+            at = self.loc(t.get("at", "center"), f"{ctx}.at") or (0.0, 0.0)
+            sp = t.get("spread", 0.0)
+            r_in, r_out = (sp if isinstance(sp, (list, tuple)) else [0.0, sp])
+            h = float(t.get("height", c["h"]))
+            rad = c["r"] * h / c["h"]
+            self.things[tid] = []
+            tries = 0
+            while len(self.things[tid]) < n and tries < 300 * n:
+                tries += 1
+                if r_out <= 0 and n == 1:                         # a single named spot: exact point first, then nudge outward
+                    if tries == 1:
+                        p = at
+                    else:
+                        a, d = rng.uniform(0, 2 * math.pi), min(8.0, 0.05 * tries)
+                        p = (at[0] + d * math.sin(a), at[1] + d * math.cos(a))
+                else:
+                    a = rng.uniform(0, 2 * math.pi)
+                    d = math.sqrt(rng.uniform(r_in ** 2, max(r_out, r_in + 0.01) ** 2))
+                    p = (at[0] + d * math.sin(a), at[1] + d * math.cos(a))
+                if abs(p[0]) > self.half or abs(p[1]) > self.half:
+                    continue
+                ms = max(self.slope(p[0] + dx, p[1] + dy) for dx, dy in ((0, 0), (rad * .6, 0), (-rad * .6, 0), (0, rad * .6), (0, -rad * .6)))
+                if ms > c["slope"]:
+                    continue
+                if any(math.hypot(p[0] - k[0], p[1] - k[1]) < rad + k[2] + 0.4 for k in keep):
+                    continue
+                if any(math.hypot(p[0] - q[0], p[1] - q[1]) < rad + q[2] + 0.5 for q in placed):
+                    continue
+                it = items[rng.randrange(len(items))]
+                yaw = float(t["rot"]) if "rot" in t else (rng.choice([0, 90, 180, 270]) + rng.uniform(-12, 12) if cname in ("house", "hut", "tower", "stall") else rng.uniform(0, 360))
+                self.things[tid].append(dict(pos=p, r=rad, h=h))
+                placed.append((p[0], p[1], rad))
+                i = len(self.things[tid]) - 1
+                self.props.append({"id": f"{tid}_{i}", "asset": {"kit": it["kit"], "n": it["n"]}, "pos": [round(p[0], 3), round(p[1], 3)],
+                                   "rot_z": round(yaw, 1), "height": round(h * rng.uniform(0.92, 1.08) if n > 1 else h, 3)})
+                lt = c.get("lit")
+                if lt and t.get("lit", True):
+                    self.lights.append({"pos": [round(p[0], 3), round(p[1], 3), round(self.G(*p) + lt["dz"] * h / c["h"], 3)], "color": list(lt["color"]),
+                                        "energy": lt["energy"], "radius": 0.3, "times": list(lt["times"])})
+            if len(self.things[tid]) < n:
+                (self.err if len(self.things[tid]) == 0 else self.warn)(f"{ctx}: only {len(self.things[tid])}/{n} {cname} fit (slope/space) around {t.get('at')}")
+        if len(self.props) > MAX_PROPS:
+            self.err(f"too many props ({len(self.props)} > {MAX_PROPS}); reduce counts")
+        if len(self.lights) > 14:
+            self.lights = self.lights[:14]
+
+    # ------------------------------------------------------------------------------------------------ clips
+    def clip_of(self, phrase, ctx):
+        """Exact clip name, else verb table (first known word), else fuzzy over clip names; unknown -> error with suggestions."""
+        raw = str(phrase).strip()
+        by_low = {c.lower(): c for c in V.CLIPS}
+        if raw.lower() in by_low:
+            return by_low[raw.lower()]
+        words = tok(raw.replace("-", "_"))
+        joined = "_".join(words)
+        if joined in V.VERBS:
+            return V.VERBS[joined]
+        for w in words:
+            if w in V.VERBS:
+                return V.VERBS[w]
+        near = difflib.get_close_matches(raw, V.CLIPS, n=3, cutoff=0.55)
+        if near:
+            self.warn(f"{ctx}: action {phrase!r} read as clip {near[0]} (closest match)")
+            return near[0]
+        self.err(f"{ctx}: no animation for {phrase!r}. Verbs: {sorted(V.VERBS)[:60]}...; clips: {V.CLIPS}")
+        return None
+
+    # ------------------------------------------------------------------------------------------------ beats
+    def members(self, who, ctx):
+        out = []
+        for w in (who if isinstance(who, list) else [who]):
+            if w in self.groups:
+                out += self.groups[w]
+            elif w in self.chars:
+                out.append(w)
+            else:
+                self.err(f"{ctx}: unknown character {w!r} (cast: {sorted(set(list(self.chars) + list(self.groups)))})")
+        return out
+
+    def path_ok(self, a, b, ctx, climb=False):
+        n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2.0))
+        lim = 1.9 if climb else 1.0
+        for i in range(n + 1):
+            p = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+            s = self.slope(*p)
+            if s > lim:
+                self.err(f"{ctx}: route ({a[0]:.0f},{a[1]:.0f})->({b[0]:.0f},{b[1]:.0f}) crosses terrain too steep to walk (slope {s:.1f} at ({p[0]:.0f},{p[1]:.0f})). "
+                         f"Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line")
+                return False
+        return True
+
+    def plan_actions(self, beat, bi, ctx, t_start_idx):
+        """-> {char: [action dict with relative 'at'/'dur']}, beat_min_dur, falls[], sample points (for keep-out)."""
+        per, pts, falls = {}, [], []
+        for ai, a in enumerate(beat.get("do", [])):
+            actx = f"{ctx}.do[{ai}]"
+            who = self.members(a.get("who"), actx)
+            phrase = a.get("action") or a.get("clip")
+            if not phrase:
+                self.err(f"{actx}: needs an action")
+                continue
+            clip = self.clip_of(phrase, actx)
+            if not clip:
+                continue
+            is_fall = (a.get("mode") == "fall") or bool(re.match(r"^(fall|tumble|plunge)", str(phrase).strip().lower()))
+            for ci, cid in enumerate(who):
+                ch = self.chars[cid]
+                seq = per.setdefault(cid, [])
+                t_at = a.get("at", seq[-1]["at"] + seq[-1]["dur"] if seq else 0.0)
+                grp = ch["group"] is not None
+                if grp:
+                    t_at += ch["delay"]
+                act = dict(char=cid, clip=clip, at=round(t_at, 3))
+                start = ch["pos"]
+                if "from" in a:
+                    fp = self.loc(a["from"], actx + ".from")
+                    if fp is None:
+                        continue
+                    if grp:                                       # keep the formation: offset relative to the group's centroid
+                        cen = self._name(ch["group"]); fp = (fp[0] + ch["pos"][0] - cen[0], fp[1] + ch["pos"][1] - cen[1]) if cen else fp
+                    if math.hypot(fp[0] - start[0], fp[1] - start[1]) > 0.4:
+                        act.setdefault("move", {})["place"] = [round(fp[0], 3), round(fp[1], 3)]
+                    start = fp
+                dest = None
+                if "to" in a:
+                    dest = self.loc(a["to"], actx + ".to")
+                    if dest is None:
+                        continue
+                    if grp:
+                        cen = self._name(ch["group"])
+                        base_c = cen if cen else start
+                        dest = (dest[0] + (start[0] - base_c[0]) * 0.8, dest[1] + (start[1] - base_c[1]) * 0.8)
+                    self.check_pos(dest, actx + ".to", standing=not is_fall)
+                if is_fall:
+                    if dest is None:
+                        self.err(f"{actx}: fall needs a 'to' landing location")
+                        continue
+                    dz = self.G(*start) - self.G(*dest)
+                    if dz < 1.5:
+                        self.warn(f"{actx}: fall height only {dz:.1f} m")
+                    dur = max(1.0, math.sqrt(2 * max(dz, 0.0) / V.GRAVITY) * 1.1)
+                    act["dur"] = round(dur, 3)
+                    act["move"] = dict(act.get("move", {}), to=[round(dest[0], 3), round(dest[1], 3)], mode="fall", turns=float(a.get("turns", 1.0 if dz < 30 else 1.5)))
+                    falls.append(dict(char=cid, frm=start, to=dest, dz=dz, at=act["at"], dur=dur))
+                    pts += [start, dest]
+                elif dest is not None:
+                    dist = math.hypot(dest[0] - start[0], dest[1] - start[1])
+                    v0 = V.LOCO.get(clip)
+                    if v0 is None:
+                        loc_clip = {"Idle_Loop": "Walk_Loop"}.get(clip)
+                        if not loc_clip:
+                            self.err(f"{actx}: {clip} cannot travel to a location; use walk/run/sneak/climb/stumble/swim")
+                            continue
+                        clip = act["clip"] = loc_clip; v0 = V.LOCO[clip]
+                    climbing = bool(re.match(r"^(climb|scramble|ascend)", str(phrase).strip().lower()))
+                    if not self.path_ok(start, dest, actx, climb=climbing):
+                        continue
+                    want = a.get("secs")
+                    s = float(a.get("speed", 1.0)) * ch["vary"]
+                    if want:
+                        s = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], dist / (v0 * float(want)))) if dist > 0.01 else 1.0
+                    s = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], s))
+                    dur = dist / (v0 * s) if dist > 0.01 else 0.5
+                    act["dur"] = round(dur, 3); act["speed"] = round(s, 3)
+                    act["move"] = dict(act.get("move", {}), to=[round(dest[0], 3), round(dest[1], 3)])
+                    n = max(1, int(dist / 2.5))
+                    pts += [(start[0] + (dest[0] - start[0]) * i / n, start[1] + (dest[1] - start[1]) * i / n) for i in range(n + 1)]
+                else:                                              # stays on the spot
+                    if a.get("face") or a.get("face_at"):
+                        fp = self.loc(a.get("face") or a.get("face_at"), actx + ".face")
+                        if fp:
+                            act["move"] = dict(act.get("move", {}), to=[round(start[0], 3), round(start[1], 3)], face_at=[round(fp[0], 3), round(fp[1], 3)])
+                    elif "move" in act:
+                        act["move"]["to"] = [round(start[0], 3), round(start[1], 3)]
+                    ln = V.CLIP_LEN.get(clip, 2.0)
+                    looped = clip.endswith("_Loop") or clip in ("Idle_Rail_Call", "Yes", "Interact")
+                    if a.get("secs"):
+                        act["dur"] = float(a["secs"])
+                    elif not looped:
+                        act["dur"] = ln / 0.8; act["speed"] = 0.8
+                    act["_open"] = "dur" not in act                 # loops with no duration fill the rest of the beat
+                    if a.get("speed"):
+                        act["speed"] = float(a["speed"])
+                    pts.append(start)
+                if "dur" in act:
+                    act["dur"] = round(act["dur"], 3)
+                    if clip in V.HOLDS and not a.get("secs"):
+                        act["_open"] = True                        # hold the final pose (lying/sitting) until the beat ends
+                        act.pop("dur", None); act["_min"] = V.CLIP_LEN.get(clip, 1.5) / act.get("speed", 1.0)
+                seq.append(act)
+                if "move" in act and "to" in act["move"]:
+                    ch["pos"] = tuple(act["move"]["to"])
+                    if dest is not None and math.hypot(dest[0] - start[0], dest[1] - start[1]) > 0.05:
+                        ch["yaw"] = math.atan2(dest[0] - start[0], -(dest[1] - start[1]))
+                    if act["move"].get("face_at"):
+                        fa = act["move"]["face_at"]; ch["yaw"] = math.atan2(fa[0] - ch["pos"][0], -(fa[1] - ch["pos"][1]))
+                elif "move" in act and "place" in act["move"]:
+                    ch["pos"] = tuple(act["move"]["place"])
+                ch["seen"] = True
+                if "dur" not in act:
+                    act["dur"] = act.get("_min", 1.0)
+        return per, pts, falls
+
+    def sun_for(self, tod, tp=None):
+        """(azimuth, elevation) of the sun/moon for a time of day. Presets are the default; the first beat that wants to LOOK at the sun
+        (look:sun) scans the terrain horizon around the subject and puts the sun over the lowest horizon, a little above the preset elevation, so
+        the mountains on that side are really lit. The result is shared by every shot of that time of day."""
+        k = skyfx.resolve(tod)
+        if k in self.sun_over:
+            return self.sun_over[k]
+        pre = skyfx.PRESETS[k]["sun"]
+        if tp is None or k in ("day", "overcast", "night"):
+            return (pre["az"], pre["elev"])
+        h0 = self.G(*tp) + 1.7
+        best = None
+        for az in range(0, 360, 5):
+            ux, uy = math.sin(math.radians(az)), math.cos(math.radians(az))
+            hor = max(math.degrees(math.atan2(self.G(tp[0] + ux * d, tp[1] + uy * d) - h0, d)) for d in (15, 30, 50, 80, 120, 180, 260, 380))
+            dev = abs((az - pre["az"] + 180) % 360 - 180)
+            cost = hor + 0.05 * dev
+            if best is None or cost < best[0]:
+                best = (cost, az, hor)
+        _, az, hor = best
+        elev = pre["elev"] + 4.0            # grazing warm light: the valley floor stays dim, the ridges catch the sun (the sun itself may sit behind the rim)
+        self.sun_over[k] = (float(az), round(elev, 1))
+        return self.sun_over[k]
+
+    def camera_for(self, beat, bi, ctx, falls, tod, dur_hint):
+        shot = beat.get("shot", "medium")
+        if shot not in V.SHOTS:
+            near = difflib.get_close_matches(shot, list(V.SHOTS), n=3)
+            self.err(f"{ctx}: shot {shot!r} unknown (shots: {sorted(V.SHOTS)}; closest {near})")
+            shot = "medium"
+        T = V.SHOTS[shot]
+        focus = beat.get("focus")
+        if focus is None:
+            acts = [a.get("who") for a in beat.get("do", [])]
+            focus = acts[0] if acts and isinstance(acts[0], str) else (list(self.chars)[0])
+        target, tp, size, heading = None, None, V.HUMAN_H, 0.0
+        if isinstance(focus, list):
+            pts = [self._name(f) for f in focus if self._name(f)]
+            if not pts:
+                self.err(f"{ctx}: focus {focus!r} unknown")
+                return None
+            tp = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+            size = max(3.0, 2 * max(math.hypot(p[0] - tp[0], p[1] - tp[1]) for p in pts) + 2.0)
+            first = focus[0] if focus[0] in self.chars else None
+            target = {"char": first} if first and len(pts) == 1 else {"point": [round(tp[0], 3), round(tp[1], 3), round(self.G(*tp) + 1.1, 3)]}
+        elif focus in self.chars:
+            ch = self.chars[focus]
+            tp, size, heading = ch["pos"], V.HUMAN_H * ch["scale"], ch["yaw"]
+            target = {"char": focus}
+            if "bone" in beat:
+                target["bone"] = beat["bone"]
+        elif focus in self.groups:
+            ms = self.groups[focus]
+            tp = self._name(focus)
+            size = max(4.0, 2.2 * max(math.hypot(self.chars[m]["pos"][0] - tp[0], self.chars[m]["pos"][1] - tp[1]) for m in ms) + 1.5)
+            lead = min(ms, key=lambda m: math.hypot(self.chars[m]["pos"][0] - tp[0], self.chars[m]["pos"][1] - tp[1]))
+            target = {"point": [round(tp[0], 3), round(tp[1], 3), round(self.G(*tp) + 1.1, 3)]}
+            heading = self.chars[lead]["yaw"]
+        else:
+            tp = self._name(focus) if isinstance(focus, str) else self.loc(focus, ctx + ".focus")
+            if tp is None:
+                if isinstance(focus, str):
+                    self.err(f"{ctx}: focus {focus!r} unknown (characters, groups, things, terrain anchors)")
+                return None
+            r = max([it["r"] for it in self.things.get(focus.split("[")[0], [])] or [0])
+            size = float(beat.get("size", max(10.0, r * 3 if r else 14.0)))
+            target = {"point": [round(tp[0], 3), round(tp[1], 3), round(self.G(*tp) + (beat.get("height") or 1.2), 3)]}
+        lens = T["lens"]
+        if "size" in beat or "point" in (target or {}):             # places / groups: size = visible width in metres at the subject
+            width = float(beat.get("size", size))
+            d = max(4.0, width * lens / 36.0 * 1.1)
+            h = d * (0.15 + 0.12 * T["h"])
+        else:                                                      # people: distances are multiples of the real body height
+            d, h = T["d"] * size, T["h"] * size
+        if falls and focus in ([f["char"] for f in falls] + [self.chars[f["char"]]["group"] for f in falls if self.chars[f["char"]]["group"]]):
+            fz = max(f["dz"] for f in falls)
+            d, h, lens = max(8.0, min(15.0, 0.16 * fz)), max(2.0, min(6.0, 0.05 * fz)), 36   # tracks the faller closely; cliff + valley fill the background
+            shot = "fall"
+        # azimuth (director convention: camera offset = (sin az, -cos az) * dist; az == subject heading puts the camera in front of it)
+        side = beat.get("side", "3q_right" if bi % 2 == 0 else "3q_left") if target and "char" in target else beat.get("side")
+        offs = {"front": 0, "back": 180, "left": 90, "right": -90, "3q_right": -38, "3q_left": 38, "behind_right": 150, "behind_left": -150}
+        if beat.get("shot") == "follow":
+            side = "back"
+        if isinstance(side, (int, float)):
+            az = float(side)
+        elif side in offs:
+            az = math.degrees(heading) + offs[side]
+        else:
+            cx, cy = -tp[0], -tp[1]                                # default for places: camera on the side facing the valley centre
+            az = math.degrees(math.atan2(cx, -cy)) if math.hypot(cx, cy) > 20 else 0.0
+            if side == "sun" or beat.get("look") == "sun":
+                pass
+        sun_az = self.sun_for(tod, tp if beat.get("look") in ("sun", "away_sun") else None)[0]
+        aim = float(beat.get("aim", 0.0))                           # metres to aim the camera above (+) or below (-) the subject's centre
+        if beat.get("look") == "sun":                              # camera looks toward the sun (backlit subject, glowing sky)
+            az = -sun_az
+            h = min(h, 0.45 * size)
+            lens = min(lens, 30)
+            aim += d * math.tan(math.radians(min(14.0, 0.6 * self.sun_for(tod)[1])))   # tilt up so the sun/sky is in frame, subject low in the frame
+        if aim and target is not None:
+            if "char" in target:
+                target["offset"] = [0.0, 0.0, round(aim, 3)]
+            elif "point" in target:
+                target["point"][2] = round(target["point"][2] + aim, 3)
+        if beat.get("look") == "away_sun":
+            az = -sun_az + 180
+        mv = beat.get("move", T["move"])
+        if mv not in V.CAM_MOVES:
+            self.err(f"{ctx}: camera move {mv!r} unknown ({V.CAM_MOVES})")
+            mv = "static"
+        fr = dict(az=round(az, 2), dist=round(d, 3), h=round(h, 3), lens=lens)
+        to = dict(fr)
+        sign = 1 if bi % 2 == 0 else -1
+        if mv == "push":
+            to.update(dist=round(d * 0.78, 3), lens=round(lens * 1.04, 1))
+        elif mv == "pull":
+            to.update(dist=round(d * 1.3, 3))
+        elif mv == "orbit":
+            to.update(az=round(az + 26 * sign, 2))
+        elif mv == "rise":
+            to.update(h=round(h + 0.7 * size, 3), dist=round(d * 1.1, 3))
+        elif mv == "descend":
+            fr.update(h=round(h + 0.7 * size, 3)); to.update(h=round(max(0.2, h * 0.6), 3))
+        if shot == "fall":
+            to = dict(fr, az=round(fr["az"] - 14, 2), dist=round(fr["dist"] * 1.15, 3))
+        return {"target": target, "from": fr, "to": to}, tp, size
+
+    # ------------------------------------------------------------------------------------------------ main
+    def run(self):
+        self.build_world()
+        self.build_cast()
+        self.start_pos = {k: v["pos"] for k, v in self.chars.items()}
+        self.start_yaw = {k: v["yaw"] for k, v in self.chars.items()}
+        base_chars = {k: dict(v, hidden=set()) for k, v in self.chars.items()}
+        keep = [(c["pos"][0], c["pos"][1], 1.4) for c in self.chars.values()]
+        keep += [(p[0], p[1], 3.0) for k, p in self.anchors.items() if k not in ("center",)]
+        paths = []
+        for attempt in range(5):                                   # re-scatter until no thing sits on a route / subject
+            self.errs = []
+            self.chars = {k: dict(v, hidden=set(), seen=False) for k, v in base_chars.items()}
+            self.scatter_things(keep + paths)
+            shots, collisions, spts = self.run_scenes()
+            hit = [p for p in spts if any(math.hypot(p[0] - q["pos"][0], p[1] - q["pos"][1]) < q["r"] + 0.9 for it in self.things.values() for q in it)]
+            if not hit or self.errs:
+                break
+            paths += [(p[0], p[1], 1.0) for p in spts]
+        else:
+            self.warn("some things still overlap a walking route after 5 layout passes")
+        if self.errs:
+            raise StoryError(self.errs)
+        return self.assemble(shots)
+
+    def run_scenes(self):
+        scenes = self.sb.get("scenes") or []
+        if not scenes:
+            self.err("scenes: empty")
+        shots, spts = [], []
+        tod, voice = "day", self.sb.get("voice", "bm_george")
+        subj = []
+        for si, sc in enumerate(scenes):
+            sctx = f"scene[{si}]"
+            beats = sc.get("beats") or []
+            if not beats:
+                self.err(f"{sctx}: needs beats")
+                continue
+            tod = sc.get("time", tod)
+            try:
+                skyfx.resolve(tod)
+            except ValueError as e:
+                self.err(f"{sctx}.time: {e}")
+            text = (sc.get("narration") or "").strip()
+            pieces = [None] * len(beats)
+            span = 1
+            if text and any(b.get("narration") for b in beats):
+                self.err(f"{sctx}: give narration at scene level OR per beat, not both")
+            if text:
+                pieces = split_narration(text, len(beats))
+                if len(pieces) < len(beats):
+                    pieces = [text] + [None] * (len(beats) - 1); span = len(beats)
+            else:
+                pieces = [b.get("narration") for b in beats]
+            cur = []
+            for bi, b in enumerate(beats):
+                ctx = f"{sctx}.beats[{bi}]"
+                btod = b.get("time", tod)
+                per, pts, falls = self.plan_actions(b, len(shots), ctx, 0)
+                spts += pts
+                cam, tp, size = self.camera_for(b, len(shots), ctx, falls, btod, 4.0) or (None, None, None)
+                subj.append(tp)
+                # who is in this beat (becomes visible from here on)
+                appear = set(per)
+                foc = b.get("focus")
+                for w in ([foc] if isinstance(foc, str) else (foc or [])) + list(b.get("present", [])):
+                    for m in self.members(w, ctx) if (w in self.chars or w in self.groups) else []:
+                        appear.add(m)
+                for m in appear:
+                    self.chars[m]["seen"] = True
+                hide_now = set(self.members(b.get("hide", []), ctx)) if b.get("hide") else set()
+                acts = []
+                need = float(b.get("secs", 4.0))
+                chain_end = 0.0
+                for cid, seq in per.items():
+                    for a in seq:
+                        chain_end = max(chain_end, a["at"] + (a["dur"] if not a.get("_open") else a.get("_min", 0.0)))
+                need = max(need, chain_end + 0.35)
+                sp = pieces[bi]
+                spd = self.speech(sp, b.get("voice", sc.get("voice", voice))) if sp else 0.0
+                if sp and span == 1:
+                    need = max(need, spd + 0.2 + 0.4 + (0.45 if bi < len(beats) - 1 else 0.85))
+                cur.append(dict(beat=b, per=per, cam=cam, dur=need, sp=sp, tod=btod, appear=appear, hide=hide_now, span=span if sp and span > 1 else 1,
+                                spd=spd, falls=falls))
+            if span > 1 and cur and cur[0]["sp"]:                  # one long narration under several beats: total must cover it
+                tot = sum(c["dur"] for c in cur)
+                need = cur[0]["spd"] + 0.2 + 0.4 + 0.85
+                if tot < need:
+                    for c in cur:
+                        c["dur"] *= need / tot
+            shots += cur
+        return shots, None, spts
+
+    def assemble(self, shots):
+        t = 0.0
+        out_shots = []
+        for i, s in enumerate(shots):
+            dur = round(s["dur"], 2)
+            sh = {"dur": dur, "time": s["tod"], "camera": s["cam"], "actions": []}
+            so = self.sun_over.get(skyfx.resolve(s["tod"]))
+            if so:
+                sh["env"] = {"sun_az": so[0], "sun_elev": so[1]}
+            if s["sp"]:
+                sh["narration"] = s["sp"]
+                if s["span"] > 1:
+                    sh["narration_span"] = s["span"]
+                if s["beat"].get("voice"):
+                    sh["voice"] = s["beat"]["voice"]
+            if s["beat"].get("note"):
+                sh["note"] = s["beat"]["note"]
+            for cid, seq in s["per"].items():
+                for k, a in enumerate(seq):
+                    a = dict(a)
+                    openact = a.pop("_open", False); a.pop("_min", None)
+                    end = a["at"] + a["dur"]
+                    if openact or k == len(seq) - 1 and a["clip"].endswith("_Loop") and "move" not in a:
+                        a["dur"] = round(max(0.3, dur - a["at"]), 3)
+                    if a["at"] >= dur - 0.05:
+                        continue
+                    if a["at"] + a["dur"] > dur:
+                        a["dur"] = round(dur - a["at"], 3)
+                    sh["actions"].append(a)
+            out_shots.append(sh)
+            t += dur
+        # visibility: hidden until the first beat a character takes part in; "hide" beats hide again until they reappear
+        vis, hidden = {cid: False for cid in self.chars}, {cid: [] for cid in self.chars}
+        for i, s in enumerate(shots):
+            for m in s["appear"]:
+                vis[m] = True
+            for m in s["hide"]:
+                vis[m] = False
+            for cid in self.chars:
+                if not vis[cid]:
+                    hidden[cid].append(i)
+        chars = []
+        for cid in self.order:
+            c = self.chars[cid]
+            ent = {"id": cid, "model": c["model"], "pos": [round(c0, 3) for c0 in self.start_pos[cid]], "rot_z": round(math.degrees(self.start_yaw[cid]), 2),
+                   "scale": c["scale"]}
+            if c["color"]:
+                ent["color"] = [round(v, 4) for v in c["color"]]
+            if hidden[cid]:
+                ent["hide_shots"] = hidden[cid]
+            if c["anatomy"]:
+                ent["anatomy"] = True
+            chars.append(ent)
+        spec = {"fps": self.fps, "voice": self.sb.get("voice", "bm_george"), "terrain": self.terrain_spec, "characters": chars,
+                "props": self.props, "lights": self.lights, "shots": out_shots}
+        if self.sb.get("title"):
+            spec["title"] = self.sb["title"]
+        return spec
+
+
+def compile_story(sb, tts=None, fps=24):
+    c = Compiler(sb, tts, fps)
+    spec = c.run()
+    secs = sum(s["dur"] for s in spec["shots"])
+    rep = {"title": sb.get("title"), "seconds": round(secs, 2), "frames": int(round(secs * fps)), "shots": len(spec["shots"]),
+           "characters": len(spec["characters"]), "props": len(spec["props"]), "lights": len(spec["lights"]), "warnings": c.warns}
+    return spec, rep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("story"); ap.add_argument("--out", required=True); ap.add_argument("--report")
+    ap.add_argument("--tts", action="store_true", help="measure narration with Kokoro (needs KOKORO_DIR) instead of estimating")
+    ap.add_argument("--fps", type=int, default=24)
+    a = ap.parse_args()
+    sb = json.load(open(a.story))
+    tts = None
+    if a.tts:
+        import audio
+        tts = lambda text, voice: len(audio.tts(text, voice, 1.0)) / audio.SR
+    try:
+        spec, rep = compile_story(sb, tts, a.fps)
+    except StoryError as e:
+        print(e, file=sys.stderr)
+        if a.report:
+            json.dump({"ok": False, "errors": e.errs}, open(a.report, "w"), indent=1)
+        sys.exit(2)
+    json.dump(spec, open(a.out, "w"), indent=1)
+    rep["ok"] = True
+    if a.report:
+        json.dump(rep, open(a.report, "w"), indent=1)
+    print(json.dumps(rep, indent=1))
+
+
+if __name__ == "__main__":
+    main()

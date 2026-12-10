@@ -1,0 +1,62 @@
+name: story
+
+# storyboard JSON (story/<name>.story.json, written by the n8n interpreter from any script) -> compiled director shot list -> render
+on:
+  workflow_dispatch:
+    inputs:
+      name:    { description: "Story name (story/<name>.story.json)", required: true }
+      render:  { description: "Dispatch the render when the compile is clean", default: "true" }
+      jobs:    { description: "Parallel render jobs (max 20)",        default: "20" }
+      width:   { description: "Width",                               default: "1280" }
+      height:  { description: "Height",                              default: "720" }
+      samples: { description: "Cycles samples",                      default: "24" }
+      fps:     { description: "Output fps",                          default: "24" }
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tools (numpy, Kokoro for exact narration timing)
+        run: |
+          pip install numpy kokoro-onnx soundfile
+          mkdir -p kokoro && cd kokoro
+          for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do
+            curl -fsSL --retry 4 --retry-delay 5 -O "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"
+          done
+          echo "KOKORO_DIR=$PWD/kokoro" >> "$GITHUB_ENV"
+      - name: Regenerate the LLM prompt from the live vocabulary
+        run: python story/prompt.py
+      - name: Compile storyboard (hard-fails with the full error list; the report is committed either way)
+        id: compile
+        continue-on-error: true
+        run: |
+          python story/compile.py "story/${{ inputs.name }}.story.json" \
+            --out "scenes/shots/${{ inputs.name }}.json" --report "story/${{ inputs.name }}.report.json" \
+            --tts --fps ${{ inputs.fps }}
+      - name: Commit compiled shot list + report
+        run: |
+          git config user.name "story-compiler"; git config user.email "story-compiler@users.noreply.github.com"
+          git add -f story/PROMPT.md "story/${{ inputs.name }}.report.json" "scenes/shots/${{ inputs.name }}.json" 2>/dev/null || true
+          git commit -m "story: compile ${{ inputs.name }} (${{ steps.compile.outcome }})" || echo "nothing to commit"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Fail on compile errors
+        if: steps.compile.outcome != 'success'
+        run: echo "compile failed - see story/${{ inputs.name }}.report.json" && exit 1
+      - name: Dispatch render
+        if: inputs.render == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FRAMES=$(python -c "import json;print(json.load(open('story/${{ inputs.name }}.report.json'))['frames'])")
+          gh workflow run render.yml --ref "${GITHUB_REF_NAME}" \
+            -f scene=scenes/director.py -f shots="scenes/shots/${{ inputs.name }}.json" -f total_frames="$FRAMES" \
+            -f jobs=${{ inputs.jobs }} -f step=1 -f fps=${{ inputs.fps }} -f width=${{ inputs.width }} -f height=${{ inputs.height }} -f samples=${{ inputs.samples }}

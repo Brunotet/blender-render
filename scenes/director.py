@@ -1,9 +1,16 @@
+"""Shot-list director: builds any scene described by a JSON shot list (hand-written or compiled from a story by story/compile.py).
+Spec (top level): fps, characters[{id,model:male|female,scale,color,pos,rot_z,anatomy}], shots[{dur,time,camera,actions,narration,voice}],
+  props[...], rides[...], terrain{kind,...}, lights[...], sky/sky_strength (legacy single sky), mocap{...}.
+Action: {char, clip, at, dur, speed, loop, blend, move:{to:[x,y], mode:walk|fall, turns, face}}.
+All clips of all Quaternius Universal packs drive every character (clipbank). Hard-fails on unknown clips/targets, never guesses."""
 import difflib, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 GLB = os.path.join(HERE, "..", "assets", "ual", "Animation Library[Standard]", "Godot", "AnimationLibrary_Godot_Standard.glb")
 CROSSFADE = 6  # frames of overlapping blend between clips (no pops)
 DEFAULT_SHOTS = os.path.join(HERE, "shots", "demo.json")
+HIP = 0.9      # metres: tumble pivot (body centre above the feet)
 
 def clamp(x, a=0.0, b=1.0):
     return a if x < a else b if x > b else x
@@ -27,6 +34,11 @@ def validate(spec, clips):
     ids = [c.get("id") for c in spec.get("characters", [])]
     if not ids or len(set(ids)) != len(ids):
         errs.append("characters: need at least one, unique ids")
+    for c in spec.get("characters", []):
+        if c.get("model", "male") not in ("male", "female"):
+            errs.append(f"character {c.get('id')}: model must be male|female")
+        if not (0.3 <= c.get("scale", 1.0) <= 1.6):
+            errs.append(f"character {c.get('id')}: scale {c.get('scale')} outside 0.3..1.6")
     if not spec.get("shots"):
         errs.append("shots: empty")
     for i, sh in enumerate(spec.get("shots", [])):
@@ -44,6 +56,11 @@ def validate(spec, clips):
                     errs.append(f"shot {i}: {e}")
         elif tg.get("char") not in ids and "point" not in tg and "prop" not in tg:
             errs.append(f"shot {i}: camera.target needs a valid char or point")
+        if "time" in sh:
+            try:
+                import skyfx; skyfx.resolve(sh["time"])
+            except ValueError as e:
+                errs.append(f"shot {i}: {e}")
         for a in sh.get("actions", []):
             if a.get("char") not in ids:
                 errs.append(f"shot {i}: action char {a.get('char')!r} unknown")
@@ -52,6 +69,9 @@ def validate(spec, clips):
                 errs.append(f"shot {i}: clip {a.get('clip')!r} is not in the library (closest: {near}) - needs a generator")
             if a.get("at", 0) < 0 or a.get("at", 0) >= sh.get("dur", 0):
                 errs.append(f"shot {i}: action 'at' outside the shot")
+            mv = a.get("move")
+            if mv and mv.get("mode", "walk") not in ("walk", "fall"):
+                errs.append(f"shot {i}: move.mode must be walk|fall")
     if errs:
         raise ValueError("Shot list rejected:\n  " + "\n  ".join(errs))
 
@@ -69,43 +89,66 @@ def build(bpy, fps):
     sc.view_settings.view_transform = "Standard"
     if not os.path.exists(GLB):
         raise FileNotFoundError(f"character pack missing: {GLB}")
+    import clipbank, posebake, sanity, anatomy
 
-    chars, clip_actions = {}, None
+    # ---- clip bank: UAL1 (base) + every extra pack, all renamed onto the DEF-* rig -----------------------------
+    b0, a0_ = set(bpy.data.objects), set(bpy.data.actions)
+    bpy.ops.import_scene.gltf(filepath=GLB)
+    bank_new = [o for o in bpy.data.objects if o not in b0]
+    bank_arm = next(o for o in bank_new if o.type == "ARMATURE")
+    clips_c = {a_.name: posebake.Clip(a_) for a_ in bpy.data.actions if a_ not in a0_ and a_.name != "A_TPose"}
+    for pack in clipbank.LIBRARIES:
+        if not os.path.exists(pack):
+            raise FileNotFoundError(f"clip pack missing: {pack} (run the fetch-assets workflow)")
+        extra = clipbank.import_pack(bpy, pack, bank_arm, posebake.Clip)
+        dup = set(extra) & set(clips_c)
+        if dup:
+            raise RuntimeError(f"clip names collide between packs: {sorted(dup)[:5]}")
+        clips_c.update(extra)
+    for n_, c_ in clips_c.items():                      # root-motion clips move the whole body: strip it, the director moves the character
+        if n_.endswith("_RM"):
+            c_.fc = {k: f for k, f in c_.fc.items() if k[0] != 'pose.bones["root"].location'}
+
+    chars = {}
     for n, c in enumerate(spec["characters"]):
-        before = set(bpy.data.objects)
-        before_actions = set(bpy.data.actions)
-        bpy.ops.import_scene.gltf(filepath=GLB)
-        new = [o for o in bpy.data.objects if o not in before]
-        for o in [o for o in new if o.name.startswith("Icosphere")]:
-            bpy.data.objects.remove(o, do_unlink=True)
-        new = [o for o in bpy.data.objects if o not in before]
-        arm = next(o for o in new if o.type == "ARMATURE")
-        mesh = next(o for o in new if o.type == "MESH")
-        if clip_actions is None:
-            clip_actions = {a.name: a for a in bpy.data.actions if a not in before_actions}
+        before, before_actions = set(bpy.data.objects), set(bpy.data.actions)
+        adapt = None
+        if c.get("model", "male") == "female":
+            if not os.path.exists(clipbank.FEMALE):
+                raise FileNotFoundError(f"female mannequin missing: {clipbank.FEMALE}")
+            arm, mesh, new, adapt = clipbank.import_female(bpy, bank_arm)   # bank_arm = male rest reference, still alive here
         else:
-            for a in [a for a in bpy.data.actions if a not in before_actions]:
-                bpy.data.actions.remove(a)
+            bpy.ops.import_scene.gltf(filepath=GLB)
+            new = [o for o in bpy.data.objects if o not in before]
+            for o in [o for o in new if o.name.startswith("Icosphere")]:
+                bpy.data.objects.remove(o, do_unlink=True)
+            new = [o for o in bpy.data.objects if o not in before]
+            arm = next(o for o in new if o.type == "ARMATURE")
+            mesh = next(o for o in new if o.type == "MESH")
+        for a_ in [a_ for a_ in bpy.data.actions if a_ not in before_actions]:
+            bpy.data.actions.remove(a_)
         arm.animation_data_create()
         arm.animation_data.action = None
         for t_ in list(arm.animation_data.nla_tracks):
             arm.animation_data.nla_tracks.remove(t_)
         root = bpy.data.objects.new(f"char_{c['id']}", None)
         sc.collection.objects.link(root)
-        root.rotation_mode = "ZYX"
         for o in new:
-            if o.parent is None:
+            if o.name in bpy.data.objects and o.parent is None:
                 o.parent = root
+        s_ = c.get("scale", 1.0)
+        root.scale = (s_, s_, s_)
         if "color" in c:
             mat = mesh.active_material.copy()
             for nd in mat.node_tree.nodes:
                 if nd.type == "BSDF_PRINCIPLED":
                     nd.inputs["Base Color"].default_value = tuple(c["color"]) + (1,)
             mesh.active_material = mat
-        chars[c["id"]] = dict(root=root, arm=arm, mesh=mesh, cfg=c)
-    sys.path.insert(0, HERE)
-    import sanity
-    import anatomy
+        chars[c["id"]] = dict(root=root, arm=arm, mesh=mesh, cfg=c, adapt=adapt,
+                              meshes=[o for o in new if o.name in bpy.data.objects and o.type == "MESH"])
+    for o in bank_new:
+        if o.name in bpy.data.objects:
+            bpy.data.objects.remove(o, do_unlink=True)
     if any(c.get("anatomy") for c in spec["characters"]):
         import anatomy_gen
         anatomy_gen.apply(anatomy)
@@ -119,56 +162,80 @@ def build(bpy, fps):
                 ch["xr"].append(m2.node_tree.nodes["XR"])
             ch["organs"] = anatomy.build_anatomy(bpy, ch["arm"], f"{cid}")
     mocap_c = {}
-    if spec.get("mocap"):   # {"clip_name": "path/to/motion.json"} from the video-to-motion GPU job; hard-fails on bad data
+    if spec.get("mocap"):   # parked video-to-motion clips (kept for later): {"clip_name": "path/to/motion.json"}
         import mocap
         rest = mocap.rest_from_armature(next(ch["arm"] for ch in chars.values()))
         for mn, mp_ in spec["mocap"].items():
-            if mn in clip_actions:
+            if mn in clips_c:
                 raise ValueError(f"mocap clip name {mn!r} collides with a library clip")
             mocap_c[mn] = mocap.load_clip(os.path.join(os.path.dirname(spec_path), mp_) if not os.path.isabs(mp_) else mp_, rest)
-    clips = sorted([k for k in clip_actions if k != "A_TPose"] + list(mocap_c))
-    validate(spec, clips)
+    clips_c.update(mocap_c)
+    validate(spec, sorted(clips_c))
+    if "Idle_Loop" not in clips_c:
+        raise RuntimeError("base clip Idle_Loop missing from the library")
 
     n_frames = int(round(total_seconds(spec) * fps))
     sc.frame_start, sc.frame_end = 1, n_frames
 
-    import posebake
-    clips_c = {n: posebake.Clip(a_) for n, a_ in clip_actions.items()}
-    clips_c.update(mocap_c)
+    # ---- terrain (ground function used by movement, camera clearance, qa) -----------------------------------------
+    T = None
+    if spec.get("terrain"):
+        import terrain as _terrain
+        T, _tobj = _terrain.build(bpy, spec["terrain"])
+        sc["terrain_spec"] = json.dumps(T.spec())
+    G = (lambda x, y: float(T.h(x, y))) if T is not None else (lambda x, y: 0.0)
+
     segs = {cid: [] for cid in chars}
     t0 = 0.0
     bounds = set()
     moves = {cid: [] for cid in chars}
+    shot_f = []
     for sh in spec["shots"]:
+        shot_f.append((1 + int(round(t0 * fps)), min(n_frames, int(round((t0 + sh["dur"]) * fps)))))
         for a in sh.get("actions", []):
             start_f = 1 + int(round((t0 + a.get("at", 0)) * fps))
             dur_s = a.get("dur", sh["dur"] - a.get("at", 0))
             dur_f = max(2, int(round(dur_s * fps)))
             xf = min(a.get("blend", CROSSFADE), max(1, dur_f // 2))
-            segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clips_c[a["clip"]], speed=a.get("speed", 1.0),
+            clip = clips_c[a["clip"]]
+            if chars[a["char"]]["adapt"]:
+                clip = clipbank.Adapted(clip, chars[a["char"]]["adapt"])
+            segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clip, speed=a.get("speed", 1.0),
                                         loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf))
             bounds.add(start_f); bounds.add(start_f + dur_f)
             if "move" in a:
                 moves[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur_s, a["move"]))
         t0 += sh["dur"]
+    need, rr = None, None                                 # render job: only pose/camera-fit the shots that overlap its frame range
+    if os.environ.get("RENDER_RANGE"):
+        rr = [int(v) for v in os.environ["RENDER_RANGE"].split(",")]
+        need = set()
+        for (fa_, fb_) in shot_f:
+            if fb_ >= rr[0] and fa_ <= rr[1]:
+                need.update(range(fa_, fb_ + 1))
     for cid, ch in chars.items():
         poses = posebake.compose(sorted(segs[cid], key=lambda s: s["start"]), n_frames,
-                                 dict(clip=clips_c["Idle_Loop"], speed=1.0))
+                                 dict(clip=clips_c["Idle_Loop"], speed=1.0), need)
         posebake.bake(bpy, ch["arm"], poses, f"baked_{cid}")
-
     sc["clip_boundaries"] = sorted(bounds)
+    for cid, ch in chars.items():                           # characters that are not in the story yet / any more are not rendered
+        hs = set(ch["cfg"].get("hide_shots", []))
+        if hs:
+            for si_, (fa_, fb_) in enumerate(shot_f):
+                for o in ch["meshes"]:
+                    o.hide_render = si_ in hs
+                    o.keyframe_insert("hide_render", frame=fa_)
 
     made = {}
     if spec.get("props"):
         import props
-        made = {p.name: p for p in props.apply(bpy, spec, fps, n_frames)}
+        made = {p.name: p for p in props.apply(bpy, spec, fps, n_frames, ground=G if T is not None else None)}
         for r in spec.get("rides", []):          # character rides a prop (e.g. drives a car)
             if r["prop"] not in made:
                 raise ValueError(f"ride: unknown prop {r['prop']!r} (have {sorted(made)})")
             ch = chars[r["char"]]
             ch["root"].animation_data_clear()
             ps = made[r["prop"]].scale.x or 1.0     # prop was resized to fit: undo it so offset/scale are world metres
-            import sanity                           # facing is measured from the rig and aligned to the prop's forward
             pspec = next(p_ for p_ in spec["props"] if p_.get("id") == r["prop"])
             paxis = (pspec.get("drive") or {}).get("fwd_axis", "-Y")
             ch["root"].parent = None; ch["root"].rotation_euler = (0, 0, 0); ch["root"].location = (0, 0, 0); ch["root"].scale = (1, 1, 1)
@@ -187,45 +254,68 @@ def build(bpy, fps):
         b.inputs["Base Color"].default_value = color
         b.inputs["Roughness"].default_value = rough
         return m
-    bpy.ops.mesh.primitive_plane_add(size=120)
-    fl = mat("floor", (0.5, 0.5, 0.5, 1))
-    nt = fl.node_tree
-    chk = nt.nodes.new("ShaderNodeTexChecker")
-    chk.inputs["Scale"].default_value = 60
-    chk.inputs["Color1"].default_value = (0.30, 0.32, 0.38, 1)
-    chk.inputs["Color2"].default_value = (0.17, 0.18, 0.23, 1)
-    nt.links.new(chk.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
-    bpy.context.object.data.materials.append(fl)
-    bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), 0, math.radians(30)))
-    bpy.context.object.data.energy = 3
-    bpy.context.object.data.angle = math.radians(4)
-    w = bpy.data.worlds.new("w")
-    w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (0.45, 0.7, 0.85, 1)
-    w.node_tree.nodes["Background"].inputs[1].default_value = 0.8
-    sc.world = w
-    if spec.get("sky"):   # optional CC0 HDRI (assets/sky, fetch_sky.py); hard-fails if missing
-        import sky as _sky
-        _sky.apply(bpy, sc, spec["sky"], spec.get("sky_strength", 1.0), spec.get("sky_rotation", 0.0))
+    if T is None:
+        bpy.ops.mesh.primitive_plane_add(size=120)
+        fl = mat("floor", (0.5, 0.5, 0.5, 1))
+        nt = fl.node_tree
+        chk = nt.nodes.new("ShaderNodeTexChecker")
+        chk.inputs["Scale"].default_value = 60
+        chk.inputs["Color1"].default_value = (0.30, 0.32, 0.38, 1)
+        chk.inputs["Color2"].default_value = (0.17, 0.18, 0.23, 1)
+        nt.links.new(chk.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+        bpy.context.object.data.materials.append(fl)
+    if any("time" in sh for sh in spec["shots"]):       # per-shot time of day: sky + sun/moon + exposure + practical lights
+        import skyfx
+        env = skyfx.build(bpy, sc, [dict(f0=shot_f[i][0], f1=shot_f[i][1], time=sh.get("time"), **sh.get("env", {}))
+                                    for i, sh in enumerate(spec["shots"])], spec.get("lights", []))
+        sc["times"] = json.dumps(env["times"])
+    else:
+        bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), 0, math.radians(30)))
+        bpy.context.object.data.energy = 3
+        bpy.context.object.data.angle = math.radians(4)
+        w = bpy.data.worlds.new("w")
+        w.use_nodes = True
+        w.node_tree.nodes["Background"].inputs[0].default_value = (0.45, 0.7, 0.85, 1)
+        w.node_tree.nodes["Background"].inputs[1].default_value = 0.8
+        sc.world = w
+        if spec.get("sky"):   # optional CC0 HDRI (assets/sky, fetch_sky.py); hard-fails if missing
+            import sky as _sky
+            _sky.apply(bpy, sc, spec["sky"], spec.get("sky_strength", 1.0), spec.get("sky_rotation", 0.0))
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
 
+    # ---- character motion: walk (linear, turn-in-place) and fall (ballistic + tumble, slides down terrain) -----------
     ridden = {r["char"] for r in spec.get("rides", [])}
+    free = []                                              # frame ranges where facing/ground rules are suspended (falls, hard cuts)
     for cid, ch in chars.items():
         if cid in ridden:
             continue
         cfg = ch["cfg"]
-        px, py, pz = cfg.get("pos", [0, 0, 0])
-        yaw = math.radians(cfg.get("rot_z", 0))
-        segs = moves[cid]
-        pts = [(0.0, px, py, yaw)]
-        for (ta, tb, mv) in segs:
+        px, py, pz = (list(cfg.get("pos", [0, 0, 0])) + [0.0, 0.0, 0.0])[:3]
+        lift = cfg.get("lift", 0.0)
+        yaw0 = math.radians(cfg.get("rot_z", 0))
+        pts = [(0.0, px, py, yaw0)]
+        falls = []
+        for (ta, tb, mv) in moves[cid]:
             _, x0, y0, yw0 = pts[-1]
             if ta > pts[-1][0]:
                 pts.append((ta, x0, y0, yw0))
-            tx, ty = mv["to"][:2]
+            if "place" in mv:                                   # hard cut: appear at a new spot (and heading) at the start of this action
+                x0, y0 = mv["place"][:2]
+                free.append([max(1, int(round(ta * fps))), int(round(ta * fps)) + 6])     # a cut is not a speed: qa skips its neighbourhood
+                if "yaw" in mv:
+                    yw0 = math.radians(mv["yaw"])
+                pts.append((ta, x0, y0, yw0))
+            tx, ty = (mv.get("to") or mv.get("place") or [x0, y0])[:2]
             dx, dy = tx - x0, ty - y0
-            yw1 = math.atan2(dx, -dy) if (mv.get("face", True) and math.hypot(dx, dy) > 1e-3) else yw0
+            if mv.get("mode", "walk") == "fall":
+                falls.append((ta, tb, x0, y0, tx, ty, mv.get("turns", 1.0)))
+                pts.append((tb, tx, ty, yw0))
+                continue
+            if "face_at" in mv:                                # turn on the spot to look at a point (nobody walks backwards)
+                yw1 = math.atan2(mv["face_at"][0] - tx, -(mv["face_at"][1] - ty))
+            else:
+                yw1 = math.atan2(dx, -dy) if (mv.get("face", True) and math.hypot(dx, dy) > 1e-3) else yw0
             while yw1 - yw0 > math.pi: yw1 -= 2 * math.pi
             while yw1 - yw0 < -math.pi: yw1 += 2 * math.pi
             turn = min(0.4, 0.3 * (tb - ta)) if abs(yw1 - yw0) > 0.05 else 0.0
@@ -235,16 +325,34 @@ def build(bpy, fps):
             t = (f - 1) / fps
             x, y, yw = pts[-1][1:]
             for i in range(len(pts) - 1):
-                if pts[i][0] <= t <= pts[i + 1][0]:
+                if pts[i][0] <= t < pts[i + 1][0]:
                     a_, b_ = pts[i], pts[i + 1]
                     k = (t - a_[0]) / max(b_[0] - a_[0], 1e-9)
                     turning = abs(b_[1] - a_[1]) + abs(b_[2] - a_[2]) < 1e-6
                     x, y, yw = lerp(a_[1], b_[1], k), lerp(a_[2], b_[2], k), lerp(a_[3], b_[3], smooth(k) if turning else k)
                     break
-            ch["root"].location = (x, y, pz)
-            ch["root"].rotation_euler = (0, 0, yw)
+            z = (G(x, y) + lift) if T is not None else pz
+            pitch = 0.0
+            for (ta, tb, fx0, fy0, fx1, fy1, turns) in falls:
+                if ta <= t <= tb:
+                    u = (t - ta) / max(tb - ta, 1e-9)
+                    x, y = lerp(fx0, fx1, u), lerp(fy0, fy1, u)
+                    zs, ze = G(fx0, fy0), G(fx1, fy1)
+                    zc = max(lerp(zs, ze, 0.0) - (zs - ze) * u * u + HIP, G(x, y) + 0.55 + (0.35 if u < 0.98 else 0.0))   # ballistic, never inside the slope
+                    pitch = -turns * 2 * math.pi * u
+                    ch["root"].rotation_euler = (pitch, 0, yw)
+                    bpy.context.view_layer.update()
+                    R = ch["root"].rotation_euler.to_matrix()
+                    c = mathutils.Vector((x, y, zc)) - R @ mathutils.Vector((0, 0, HIP))
+                    x, y, z = c.x, c.y, c.z
+            ch["root"].location = (x, y, z)
+            ch["root"].rotation_euler = (pitch, 0, yw)
             ch["root"].keyframe_insert("location", frame=f)
             ch["root"].keyframe_insert("rotation_euler", frame=f)
+        ch["falls"] = [(1 + int(round(ta * fps)), 1 + int(round(tb * fps))) for (ta, tb, *_r) in falls]
+        for (ta, tb, *_r) in falls:
+            free.append([1 + int(round(ta * fps)), 1 + int(round(tb * fps)) + int(0.6 * fps)])   # + landing settle
+    sc["free_frames"] = json.dumps(free)
 
     t_ = 0.0
     for sh in spec["shots"]:
@@ -291,13 +399,15 @@ def build(bpy, fps):
         if "bone" in tg:
             pb = ch["arm"].pose.bones[tg["bone"]]
             return ch["arm"].matrix_world @ pb.head + off
-        return ch["root"].matrix_world.translation + mathutils.Vector((0, 0, 1.0)) + off
+        if any(a <= sc.frame_current <= b for a, b in ch.get("falls", [])):      # tumbling: follow the torso, not the root
+            return ch["arm"].matrix_world @ ch["arm"].pose.bones["DEF-spine.002"].head + off
+        return ch["root"].matrix_world.translation + mathutils.Vector((0, 0, 1.0 * ch["root"].scale.z)) + off
 
     shot_t0 = 0.0
     cams = []
     for i, sh in enumerate(spec["shots"]):
         cd = bpy.data.cameras.new(f"cam{i}")
-        cd.clip_end = 400
+        cd.clip_end = 3000 if T is not None else 400
         co = bpy.data.objects.new(f"cam{i}", cd)
         sc.collection.objects.link(co)
         te = bpy.data.objects.new(f"tgt{i}", None)
@@ -326,23 +436,39 @@ def build(bpy, fps):
 
     fit_log = []
     for si, (co, te, sh, f0, f1) in enumerate(cams):
+        if rr is not None and not (f1 >= rr[0] and f0 <= rr[1]):
+            fit_log.append({"shot": si, "skipped": "outside render range"})
+            continue
         cam = sh["camera"]
         a0 = dict(az=0, dist=6, h=1.5, lens=38); a0.update(cam.get("from", {}))
         a1 = dict(a0); a1.update(cam.get("to", {}))
+        is_char = "char" in cam["target"] and "organ" not in cam["target"] and "bone" not in cam["target"]
 
-        def bake(k):
+        def cam_pos(tp, az, dd, hh):
+            cx, cy = tp.x + dd * math.sin(az), tp.y - dd * math.cos(az)
+            if T is None:
+                return mathutils.Vector((cx, cy, hh))
+            base = tp.z - ((1.0 + cam["target"].get("offset", [0, 0, 0])[2]) if is_char else 0.0)   # with terrain, h is relative to the subject's feet (aim offset excluded)
+            cz = max(base + hh, G(cx, cy) + 0.8)
+            for _ in range(14):                                  # lift the camera until terrain does not hide the subject
+                if T.line_clear((cx, cy, cz), (tp.x, tp.y, tp.z), 0.25):
+                    break
+                cz += 1.5
+            return mathutils.Vector((cx, cy, cz))
+
+        def bake(k, daz=0.0):
             for ob in (co, te, co.data):
                 ob.animation_data_clear()
             for f in range(f0, f1 + 1):
                 sc.frame_set(f)
                 u = smooth((f - f0) / max(f1 - f0, 1))
                 tp = target_pos(cam["target"])
-                az = math.radians(lerp(a0["az"], a1["az"], u))
+                az = math.radians(lerp(a0["az"], a1["az"], u) + daz)
                 dd, hh = lerp(a0["dist"], a1["dist"], u) * k, lerp(a0["h"], a1["h"], u) * (1 + (k - 1) * 0.5)
                 co.data.lens = lerp(a0["lens"], a1["lens"], u)
                 co.data.keyframe_insert("lens", frame=f)
                 te.location = tp
-                co.location = (tp.x + dd * math.sin(az), tp.y - dd * math.cos(az), hh)
+                co.location = cam_pos(tp, az, dd, hh)
                 te.keyframe_insert("location", frame=f)
                 co.keyframe_insert("location", frame=f)
 
@@ -357,16 +483,27 @@ def build(bpy, fps):
                     c = world_to_camera_view(sc, co, p)
                     if not (0.04 <= c.x <= 0.96 and 0.04 <= c.y <= 0.96 and c.z > 0):
                         bad.append((fr, round(c.x, 2), round(c.y, 2)))
+                if T is not None and not T.line_clear(tuple(co.matrix_world.translation), tuple(target_pos(cam["target"])), 0.1):
+                    bad.append((fr, "terrain blocks the view"))
             return bad
 
-        for k in (1.0, 1.2, 1.45, 1.75, 2.1, 2.5):          # auto-correct: pull the camera back until the subject fits
-            bake(k)
-            bad = fits()
-            if not bad:
+        sweep = (0, 25, -25, 50, -50, 90, -90, 135, -135, 180) if T is not None else (0,)
+        done = False
+        for k in (1.0, 1.2, 1.45, 1.75, 2.1, 2.5):          # auto-correct: orbit round the subject when terrain hides it, pull back until it fits
+            for daz in sweep:
+                bake(k, daz)
+                bad = fits()
+                if not bad:
+                    done = True
+                    break
+                if not any(isinstance(b[1], str) for b in bad) and daz:
+                    break                                    # framing (not terrain) problem: orbiting will not help, pull back instead
+            if done:
                 break
-        else:
-            raise RuntimeError(f"shot {si}: subject does not fit in frame even at x2.5 distance (e.g. {bad[:3]})")
-        fit_log.append({"shot": si, "dist_scale": k})
+        if not done:
+            raise RuntimeError(f"shot {si}: subject does not fit in frame / is hidden even at x2.5 distance (e.g. {bad[:3]})")
+        fit_log.append({"shot": si, "dist_scale": k, "az_offset": daz})
     sc["cam_fit"] = json.dumps(fit_log)
+    sc["shot_info"] = json.dumps([dict(f0=f0, f1=f1, kind="char" if "char" in sh["camera"]["target"] else "free") for (_c, _t, sh, f0, f1) in cams])
     sc.frame_set(1)
     return spec
