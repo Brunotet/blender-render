@@ -8,7 +8,7 @@ from mathutils import Vector
 LIM = dict(
     floor_tol=0.03,        # m a foot may sink below floor
     max_speed=18.0,        # m/s any joint (limb tips in fast flips)
-    max_fall_speed=45.0,   # m/s while deliberately falling (terminal velocity ballpark)
+    max_fall_speed=55.0,   # m/s while deliberately falling (terminal velocity + limb swing at impact)
     max_accel=450.0,       # m/s^2 any joint (spike detector)
     max_rot_step=1.4,      # rad/frame per joint at 24 fps (~1900 deg/s, upper bound for a human limb)
     frame_margin=0.04,     # keypoints must be this far inside the frame (fraction)
@@ -46,6 +46,9 @@ def main():
     for si_ in json.loads(sc.get("shot_info", "[]")):
         for f_ in range(si_["f0"], si_["f1"] + 1):
             shot_kind[f_] = si_["kind"]
+    cut_f = set()                                  # a hard cut hides any jump: frames right after a shot starts are not continuous with the shot before
+    for si_ in json.loads(sc.get("shot_info", "[]")):
+        cut_f.update((si_["f0"], si_["f0"] + 1, si_["f0"] + 2))
     G = lambda x, y: 0.0
     if sc.get("terrain_spec"):                     # ground = the same deterministic heightfield the mesh was built from
         import terrain_core
@@ -63,8 +66,8 @@ def main():
                         errs.append((f, k, "NaN")); continue
                     if k in prev:
                         v = (p - prev[k]).length / dt
-                        if v > (LIM["max_fall_speed"] if f in free else LIM["max_speed"]): errs.append((f, k, f"speed {v:.1f} m/s"))
-                        if f not in free and k in prev2 and (p - 2 * prev[k] + prev2[k]).length / dt ** 2 > LIM["max_accel"]:
+                        if f not in cut_f and v > (LIM["max_fall_speed"] if f in free else LIM["max_speed"]): errs.append((f, k, f"speed {v:.1f} m/s"))
+                        if f not in free and f not in cut_f and k in prev2 and (p - 2 * prev[k] + prev2[k]).length / dt ** 2 > LIM["max_accel"]:
                             (warns if any(abs(f - b) <= 2 for b in bounds) else errs).append((f, k, f"accel spike {(p - 2 * prev[k] + prev2[k]).length / dt ** 2:.0f}"))
                     prev2[k] = prev.get(k, p); prev[k] = p
                     if bn.startswith("DEF-foot") and f not in free and p.z < G(p.x, p.y) - LIM["floor_tol"]:

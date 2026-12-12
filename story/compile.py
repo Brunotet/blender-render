@@ -21,6 +21,7 @@ import skyfx
 
 TERRAIN_KEYS = ("kind", "seed", "size", "res", "valley_r", "wall_w", "rim", "cliff_deg", "cliff_w", "roughness", "snow", "floor_noise")
 MAX_PROPS = 130
+NATURAL = {"pine", "tree", "dead tree", "palm", "bush", "grass", "flowers", "mushroom", "boulder", "pebble", "log", "cactus", "crop", "haybale"}   # soft props: may overlap each other
 WORDS_PER_SEC = 2.45
 
 
@@ -367,7 +368,8 @@ class Compiler:
                 placed.append((p[0], p[1], rad))
                 i = len(self.things[tid]) - 1
                 self.props.append({"id": f"{tid}_{i}", "asset": {"kit": it["kit"], "n": it["n"]}, "pos": [round(p[0], 3), round(p[1], 3)],
-                                   "rot_z": round(yaw, 1), "height": round(h * rng.uniform(0.92, 1.08) if n > 1 else h, 3)})
+                                   "rot_z": round(yaw, 1), "height": round(h * rng.uniform(0.92, 1.08) if n > 1 else h, 3),
+                                   **({"soft": True} if cname in NATURAL else {})})
                 lt = c.get("lit")
                 if lt and t.get("lit", True):
                     self.lights.append({"pos": [round(p[0], 3), round(p[1], 3), round(self.G(*p) + lt["dz"] * h / c["h"], 3)], "color": list(lt["color"]),
@@ -454,7 +456,14 @@ class Compiler:
                     if grp:                                       # keep the formation: offset relative to the group's centroid
                         cen = self._name(ch["group"]); fp = (fp[0] + ch["pos"][0] - cen[0], fp[1] + ch["pos"][1] - cen[1]) if cen else fp
                     if math.hypot(fp[0] - start[0], fp[1] - start[1]) > 0.4:
-                        act.setdefault("move", {})["place"] = [round(fp[0], 3), round(fp[1], 3)]
+                        if seq:
+                            self.err(f"{actx}: 'from' would teleport {cid} in the middle of a beat; start where the previous action ended, or put the cut in its own beat")
+                            continue
+                        place = [round(fp[0], 3), round(fp[1], 3)]
+                        if t_at > 0.05:                           # staggered start (crowd): appear at the CUT, stand there until this member's own start
+                            seq.append(dict(char=cid, clip="Idle_Loop", at=0.0, dur=round(t_at, 3), move={"place": place, "to": place}))
+                        else:
+                            act.setdefault("move", {})["place"] = place
                     start = fp
                 dest = None
                 if "to" in a:
@@ -470,6 +479,18 @@ class Compiler:
                     if dest is None:
                         self.err(f"{actx}: fall needs a 'to' landing location")
                         continue
+                    lip = self.lip(start, dest)
+                    if lip is not None and math.hypot(lip[0] - start[0], lip[1] - start[1]) > 0.8:      # nobody falls from the middle of a plateau: stagger to the edge first
+                        da = math.hypot(lip[0] - start[0], lip[1] - start[1])
+                        aclip = "Zombie_Walk_Fwd_Loop" if "Zombie_Walk_Fwd_Loop" in V.LOCO else "Walk_Loop"
+                        sa = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], da / (V.LOCO[aclip] * 2.2)))
+                        dura = da / (V.LOCO[aclip] * sa)
+                        seq.append(dict(char=cid, clip=aclip, at=act["at"], dur=round(dura, 3), speed=round(sa, 3),
+                                        move={"to": [round(lip[0], 3), round(lip[1], 3)]}))
+                        pts += [(start[0] + (lip[0] - start[0]) * i / 4, start[1] + (lip[1] - start[1]) * i / 4) for i in range(5)]
+                        act["at"] = round(act["at"] + dura, 3)
+                        start = lip
+                        ch["pos"] = tuple(lip)
                     dz = self.G(*start) - self.G(*dest)
                     if dz < 1.5:
                         self.warn(f"{actx}: fall height only {dz:.1f} m")
@@ -535,6 +556,17 @@ class Compiler:
                 if "dur" not in act:
                     act["dur"] = act.get("_min", 1.0)
         return per, pts, falls
+
+    def lip(self, a, b):
+        """Where a fall along a->b really begins: the last point of the plateau before the terrain drops away."""
+        n = max(4, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25))
+        h0 = self.G(*a)
+        for i in range(1, n + 1):
+            p = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+            if self.G(*p) < h0 - 0.6:
+                j = max(0, i - 3)                                  # step back ~0.75 m so the body centre, not the toes, goes over the edge
+                return (a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n)
+        return None
 
     def sun_for(self, tod, tp=None):
         """(azimuth, elevation) of the sun/moon for a time of day. Presets are the default; the first beat that wants to LOOK at the sun

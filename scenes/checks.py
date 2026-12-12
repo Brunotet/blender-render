@@ -62,7 +62,7 @@ def intersect(bpy, sc, f, ctx, pen=0.25):
     todo_static = f == sc.frame_start
     for i, a in enumerate(reg):
         for b in reg[i + 1:]:
-            if a["group"] == b["group"]:
+            if a["group"] == b["group"] or (a.get("soft") and b.get("soft")):      # soft = natural scatter (trees, rocks, bushes): overlapping canopies/piles are fine
                 continue
             if not (a["moving"] or b["moving"]) and not todo_static:
                 continue

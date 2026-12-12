@@ -331,7 +331,11 @@ def build(bpy, fps):
                     turning = abs(b_[1] - a_[1]) + abs(b_[2] - a_[2]) < 1e-6
                     x, y, yw = lerp(a_[1], b_[1], k), lerp(a_[2], b_[2], k), lerp(a_[3], b_[3], smooth(k) if turning else k)
                     break
-            z = (G(x, y) + lift) if T is not None else pz
+            if T is not None:                                  # stand on the highest ground under the footprint: the uphill foot must not sink into a slope
+                fx, fy, lx, ly = math.sin(yw), -math.cos(yw), math.cos(yw), math.sin(yw)
+                z = max(G(x, y), G(x + 0.35 * fx, y + 0.35 * fy), G(x - 0.35 * fx, y - 0.35 * fy), G(x + 0.18 * lx, y + 0.18 * ly), G(x - 0.18 * lx, y - 0.18 * ly)) + lift
+            else:
+                z = pz
             pitch = 0.0
             for (ta, tb, fx0, fy0, fx1, fy1, turns) in falls:
                 if ta <= t <= tb:
@@ -351,7 +355,7 @@ def build(bpy, fps):
             ch["root"].keyframe_insert("rotation_euler", frame=f)
         ch["falls"] = [(1 + int(round(ta * fps)), 1 + int(round(tb * fps))) for (ta, tb, *_r) in falls]
         for (ta, tb, *_r) in falls:
-            free.append([1 + int(round(ta * fps)), 1 + int(round(tb * fps)) + int(0.6 * fps)])   # + landing settle
+            free.append([max(1, 1 + int(round(ta * fps)) - 4), 1 + int(round(tb * fps)) + int(0.6 * fps)])   # take-off blend + landing settle
     sc["free_frames"] = json.dumps(free)
 
     t_ = 0.0

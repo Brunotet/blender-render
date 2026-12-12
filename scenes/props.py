@@ -235,7 +235,7 @@ def apply(bpy, spec, fps, n_frames, ground=None):
         got = row(bpy, p, fps, n_frames, ground) if "row" in p else [place(bpy, p, fps, n_frames, ground=ground)]
         made += got
         for o in got:
-            reg.append({"id": o.name, "group": p.get("id", o.name), "moving": "drive" in p,
+            reg.append({"id": o.name, "group": p.get("id", o.name), "moving": "drive" in p, "soft": bool(p.get("soft")),
                         "z": float(o.get("z_expect", 0.0))})
     bpy.context.scene["props_reg"] = json.dumps(reg)
     return made
