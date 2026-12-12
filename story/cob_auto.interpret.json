@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "report": {
+  "title": "Blind Valley Tale",
+  "seconds": 60.48,
+  "frames": 1452,
+  "shots": 8,
+  "characters": 18,
+  "props": 26,
+  "lights": 6,
+  "warnings": []
+ },
+ "history": [
+  {
+   "round": 0,
+   "errors": []
+  }
+ ]
+}
