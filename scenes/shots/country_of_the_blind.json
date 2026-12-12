@@ -430,7 +430,8 @@
     34.552
    ],
    "rot_z": 189.7,
-   "height": 8.849
+   "height": 8.849,
+   "soft": true
   },
   {
    "id": "pines_1",
@@ -443,7 +444,8 @@
     -12.981
    ],
    "rot_z": 101.4,
-   "height": 8.685
+   "height": 8.685,
+   "soft": true
   },
   {
    "id": "pines_2",
@@ -456,7 +458,8 @@
     18.273
    ],
    "rot_z": 115.0,
-   "height": 9.179
+   "height": 9.179,
+   "soft": true
   },
   {
    "id": "pines_3",
@@ -469,7 +472,8 @@
     -32.838
    ],
    "rot_z": 206.2,
-   "height": 9.025
+   "height": 9.025,
+   "soft": true
   },
   {
    "id": "pines_4",
@@ -482,7 +486,8 @@
     -46.377
    ],
    "rot_z": 201.5,
-   "height": 9.388
+   "height": 9.388,
+   "soft": true
   },
   {
    "id": "pines_5",
@@ -495,7 +500,8 @@
     25.104
    ],
    "rot_z": 83.6,
-   "height": 8.443
+   "height": 8.443,
+   "soft": true
   },
   {
    "id": "pines_6",
@@ -508,7 +514,8 @@
     -18.075
    ],
    "rot_z": 230.3,
-   "height": 8.396
+   "height": 8.396,
+   "soft": true
   },
   {
    "id": "pines_7",
@@ -521,7 +528,8 @@
     54.584
    ],
    "rot_z": 95.0,
-   "height": 8.653
+   "height": 8.653,
+   "soft": true
   },
   {
    "id": "pines_8",
@@ -534,7 +542,8 @@
     -5.029
    ],
    "rot_z": 81.7,
-   "height": 8.793
+   "height": 8.793,
+   "soft": true
   },
   {
    "id": "pines_9",
@@ -547,7 +556,8 @@
     -21.933
    ],
    "rot_z": 295.9,
-   "height": 8.557
+   "height": 8.557,
+   "soft": true
   },
   {
    "id": "pines_10",
@@ -560,7 +570,8 @@
     51.248
    ],
    "rot_z": 7.8,
-   "height": 9.683
+   "height": 9.683,
+   "soft": true
   },
   {
    "id": "pines_11",
@@ -573,7 +584,8 @@
     -10.29
    ],
    "rot_z": 231.1,
-   "height": 8.958
+   "height": 8.958,
+   "soft": true
   },
   {
    "id": "pines_12",
@@ -586,7 +598,8 @@
     10.386
    ],
    "rot_z": 152.5,
-   "height": 9.658
+   "height": 9.658,
+   "soft": true
   },
   {
    "id": "pines_13",
@@ -599,7 +612,8 @@
     -53.158
    ],
    "rot_z": 83.7,
-   "height": 9.485
+   "height": 9.485,
+   "soft": true
   },
   {
    "id": "pines_14",
@@ -612,7 +626,8 @@
     44.601
    ],
    "rot_z": 117.8,
-   "height": 9.056
+   "height": 9.056,
+   "soft": true
   },
   {
    "id": "pines_15",
@@ -625,7 +640,8 @@
     30.72
    ],
    "rot_z": 188.7,
-   "height": 9.62
+   "height": 9.62,
+   "soft": true
   },
   {
    "id": "pines_16",
@@ -638,7 +654,8 @@
     22.657
    ],
    "rot_z": 242.8,
-   "height": 9.442
+   "height": 9.442,
+   "soft": true
   },
   {
    "id": "pines_17",
@@ -651,7 +668,8 @@
     37.047
    ],
    "rot_z": 138.2,
-   "height": 9.537
+   "height": 9.537,
+   "soft": true
   },
   {
    "id": "pines_18",
@@ -664,7 +682,8 @@
     4.899
    ],
    "rot_z": 262.2,
-   "height": 8.639
+   "height": 8.639,
+   "soft": true
   },
   {
    "id": "pines_19",
@@ -677,7 +696,8 @@
     -12.212
    ],
    "rot_z": 67.3,
-   "height": 9.472
+   "height": 9.472,
+   "soft": true
   },
   {
    "id": "pines_20",
@@ -690,7 +710,8 @@
     -46.327
    ],
    "rot_z": 257.4,
-   "height": 8.936
+   "height": 8.936,
+   "soft": true
   },
   {
    "id": "pines_21",
@@ -703,7 +724,8 @@
     50.166
    ],
    "rot_z": 304.6,
-   "height": 8.571
+   "height": 8.571,
+   "soft": true
   },
   {
    "id": "pines_22",
@@ -716,7 +738,8 @@
     52.174
    ],
    "rot_z": 353.1,
-   "height": 8.778
+   "height": 8.778,
+   "soft": true
   },
   {
    "id": "pines_23",
@@ -729,7 +752,8 @@
     -46.935
    ],
    "rot_z": 203.5,
-   "height": 9.442
+   "height": 9.442,
+   "soft": true
   },
   {
    "id": "pines_24",
@@ -742,7 +766,8 @@
     -42.159
    ],
    "rot_z": 131.7,
-   "height": 9.538
+   "height": 9.538,
+   "soft": true
   },
   {
    "id": "pines_25",
@@ -755,7 +780,8 @@
     8.057
    ],
    "rot_z": 331.2,
-   "height": 9.214
+   "height": 9.214,
+   "soft": true
   },
   {
    "id": "pines_26",
@@ -768,7 +794,8 @@
     -17.423
    ],
    "rot_z": 297.4,
-   "height": 9.297
+   "height": 9.297,
+   "soft": true
   },
   {
    "id": "pines_27",
@@ -781,7 +808,8 @@
     -5.318
    ],
    "rot_z": 177.3,
-   "height": 9.137
+   "height": 9.137,
+   "soft": true
   },
   {
    "id": "pines_28",
@@ -794,7 +822,8 @@
     -59.633
    ],
    "rot_z": 111.2,
-   "height": 8.489
+   "height": 8.489,
+   "soft": true
   },
   {
    "id": "pines_29",
@@ -807,7 +836,8 @@
     -21.419
    ],
    "rot_z": 133.6,
-   "height": 9.538
+   "height": 9.538,
+   "soft": true
   },
   {
    "id": "oaks_0",
@@ -820,7 +850,8 @@
     20.326
    ],
    "rot_z": 318.3,
-   "height": 6.852
+   "height": 6.852,
+   "soft": true
   },
   {
    "id": "oaks_1",
@@ -833,7 +864,8 @@
     -50.812
    ],
    "rot_z": 293.1,
-   "height": 6.644
+   "height": 6.644,
+   "soft": true
   },
   {
    "id": "oaks_2",
@@ -846,7 +878,8 @@
     -34.178
    ],
    "rot_z": 123.6,
-   "height": 7.012
+   "height": 7.012,
+   "soft": true
   },
   {
    "id": "oaks_3",
@@ -859,7 +892,8 @@
     -35.574
    ],
    "rot_z": 95.6,
-   "height": 6.625
+   "height": 6.625,
+   "soft": true
   },
   {
    "id": "oaks_4",
@@ -872,7 +906,8 @@
     0.346
    ],
    "rot_z": 74.1,
-   "height": 7.217
+   "height": 7.217,
+   "soft": true
   },
   {
    "id": "oaks_5",
@@ -885,7 +920,8 @@
     -26.205
    ],
    "rot_z": 230.7,
-   "height": 7.264
+   "height": 7.264,
+   "soft": true
   },
   {
    "id": "oaks_6",
@@ -898,7 +934,8 @@
     4.292
    ],
    "rot_z": 195.5,
-   "height": 6.625
+   "height": 6.625,
+   "soft": true
   },
   {
    "id": "oaks_7",
@@ -911,7 +948,8 @@
     24.652
    ],
    "rot_z": 328.5,
-   "height": 6.989
+   "height": 6.989,
+   "soft": true
   },
   {
    "id": "boulders_0",
@@ -924,7 +962,8 @@
     12.104
    ],
    "rot_z": 24.0,
-   "height": 2.073
+   "height": 2.073,
+   "soft": true
   },
   {
    "id": "boulders_1",
@@ -937,7 +976,8 @@
     14.98
    ],
    "rot_z": 162.0,
-   "height": 2.036
+   "height": 2.036,
+   "soft": true
   },
   {
    "id": "boulders_2",
@@ -950,7 +990,8 @@
     0.816
    ],
    "rot_z": 8.0,
-   "height": 2.126
+   "height": 2.126,
+   "soft": true
   },
   {
    "id": "boulders_3",
@@ -963,7 +1004,8 @@
     -63.637
    ],
    "rot_z": 2.6,
-   "height": 2.08
+   "height": 2.08,
+   "soft": true
   },
   {
    "id": "boulders_4",
@@ -976,7 +1018,8 @@
     -29.2
    ],
    "rot_z": 92.8,
-   "height": 2.105
+   "height": 2.105,
+   "soft": true
   },
   {
    "id": "boulders_5",
@@ -989,7 +1032,8 @@
     -23.376
    ],
    "rot_z": 165.8,
-   "height": 1.883
+   "height": 1.883,
+   "soft": true
   },
   {
    "id": "boulders_6",
@@ -1002,7 +1046,8 @@
     32.111
    ],
    "rot_z": 294.0,
-   "height": 2.158
+   "height": 2.158,
+   "soft": true
   },
   {
    "id": "boulders_7",
@@ -1015,7 +1060,8 @@
     1.774
    ],
    "rot_z": 47.9,
-   "height": 1.847
+   "height": 1.847,
+   "soft": true
   },
   {
    "id": "boulders_8",
@@ -1028,7 +1074,8 @@
     -43.155
    ],
    "rot_z": 218.5,
-   "height": 1.921
+   "height": 1.921,
+   "soft": true
   },
   {
    "id": "boulders_9",
@@ -1041,7 +1088,8 @@
     -32.235
    ],
    "rot_z": 201.8,
-   "height": 2.09
+   "height": 2.09,
+   "soft": true
   },
   {
    "id": "boulders_10",
@@ -1054,7 +1102,8 @@
     -45.302
    ],
    "rot_z": 341.9,
-   "height": 1.871
+   "height": 1.871,
+   "soft": true
   },
   {
    "id": "boulders_11",
@@ -1067,7 +1116,8 @@
     -28.883
    ],
    "rot_z": 150.8,
-   "height": 2.06
+   "height": 2.06,
+   "soft": true
   },
   {
    "id": "ridge_rocks_0",
@@ -1080,7 +1130,8 @@
     122.516
    ],
    "rot_z": 241.5,
-   "height": 1.855
+   "height": 1.855,
+   "soft": true
   },
   {
    "id": "ridge_rocks_1",
@@ -1093,7 +1144,8 @@
     117.514
    ],
    "rot_z": 268.1,
-   "height": 2.129
+   "height": 2.129,
+   "soft": true
   },
   {
    "id": "ridge_rocks_2",
@@ -1106,7 +1158,8 @@
     124.645
    ],
    "rot_z": 36.2,
-   "height": 1.884
+   "height": 1.884,
+   "soft": true
   },
   {
    "id": "ridge_rocks_3",
@@ -1119,7 +1172,8 @@
     124.891
    ],
    "rot_z": 113.3,
-   "height": 2.031
+   "height": 2.031,
+   "soft": true
   },
   {
    "id": "ridge_rocks_4",
@@ -1132,7 +1186,8 @@
     118.177
    ],
    "rot_z": 197.6,
-   "height": 1.913
+   "height": 1.913,
+   "soft": true
   },
   {
    "id": "bushes_0",
@@ -1145,7 +1200,8 @@
     52.407
    ],
    "rot_z": 323.3,
-   "height": 1.026
+   "height": 1.026,
+   "soft": true
   },
   {
    "id": "bushes_1",
@@ -1158,7 +1214,8 @@
     58.646
    ],
    "rot_z": 201.9,
-   "height": 0.992
+   "height": 0.992,
+   "soft": true
   },
   {
    "id": "bushes_2",
@@ -1171,7 +1228,8 @@
     -5.718
    ],
    "rot_z": 314.2,
-   "height": 1.055
+   "height": 1.055,
+   "soft": true
   },
   {
    "id": "bushes_3",
@@ -1184,7 +1242,8 @@
     12.48
    ],
    "rot_z": 251.5,
-   "height": 0.941
+   "height": 0.941,
+   "soft": true
   },
   {
    "id": "bushes_4",
@@ -1197,7 +1256,8 @@
     35.201
    ],
    "rot_z": 23.9,
-   "height": 1.008
+   "height": 1.008,
+   "soft": true
   },
   {
    "id": "bushes_5",
@@ -1210,7 +1270,8 @@
     -24.542
    ],
    "rot_z": 344.6,
-   "height": 0.976
+   "height": 0.976,
+   "soft": true
   },
   {
    "id": "bushes_6",
@@ -1223,7 +1284,8 @@
     20.997
    ],
    "rot_z": 282.1,
-   "height": 1.019
+   "height": 1.019,
+   "soft": true
   },
   {
    "id": "bushes_7",
@@ -1236,7 +1298,8 @@
     -53.523
    ],
    "rot_z": 4.4,
-   "height": 1.048
+   "height": 1.048,
+   "soft": true
   },
   {
    "id": "bushes_8",
@@ -1249,7 +1312,8 @@
     12.878
    ],
    "rot_z": 290.8,
-   "height": 1.016
+   "height": 1.016,
+   "soft": true
   },
   {
    "id": "bushes_9",
@@ -1262,7 +1326,8 @@
     -57.495
    ],
    "rot_z": 78.1,
-   "height": 1.048
+   "height": 1.048,
+   "soft": true
   },
   {
    "id": "bushes_10",
@@ -1275,7 +1340,8 @@
     -25.885
    ],
    "rot_z": 201.5,
-   "height": 1.038
+   "height": 1.038,
+   "soft": true
   },
   {
    "id": "bushes_11",
@@ -1288,7 +1354,8 @@
     -0.785
    ],
    "rot_z": 87.6,
-   "height": 0.931
+   "height": 0.931,
+   "soft": true
   },
   {
    "id": "bushes_12",
@@ -1301,7 +1368,8 @@
     47.409
    ],
    "rot_z": 232.1,
-   "height": 1.032
+   "height": 1.032,
+   "soft": true
   },
   {
    "id": "bushes_13",
@@ -1314,7 +1382,8 @@
     -28.907
    ],
    "rot_z": 341.1,
-   "height": 0.978
+   "height": 0.978,
+   "soft": true
   },
   {
    "id": "bushes_14",
@@ -1327,7 +1396,8 @@
     -0.687
    ],
    "rot_z": 316.8,
-   "height": 0.949
+   "height": 0.949,
+   "soft": true
   },
   {
    "id": "bushes_15",
@@ -1340,7 +1410,8 @@
     -32.106
    ],
    "rot_z": 147.1,
-   "height": 0.981
+   "height": 0.981,
+   "soft": true
   },
   {
    "id": "flowers_0",
@@ -1353,7 +1424,8 @@
     3.597
    ],
    "rot_z": 173.8,
-   "height": 0.399
+   "height": 0.399,
+   "soft": true
   },
   {
    "id": "flowers_1",
@@ -1366,7 +1438,8 @@
     -7.694
    ],
    "rot_z": 117.4,
-   "height": 0.399
+   "height": 0.399,
+   "soft": true
   },
   {
    "id": "flowers_2",
@@ -1379,7 +1452,8 @@
     -5.692
    ],
    "rot_z": 251.3,
-   "height": 0.388
+   "height": 0.388,
+   "soft": true
   },
   {
    "id": "flowers_3",
@@ -1392,7 +1466,8 @@
     13.892
    ],
    "rot_z": 309.9,
-   "height": 0.381
+   "height": 0.381,
+   "soft": true
   },
   {
    "id": "flowers_4",
@@ -1405,7 +1480,8 @@
     -26.195
    ],
    "rot_z": 31.7,
-   "height": 0.398
+   "height": 0.398,
+   "soft": true
   },
   {
    "id": "flowers_5",
@@ -1418,7 +1494,8 @@
     19.815
    ],
    "rot_z": 91.5,
-   "height": 0.407
+   "height": 0.407,
+   "soft": true
   },
   {
    "id": "flowers_6",
@@ -1431,7 +1508,8 @@
     -36.131
    ],
    "rot_z": 4.5,
-   "height": 0.395
+   "height": 0.395,
+   "soft": true
   },
   {
    "id": "flowers_7",
@@ -1444,7 +1522,8 @@
     22.267
    ],
    "rot_z": 175.5,
-   "height": 0.404
+   "height": 0.404,
+   "soft": true
   },
   {
    "id": "flowers_8",
@@ -1457,7 +1536,8 @@
     12.001
    ],
    "rot_z": 264.8,
-   "height": 0.397
+   "height": 0.397,
+   "soft": true
   },
   {
    "id": "flowers_9",
@@ -1470,7 +1550,8 @@
     -13.872
    ],
    "rot_z": 298.9,
-   "height": 0.424
+   "height": 0.424,
+   "soft": true
   },
   {
    "id": "flowers_10",
@@ -1483,7 +1564,8 @@
     20.674
    ],
    "rot_z": 293.4,
-   "height": 0.378
+   "height": 0.378,
+   "soft": true
   },
   {
    "id": "flowers_11",
@@ -1496,7 +1578,8 @@
     24.95
    ],
    "rot_z": 359.8,
-   "height": 0.372
+   "height": 0.372,
+   "soft": true
   },
   {
    "id": "grass_0",
@@ -1509,7 +1592,8 @@
     -11.102
    ],
    "rot_z": 81.0,
-   "height": 0.496
+   "height": 0.496,
+   "soft": true
   },
   {
    "id": "grass_1",
@@ -1522,7 +1606,8 @@
     -19.8
    ],
    "rot_z": 255.6,
-   "height": 0.474
+   "height": 0.474,
+   "soft": true
   },
   {
    "id": "grass_2",
@@ -1535,7 +1620,8 @@
     14.01
    ],
    "rot_z": 157.2,
-   "height": 0.526
+   "height": 0.526,
+   "soft": true
   },
   {
    "id": "grass_3",
@@ -1548,7 +1634,8 @@
     11.248
    ],
    "rot_z": 30.5,
-   "height": 0.519
+   "height": 0.519,
+   "soft": true
   },
   {
    "id": "grass_4",
@@ -1561,7 +1648,8 @@
     -35.528
    ],
    "rot_z": 165.9,
-   "height": 0.512
+   "height": 0.512,
+   "soft": true
   },
   {
    "id": "grass_5",
@@ -1574,7 +1662,8 @@
     -51.099
    ],
    "rot_z": 209.3,
-   "height": 0.483
+   "height": 0.483,
+   "soft": true
   },
   {
    "id": "grass_6",
@@ -1587,7 +1676,8 @@
     5.085
    ],
    "rot_z": 174.3,
-   "height": 0.464
+   "height": 0.464,
+   "soft": true
   },
   {
    "id": "grass_7",
@@ -1600,7 +1690,8 @@
     44.9
    ],
    "rot_z": 233.0,
-   "height": 0.523
+   "height": 0.523,
+   "soft": true
   },
   {
    "id": "grass_8",
@@ -1613,7 +1704,8 @@
     -27.053
    ],
    "rot_z": 101.5,
-   "height": 0.54
+   "height": 0.54,
+   "soft": true
   },
   {
    "id": "grass_9",
@@ -1626,7 +1718,8 @@
     -29.624
    ],
    "rot_z": 119.4,
-   "height": 0.518
+   "height": 0.518,
+   "soft": true
   },
   {
    "id": "grass_10",
@@ -1639,7 +1732,8 @@
     -9.908
    ],
    "rot_z": 285.3,
-   "height": 0.502
+   "height": 0.502,
+   "soft": true
   },
   {
    "id": "grass_11",
@@ -1652,7 +1746,8 @@
     -10.675
    ],
    "rot_z": 23.2,
-   "height": 0.485
+   "height": 0.485,
+   "soft": true
   },
   {
    "id": "grass_12",
@@ -1665,7 +1760,8 @@
     -34.659
    ],
    "rot_z": 225.4,
-   "height": 0.465
+   "height": 0.465,
+   "soft": true
   },
   {
    "id": "grass_13",
@@ -1678,7 +1774,8 @@
     11.733
    ],
    "rot_z": 186.4,
-   "height": 0.499
+   "height": 0.499,
+   "soft": true
   },
   {
    "id": "grass_14",
@@ -1691,7 +1788,8 @@
     -17.588
    ],
    "rot_z": 126.6,
-   "height": 0.498
+   "height": 0.498,
+   "soft": true
   },
   {
    "id": "grass_15",
@@ -1704,7 +1802,8 @@
     15.11
    ],
    "rot_z": 309.6,
-   "height": 0.498
+   "height": 0.498,
+   "soft": true
   },
   {
    "id": "grass_16",
@@ -1717,7 +1816,8 @@
     26.556
    ],
    "rot_z": 258.6,
-   "height": 0.514
+   "height": 0.514,
+   "soft": true
   },
   {
    "id": "grass_17",
@@ -1730,7 +1830,8 @@
     -2.829
    ],
    "rot_z": 204.2,
-   "height": 0.491
+   "height": 0.491,
+   "soft": true
   },
   {
    "id": "grass_18",
@@ -1743,7 +1844,8 @@
     -18.41
    ],
    "rot_z": 237.7,
-   "height": 0.516
+   "height": 0.516,
+   "soft": true
   },
   {
    "id": "grass_19",
@@ -1756,7 +1858,8 @@
     -25.819
    ],
    "rot_z": 181.0,
-   "height": 0.484
+   "height": 0.484,
+   "soft": true
   },
   {
    "id": "grass_20",
@@ -1769,7 +1872,8 @@
     4.298
    ],
    "rot_z": 249.5,
-   "height": 0.488
+   "height": 0.488,
+   "soft": true
   },
   {
    "id": "grass_21",
@@ -1782,7 +1886,8 @@
     30.281
    ],
    "rot_z": 155.3,
-   "height": 0.523
+   "height": 0.523,
+   "soft": true
   }
  ],
  "lights": [
@@ -1934,7 +2039,7 @@
  ],
  "shots": [
   {
-   "dur": 4.05,
+   "dur": 4.1,
    "time": "day",
    "camera": {
     "target": {
@@ -1961,14 +2066,14 @@
      "move": {
       "place": [
        0.0,
-       110.2
+       99.2
       ],
       "to": [
        0.0,
-       103.6
+       92.5
       ]
      },
-     "dur": 3.697,
+     "dur": 3.754,
      "speed": 1.7
     }
    ],
@@ -1976,7 +2081,7 @@
    "narration_span": 3
   },
   {
-   "dur": 6.08,
+   "dur": 6.09,
    "time": "day",
    "camera": {
     "target": {
@@ -1984,14 +2089,14 @@
     },
     "from": {
      "az": -38.0,
-     "dist": 14.544,
-     "h": 4.545,
+     "dist": 14.585,
+     "h": 4.558,
      "lens": 36
     },
     "to": {
      "az": -52.0,
-     "dist": 16.726,
-     "h": 4.545,
+     "dist": 16.773,
+     "h": 4.558,
      "lens": 36
     }
    },
@@ -2006,7 +2111,7 @@
      "char": "nunez",
      "clip": "Jump_Loop",
      "at": 1.0,
-     "dur": 4.735,
+     "dur": 4.742,
      "move": {
       "to": [
        0.0,
@@ -2109,156 +2214,264 @@
     },
     {
      "char": "villagers_1",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.242,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.242,
      "move": {
       "place": [
        6.019,
        32.132
       ],
       "to": [
+       6.019,
+       32.132
+      ]
+     }
+    },
+    {
+     "char": "villagers_1",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.242,
+     "dur": 6.409,
+     "speed": 1.009,
+     "move": {
+      "to": [
        7.494,
        25.505
       ]
-     },
-     "dur": 6.409,
-     "speed": 1.009
+     }
     },
     {
      "char": "villagers_2",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.386,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.386,
      "move": {
       "place": [
        3.275,
        28.936
       ],
       "to": [
+       3.275,
+       28.936
+      ]
+     }
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.386,
+     "dur": 5.55,
+     "speed": 0.974,
+     "move": {
+      "to": [
        5.092,
        23.56
       ]
-     },
-     "dur": 5.55,
-     "speed": 0.974
+     }
     },
     {
      "char": "villagers_3",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.479,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.479,
      "move": {
       "place": [
        0.647,
        26.144
       ],
       "to": [
+       0.647,
+       26.144
+      ]
+     }
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.479,
+     "dur": 4.571,
+     "speed": 1.016,
+     "move": {
+      "to": [
        2.776,
        21.759
       ]
-     },
-     "dur": 4.571,
-     "speed": 1.016
+     }
     },
     {
      "char": "villagers_4",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.092,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.092,
      "move": {
       "place": [
        3.562,
        31.103
       ],
       "to": [
+       3.562,
+       31.103
+      ]
+     }
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.092,
+     "dur": 4.994,
+     "speed": 1.002,
+     "move": {
+      "to": [
        4.89,
        26.021
       ]
-     },
-     "dur": 4.994,
-     "speed": 1.002
+     }
     },
     {
      "char": "villagers_5",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.412,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.412,
      "move": {
       "place": [
        -3.827,
        30.407
       ],
       "to": [
+       -3.827,
+       30.407
+      ]
+     }
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.412,
+     "dur": 5.065,
+     "speed": 1.004,
+     "move": {
+      "to": [
        -1.144,
        25.79
       ]
-     },
-     "dur": 5.065,
-     "speed": 1.004
+     }
     },
     {
      "char": "villagers_6",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.329,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.329,
      "move": {
       "place": [
        -5.92,
        29.314
       ],
       "to": [
+       -5.92,
+       29.314
+      ]
+     }
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.329,
+     "dur": 4.812,
+     "speed": 0.999,
+     "move": {
+      "to": [
        -3.048,
        25.163
       ]
-     },
-     "dur": 4.812,
-     "speed": 0.999
+     }
     },
     {
      "char": "villagers_7",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.454,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.454,
      "move": {
       "place": [
        -5.74,
        36.891
       ],
       "to": [
+       -5.74,
+       36.891
+      ]
+     }
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.454,
+     "dur": 5.76,
+     "speed": 1.005,
+     "move": {
+      "to": [
        -3.124,
        31.404
       ]
-     },
-     "dur": 5.76,
-     "speed": 1.005
+     }
     },
     {
      "char": "villagers_8",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.555,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.555,
      "move": {
       "place": [
        -6.169,
        32.205
       ],
       "to": [
+       -6.169,
+       32.205
+      ]
+     }
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.555,
+     "dur": 4.554,
+     "speed": 1.038,
+     "move": {
+      "to": [
        -3.64,
        27.932
       ]
-     },
-     "dur": 4.554,
-     "speed": 1.038
+     }
     },
     {
      "char": "villagers_9",
-     "clip": "Walk_Formal_Loop",
-     "at": 0.541,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.541,
      "move": {
       "place": [
        -0.776,
        39.792
       ],
       "to": [
+       -0.776,
+       39.792
+      ]
+     }
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Walk_Formal_Loop",
+     "at": 0.541,
+     "dur": 5.302,
+     "speed": 1.042,
+     "move": {
+      "to": [
        0.527,
        34.141
       ]
-     },
-     "dur": 5.302,
-     "speed": 1.042
+     }
     }
    ],
    "narration": "He remembers the saying,"
@@ -3089,37 +3302,61 @@
    "actions": [
     {
      "char": "doctors_1",
-     "clip": "Walk_Loop",
-     "at": 0.127,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.127,
      "move": {
       "place": [
        -14.087,
        8.913
       ],
       "to": [
+       -14.087,
+       8.913
+      ]
+     }
+    },
+    {
+     "char": "doctors_1",
+     "clip": "Walk_Loop",
+     "at": 0.127,
+     "dur": 2.095,
+     "speed": 0.6,
+     "move": {
+      "to": [
        -12.921,
        9.532
       ]
-     },
-     "dur": 2.095,
-     "speed": 0.6
+     }
     },
     {
      "char": "doctors_2",
-     "clip": "Walk_Loop",
-     "at": 0.1,
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.1,
      "move": {
       "place": [
        -10.627,
        15.147
       ],
       "to": [
+       -10.627,
+       15.147
+      ]
+     }
+    },
+    {
+     "char": "doctors_2",
+     "clip": "Walk_Loop",
+     "at": 0.1,
+     "dur": 4.0,
+     "speed": 1.038,
+     "move": {
+      "to": [
        -10.584,
        19.506
       ]
-     },
-     "dur": 4.0,
-     "speed": 1.038
+     }
     },
     {
      "char": "nunez",

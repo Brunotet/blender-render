@@ -294,14 +294,12 @@ black, blue, brown, cream, green, grey, maroon, navy, olive, orange, pink, purpl
          "cliff_approach",
          "cliff_top"
         ],
-        "t": 0.4
+        "t": 0.9
        },
        "to": {
-        "between": [
-         "cliff_approach",
-         "cliff_top"
-        ],
-        "t": 0.7
+        "toward": "cliff_landing",
+        "from": "cliff_top",
+        "dist": 4.5
        },
        "secs": 2.2
       }
