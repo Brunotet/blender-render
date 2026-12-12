@@ -568,10 +568,17 @@ class Compiler:
                 return (a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n)
         return None
 
-    def sun_for(self, tod, tp=None):
+    def horizon(self, tp, az, h0):
+        """Highest terrain elevation angle (degrees) seen from tp along compass bearing az (0 = +Y, 90 = +X)."""
+        ux, uy = math.sin(math.radians(az)), math.cos(math.radians(az))
+        return max(math.degrees(math.atan2(self.G(tp[0] + ux * d, tp[1] + uy * d) - h0, d)) for d in (15, 30, 50, 80, 120, 180, 260, 380))
+
+    def sun_for(self, tod, tp=None, view=None):
         """(azimuth, elevation) of the sun/moon for a time of day. Presets are the default; the first beat that wants to LOOK at the sun
-        (look:sun) scans the terrain horizon around the subject and puts the sun over the lowest horizon, a little above the preset elevation, so
-        the mountains on that side are really lit. The result is shared by every shot of that time of day."""
+        (look:sun) scans the terrain horizon around the subject and puts the sun over the lowest horizon; a beat that wants the scenery LIT
+        (look:lit, camera looking along compass bearing `view`) puts the sun 50-80 degrees to the side of the view over the lower horizon, so ridges
+        and slopes in front of the camera catch long warm grazing light. The sun always sits a little above the horizon it rises over so it
+        reaches the subject. The result is shared by every shot of that time of day."""
         k = skyfx.resolve(tod)
         if k in self.sun_over:
             return self.sun_over[k]
@@ -579,16 +586,16 @@ class Compiler:
         if tp is None or k in ("day", "overcast", "night"):
             return (pre["az"], pre["elev"])
         h0 = self.G(*tp) + 1.7
+        cands = list(range(0, 360, 5)) if view is None else [(view + s) % 360 for s in (-80, -70, -60, -50, 50, 60, 70, 80)]
         best = None
-        for az in range(0, 360, 5):
-            ux, uy = math.sin(math.radians(az)), math.cos(math.radians(az))
-            hor = max(math.degrees(math.atan2(self.G(tp[0] + ux * d, tp[1] + uy * d) - h0, d)) for d in (15, 30, 50, 80, 120, 180, 260, 380))
+        for az in cands:
+            hor = self.horizon(tp, az, h0)
             dev = abs((az - pre["az"] + 180) % 360 - 180)
             cost = hor + 0.05 * dev
             if best is None or cost < best[0]:
                 best = (cost, az, hor)
         _, az, hor = best
-        elev = pre["elev"] + 4.0            # grazing warm light: the valley floor stays dim, the ridges catch the sun (the sun itself may sit behind the rim)
+        elev = min(20.0, max(pre["elev"] + 4.0, hor + 3.0))   # just above the rim it rises over: warm grazing light reaches the valley and the slopes
         self.sun_over[k] = (float(az), round(elev, 1))
         return self.sun_over[k]
 
@@ -660,8 +667,21 @@ class Compiler:
             az = math.degrees(math.atan2(cx, -cy)) if math.hypot(cx, cy) > 20 else 0.0
             if side == "sun" or beat.get("look") == "sun":
                 pass
-        sun_az = self.sun_for(tod, tp if beat.get("look") in ("sun", "away_sun") else None)[0]
+        view = None
+        if beat.get("look") == "lit":                              # camera looks at the scenery ("toward": a place; default = the highest horizon) with the sun low at its side
+            tw = self.loc(beat["toward"], ctx + ".toward") if beat.get("toward") else None
+            if tw is not None:
+                view = math.degrees(math.atan2(tw[0] - tp[0], tw[1] - tp[1])) % 360
+            elif not beat.get("toward"):
+                h0_ = self.G(*tp) + 1.7
+                view = max(range(0, 360, 5), key=lambda a_: self.horizon(tp, a_, h0_))
+        sun_az = self.sun_for(tod, tp if beat.get("look") in ("sun", "away_sun", "lit") else None, view)[0]
         aim = float(beat.get("aim", 0.0))                           # metres to aim the camera above (+) or below (-) the subject's centre
+        if beat.get("look") == "lit" and view is not None:
+            az = -view                                              # camera looks along bearing `view` (offset = (sin az, -cos az) * dist)
+            h = min(h, 0.6 * size)
+            lens = min(lens, 32)
+            aim += d * math.tan(math.radians(12.0))                 # tilt up: ridge and dawn sky fill the upper half, the subject stays low in frame
         if beat.get("look") == "sun":                              # camera looks toward the sun (backlit subject, glowing sky)
             az = -sun_az
             h = min(h, 0.45 * size)

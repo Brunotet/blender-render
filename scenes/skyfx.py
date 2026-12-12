@@ -11,7 +11,7 @@ PRESETS = {
                      sun=dict(elev=52, az=35, color=(1.0, 0.96, 0.88), energy=3.2)),
     "overcast": dict(sky=dict(type="hdri", name="overcast"), strength=1.1, exposure=0.1,
                      sun=dict(elev=60, az=35, color=(0.9, 0.93, 1.0), energy=0.7)),
-    "sunrise":  dict(sky=dict(type="nishita", elev=7, az=100), strength=0.4, exposure=0.0,
+    "sunrise":  dict(sky=dict(type="nishita", elev=7, az=100), strength=0.6, exposure=0.0,
                      sun=dict(elev=7, az=100, color=(1.0, 0.55, 0.26), energy=7.0)),
     "dusk":     dict(sky=dict(type="nishita", elev=4, az=255), strength=0.7, exposure=0.1,
                      sun=dict(elev=4, az=255, color=(1.0, 0.45, 0.22), energy=6.0)),
@@ -116,7 +116,9 @@ def build(bpy, sc, shots, lights=(), root="assets/sky"):
         if "sun_az" in sh or "sun_elev" in sh:               # per-shot sun position (the story compiler picks it over the lowest horizon)
             az, el = float(sh.get("sun_az", env["sun"]["az"])), float(sh.get("sun_elev", env["sun"]["elev"]))
             env["sun"].update(az=az, elev=el)
-            if env["sky"]["type"] in ("nishita", "night"):
+            if env["sky"]["type"] == "nishita":              # the glow stays low on the horizon (real dawn colours); only the key lamp may stand higher to clear a rim
+                env["sky"] = dict(env["sky"], az=az)
+            elif env["sky"]["type"] == "night":
                 env["sky"] = dict(env["sky"], az=az, elev=el)
         resolved.append(dict(sh, name=n, env=env))
     keys, order = {}, []

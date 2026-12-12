@@ -568,7 +568,6 @@
      "time": "sunrise",
      "shot": "wide",
      "focus": "nunez",
-     "look": "sun",
      "secs": 4.0,
      "move": "push",
      "narration": "he sees the sunrise on the mountains,",
@@ -587,14 +586,16 @@
         "at": "exit_slope_top"
        }
       }
-     ]
+     ],
+     "look": "lit",
+     "toward": "exit_slope_top"
     },
     {
      "time": "sunrise",
-     "shot": "follow",
+     "shot": "wide",
      "focus": "nunez",
      "secs": 5.0,
-     "move": "rise",
+     "move": "pull",
      "narration": "and he climbs out.",
      "do": [
       {
@@ -616,7 +617,8 @@
        },
        "secs": 5.0
       }
-     ]
+     ],
+     "side": "right"
     },
     {
      "time": "sunrise",
@@ -645,7 +647,8 @@
        "secs": 4.0
       }
      ],
-     "look": "sun"
+     "look": "lit",
+     "toward": "exit_slope_top"
     }
    ]
   }

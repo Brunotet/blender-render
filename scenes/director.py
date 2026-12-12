@@ -438,11 +438,43 @@ def build(bpy, fps):
             return [a.matrix_world @ a.pose.bones[b].head for b in ("DEF-head", "DEF-foot.L", "DEF-foot.R")]
         return None
 
+    # ---- camera obstacles (terrain stories): never sit inside / right next to a solid prop or a practical light, and keep big props out of the sight line
+    obst, big, lamps = [], [], []
+    if T is not None:
+        pad = mathutils.Vector((0.8, 0.8, 0.8))
+        for _n, o_ in made.items():
+            lo_, hi_ = sanity.prop_bbox(o_)
+            if hi_.z - lo_.z > 0.8:
+                obst.append((lo_ - pad, hi_ + pad))
+            if hi_.z - lo_.z > 1.8 and min(hi_.x - lo_.x, hi_.y - lo_.y) > 2.0:      # huts, towers, big rocks: they hide the subject
+                big.append((lo_, hi_))
+        lamps = [mathutils.Vector(l["pos"]) for l in spec.get("lights", [])]
+
+    def seg_hits_box(p, q, lo_, hi_):
+        """Does the segment p->q cross the box (slab test)? A subject standing inside the box does not count as hidden by it."""
+        if all(lo_[i] <= q[i] <= hi_[i] for i in range(3)):
+            return False
+        t0_, t1_ = 0.0, 1.0
+        for i in range(3):
+            d_ = q[i] - p[i]
+            if abs(d_) < 1e-9:
+                if p[i] < lo_[i] or p[i] > hi_[i]:
+                    return False
+                continue
+            ta_, tb_ = (lo_[i] - p[i]) / d_, (hi_[i] - p[i]) / d_
+            if ta_ > tb_:
+                ta_, tb_ = tb_, ta_
+            t0_, t1_ = max(t0_, ta_), min(t1_, tb_)
+            if t0_ > t1_:
+                return False
+        return True
+
     fit_log = []
     for si, (co, te, sh, f0, f1) in enumerate(cams):
         if rr is not None and not (f1 >= rr[0] and f0 <= rr[1]):
             fit_log.append({"shot": si, "skipped": "outside render range"})
             continue
+        cam_path, tgt_path = [], []
         cam = sh["camera"]
         a0 = dict(az=0, dist=6, h=1.5, lens=38); a0.update(cam.get("from", {}))
         a1 = dict(a0); a1.update(cam.get("to", {}))
@@ -463,6 +495,7 @@ def build(bpy, fps):
         def bake(k, daz=0.0):
             for ob in (co, te, co.data):
                 ob.animation_data_clear()
+            cam_path.clear(); tgt_path.clear()
             for f in range(f0, f1 + 1):
                 sc.frame_set(f)
                 u = smooth((f - f0) / max(f1 - f0, 1))
@@ -473,8 +506,24 @@ def build(bpy, fps):
                 co.data.keyframe_insert("lens", frame=f)
                 te.location = tp
                 co.location = cam_pos(tp, az, dd, hh)
+                cam_path.append(co.location.copy()); tgt_path.append(tp.copy())
                 te.keyframe_insert("location", frame=f)
                 co.keyframe_insert("location", frame=f)
+
+        def cam_blocked(sight):
+            """Reasons the baked camera path is unusable: inside/next to a prop, next to a practical light (blows out), or (sight) a big prop in front of the subject."""
+            for i_, p in enumerate(cam_path):
+                for lo_, hi_ in obst:
+                    if lo_.x <= p.x <= hi_.x and lo_.y <= p.y <= hi_.y and lo_.z <= p.z <= hi_.z:
+                        return [(f0 + i_, "camera inside a prop")]
+                for lp in lamps:
+                    if (p - lp).length < 2.5:
+                        return [(f0 + i_, "camera next to a practical light")]
+                if sight:
+                    for lo_, hi_ in big:
+                        if seg_hits_box(p, tgt_path[i_], lo_, hi_):
+                            return [(f0 + i_, "a prop hides the subject")]
+            return []
 
         def fits():
             bad = []
@@ -492,22 +541,32 @@ def build(bpy, fps):
             return bad
 
         sweep = (0, 25, -25, 50, -50, 90, -90, 135, -135, 180) if T is not None else (0,)
-        done = False
-        for k in (1.0, 1.2, 1.45, 1.75, 2.1, 2.5):          # auto-correct: orbit round the subject when terrain hides it, pull back until it fits
-            for daz in sweep:
-                bake(k, daz)
-                bad = fits()
-                if not bad:
-                    done = True
+        done, relaxed = False, False
+        for sight in ((True, False) if T is not None else (False,)):      # first insist on a clear sight line past big props, then (backup) only on clearance
+            for k in (1.0, 1.2, 1.45, 1.75, 2.1, 2.5):          # auto-correct: orbit round the subject when terrain/props hide it, pull back until it fits
+                for daz in sweep:
+                    bake(k, daz)
+                    bad = fits() or (cam_blocked(sight) if T is not None else [])
+                    if not bad:
+                        done = True
+                        break
+                    if not any(isinstance(b[1], str) for b in bad) and daz:
+                        break                                    # framing (not terrain) problem: orbiting will not help, pull back instead
+                if done:
                     break
-                if not any(isinstance(b[1], str) for b in bad) and daz:
-                    break                                    # framing (not terrain) problem: orbiting will not help, pull back instead
             if done:
+                relaxed = not sight and T is not None
                 break
         if not done:
             raise RuntimeError(f"shot {si}: subject does not fit in frame / is hidden even at x2.5 distance (e.g. {bad[:3]})")
-        fit_log.append({"shot": si, "dist_scale": k, "az_offset": daz})
+        fit_log.append({"shot": si, "dist_scale": k, "az_offset": daz, **({"relaxed_sight": True} if relaxed else {})})
     sc["cam_fit"] = json.dumps(fit_log)
     sc["shot_info"] = json.dumps([dict(f0=f0, f1=f1, kind="char" if "char" in sh["camera"]["target"] else "free") for (_c, _t, sh, f0, f1) in cams])
+    if os.environ.get("GRADE"):                              # per-shot exposure measured by autograde.py on real preview frames
+        import grade
+        g = json.load(open(os.environ["GRADE"]))
+        if not g.get("ok", False):
+            raise RuntimeError(f"GRADE {os.environ['GRADE']} belongs to a failed preview gate; fix the shots it lists first")
+        grade.apply_grade(sc, [(f0, f1) for (_c, _t, _sh, f0, f1) in cams], [float(g.get("exposure", {}).get(str(i), 0.0)) for i in range(len(cams))])
     sc.frame_set(1)
     return spec
