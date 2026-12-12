@@ -1,0 +1,73 @@
+name: script
+
+# script text -> storyboard (free-tier LLM via the n8n relay, repaired against the real compiler) -> compile -> preview gate -> render -> video
+# Nothing here needs a person: the interpreter retries on provider hiccups and fails loudly (with the full error list committed) if it cannot produce a storyboard the compiler accepts.
+on:
+  workflow_dispatch:
+    inputs:
+      name:    { description: "Short name, letters/digits/underscore (writes scripts/<name>.txt, story/<name>.story.json)", required: true }
+      script:  { description: "Script text. Leave empty to use the committed scripts/<name>.txt", default: "" }
+      notes:   { description: "Optional review notes the storyboard writer must respect", default: "" }
+      render:  { description: "Start the render when the storyboard compiles",  default: "true" }
+      jobs:    { description: "Parallel render jobs (max 20)",    default: "20" }
+      width:   { description: "Width",                            default: "1280" }
+      height:  { description: "Height",                           default: "720" }
+      samples: { description: "Cycles samples",                   default: "24" }
+      fps:     { description: "Output fps",                       default: "24" }
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  interpret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy
+      - name: Self-test of the machine (grade logic, interpreter repair loop)
+        run: python tests/test_grade.py && python tests/test_interpret.py
+      - name: Prepare script
+        env:
+          NAME: ${{ inputs.name }}
+          SCRIPT: ${{ inputs.script }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          [[ "$NAME" =~ ^[a-z0-9_]+$ ]] || { echo "bad name"; exit 1; }
+          mkdir -p scripts
+          if [ -n "$SCRIPT" ]; then printf '%s\n' "$SCRIPT" > "scripts/$NAME.txt"; fi
+          test -s "scripts/$NAME.txt" || { echo "no script text: pass the script input or commit scripts/$NAME.txt"; exit 1; }
+          printf '%s' "$NOTES" > notes.txt
+      - name: Interpret (LLM storyboard + compiler repair loop)
+        id: interpret
+        continue-on-error: true
+        env:
+          NAME: ${{ inputs.name }}
+          STORY_LLM_URL: ${{ secrets.STORY_LLM_URL }}
+          STORY_LLM_KEY: ${{ secrets.STORY_LLM_KEY }}
+        run: |
+          python story/interpret.py "scripts/$NAME.txt" --name "$NAME" --fps ${{ inputs.fps }} --notes notes.txt
+      - name: Commit script, storyboard and interpreter report
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          git config user.name "story-interpreter"; git config user.email "story-interpreter@users.noreply.github.com"
+          git add -f "scripts/$NAME.txt" "story/$NAME.story.json" "story/$NAME.interpret.json" 2>/dev/null || true
+          git commit -m "story: interpret $NAME (${{ steps.interpret.outcome }})" || echo "nothing to commit"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Fail when the storyboard could not be produced
+        if: steps.interpret.outcome != 'success'
+        run: echo "interpreter failed - see story/${{ inputs.name }}.interpret.json" && exit 1
+      - name: Compile + render
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ inputs.name }}
+        run: |
+          gh workflow run story.yml --ref "${GITHUB_REF_NAME}" -f name="$NAME" -f render=${{ inputs.render }} \
+            -f jobs=${{ inputs.jobs }} -f width=${{ inputs.width }} -f height=${{ inputs.height }} -f samples=${{ inputs.samples }} -f fps=${{ inputs.fps }}
