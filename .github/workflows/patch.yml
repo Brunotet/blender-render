@@ -1,0 +1,48 @@
+name: apply-patch
+
+# Applies a small gzip+base64 unified diff to the default branch and commits it.
+# Used to ship code changes without re-uploading whole files. Refuses to touch
+# .github/ (workflow files need a different permission) and verifies the patch hash.
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_gz_b64:
+        description: "gzip + base64 of a unified diff (git diff --binary)"
+        required: true
+      sha256:
+        description: "sha256 of the decompressed diff"
+        required: true
+      message:
+        description: "commit message"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-patch
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode, verify and apply
+        env:
+          PATCH_B64: ${{ inputs.patch_gz_b64 }}
+          PATCH_SHA: ${{ inputs.sha256 }}
+          COMMIT_MSG: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PATCH_B64" | base64 -d | gunzip > "$RUNNER_TEMP/p.diff"
+          echo "${PATCH_SHA}  $RUNNER_TEMP/p.diff" | sha256sum -c -
+          if grep -E '^(\+\+\+|---) [ab]/\.github/' "$RUNNER_TEMP/p.diff"; then
+            echo "patch touches .github/ - push those files through the API instead"; exit 1
+          fi
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/p.diff"
+          git diff --cached --stat
+          git config user.name "patch-bot"; git config user.email "patch-bot@users.noreply.github.com"
+          git commit -m "$COMMIT_MSG"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

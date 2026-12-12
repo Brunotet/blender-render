@@ -58,8 +58,34 @@ jobs:
           SHOTS: ${{ inputs.shots }}
         run: python qa.py --scene "${{ inputs.scene }}" --fps ${{ inputs.fps }}
 
+  preview:
+    # looks at real frames of every shot before the expensive render: auto-corrects exposure per shot, hard-fails on blown-out / black shots
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch generated organs
+        run: python fetch_gen.py && python fetch_sky.py
+      - name: Preview gate (exposure grade, white-out / black detection)
+        env:
+          SHOTS: ${{ inputs.shots }}
+        run: python autograde.py --scene "${{ inputs.scene }}" --fps ${{ inputs.fps }} --out grade.json --sheet preview.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview
+          path: |
+            grade.json
+            preview.png
+          if-no-files-found: warn
+
   render:
-    needs: [plan, qa]
+    needs: [plan, qa, preview]
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -75,9 +101,14 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Fetch generated organs
         run: python fetch_gen.py && python fetch_sky.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+          path: preview
       - name: Render frames
         env:
           SHOTS: ${{ inputs.shots }}
+          GRADE: ${{ github.workspace }}/preview/grade.json
         run: >
           python render.py
           --scene "${{ inputs.scene }}"
@@ -147,9 +178,13 @@ jobs:
           name: final-video
           path: final.mp4
           if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+          path: preview
       - name: Publish as release asset (downloadable without login)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "video-${{ github.run_number }}" final.mp4 --repo "${{ github.repository }}" \
+          gh release create "video-${{ github.run_number }}" final.mp4 preview/preview.png preview/grade.json --repo "${{ github.repository }}" \
             --title "Render #${{ github.run_number }} (${{ inputs.shots }})" --notes "scene=${{ inputs.scene }} shots=${{ inputs.shots }} frames=${{ inputs.total_frames }} ${{ inputs.width }}x${{ inputs.height }} samples=${{ inputs.samples }}"
