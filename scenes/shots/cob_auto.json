@@ -1,0 +1,1275 @@
+{
+ "fps": 24,
+ "voice": "bm_george",
+ "terrain": {
+  "seed": 8421,
+  "kind": "cliff_valley"
+ },
+ "characters": [
+  {
+   "id": "nunez",
+   "model": "male",
+   "pos": [
+    0.0,
+    97.0
+   ],
+   "rot_z": -0.0,
+   "scale": 1.0,
+   "color": [
+    0.65,
+    0.12,
+    0.1
+   ]
+  },
+  {
+   "id": "villagers_1",
+   "model": "male",
+   "pos": [
+    6.293,
+    23.669
+   ],
+   "rot_z": -143.75,
+   "scale": 1.054,
+   "color": [
+    0.32,
+    0.2,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_2",
+   "model": "female",
+   "pos": [
+    4.541,
+    17.86
+   ],
+   "rot_z": -135.43,
+   "scale": 1.031,
+   "color": [
+    0.62,
+    0.48,
+    0.32
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_3",
+   "model": "male",
+   "pos": [
+    9.981,
+    12.016
+   ],
+   "rot_z": -125.82,
+   "scale": 1.029,
+   "color": [
+    0.32,
+    0.2,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_4",
+   "model": "female",
+   "pos": [
+    2.437,
+    28.065
+   ],
+   "rot_z": 29.24,
+   "scale": 1.052,
+   "color": [
+    0.32,
+    0.2,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_5",
+   "model": "male",
+   "pos": [
+    -5.629,
+    17.951
+   ],
+   "rot_z": 7.48,
+   "scale": 0.996,
+   "color": [
+    0.62,
+    0.48,
+    0.32
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_6",
+   "model": "female",
+   "pos": [
+    -6.404,
+    24.097
+   ],
+   "rot_z": -11.17,
+   "scale": 0.997,
+   "color": [
+    0.62,
+    0.48,
+    0.32
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_7",
+   "model": "male",
+   "pos": [
+    -4.423,
+    11.195
+   ],
+   "rot_z": 31.52,
+   "scale": 0.971,
+   "color": [
+    0.32,
+    0.2,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_8",
+   "model": "female",
+   "pos": [
+    8.177,
+    12.078
+   ],
+   "rot_z": 3.75,
+   "scale": 0.973,
+   "color": [
+    0.62,
+    0.48,
+    0.32
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_9",
+   "model": "male",
+   "pos": [
+    1.908,
+    13.781
+   ],
+   "rot_z": 87.5,
+   "scale": 1.055,
+   "color": [
+    0.32,
+    0.2,
+    0.1
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_10",
+   "model": "female",
+   "pos": [
+    13.96,
+    21.032
+   ],
+   "rot_z": -128.6,
+   "scale": 0.975,
+   "color": [
+    0.62,
+    0.48,
+    0.32
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_11",
+   "model": "male",
+   "pos": [
+    1.881,
+    30.906
+   ],
+   "rot_z": 23.37,
+   "scale": 1.01,
+   "color": [
+    0.62,
+    0.48,
+    0.32
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_12",
+   "model": "female",
+   "pos": [
+    5.998,
+    33.016
+   ],
+   "rot_z": 93.16,
+   "scale": 0.949,
+   "color": [
+    0.62,
+    0.48,
+    0.32
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "doctors_1",
+   "model": "male",
+   "pos": [
+    -1.0,
+    22.0
+   ],
+   "rot_z": 49.09,
+   "scale": 0.946,
+   "color": [
+    0.8,
+    0.8,
+    0.78
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "doctors_2",
+   "model": "female",
+   "pos": [
+    3.0,
+    22.0
+   ],
+   "rot_z": 81.47,
+   "scale": 0.937,
+   "color": [
+    0.8,
+    0.8,
+    0.78
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "doctors_3",
+   "model": "male",
+   "pos": [
+    7.0,
+    22.0
+   ],
+   "rot_z": -110.18,
+   "scale": 1.054,
+   "color": [
+    0.8,
+    0.8,
+    0.78
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "doctors_4",
+   "model": "female",
+   "pos": [
+    11.0,
+    22.0
+   ],
+   "rot_z": -177.28,
+   "scale": 0.998,
+   "color": [
+    0.8,
+    0.8,
+    0.78
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "woman",
+   "model": "female",
+   "pos": [
+    -3.0,
+    18.0
+   ],
+   "rot_z": 9.46,
+   "scale": 1.0,
+   "color": [
+    0.8,
+    0.4,
+    0.52
+   ],
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "campfire_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "campfire_logs"
+   },
+   "pos": [
+    0.0,
+    10.0
+   ],
+   "rot_z": 230.0,
+   "height": 0.5
+  },
+  {
+   "id": "huts_0",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-o"
+   },
+   "pos": [
+    3.667,
+    40.09
+   ],
+   "rot_z": 278.4,
+   "height": 3.615
+  },
+  {
+   "id": "huts_1",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-o"
+   },
+   "pos": [
+    26.359,
+    1.973
+   ],
+   "rot_z": 6.0,
+   "height": 3.528
+  },
+  {
+   "id": "huts_2",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-d"
+   },
+   "pos": [
+    21.091,
+    16.181
+   ],
+   "rot_z": 99.8,
+   "height": 3.671
+  },
+  {
+   "id": "huts_3",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-i"
+   },
+   "pos": [
+    25.617,
+    23.166
+   ],
+   "rot_z": 89.0,
+   "height": 3.544
+  },
+  {
+   "id": "huts_4",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-e"
+   },
+   "pos": [
+    -20.849,
+    5.313
+   ],
+   "rot_z": 263.4,
+   "height": 3.774
+  },
+  {
+   "id": "pines_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultB"
+   },
+   "pos": [
+    -8.18,
+    37.056
+   ],
+   "rot_z": 200.9,
+   "height": 8.815,
+   "soft": true
+  },
+  {
+   "id": "pines_1",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    -2.99,
+    34.383
+   ],
+   "rot_z": 153.6,
+   "height": 8.574,
+   "soft": true
+  },
+  {
+   "id": "pines_2",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    -13.253,
+    -45.135
+   ],
+   "rot_z": 283.3,
+   "height": 9.511,
+   "soft": true
+  },
+  {
+   "id": "pines_3",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    -42.744,
+    23.289
+   ],
+   "rot_z": 163.0,
+   "height": 8.36,
+   "soft": true
+  },
+  {
+   "id": "pines_4",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundB"
+   },
+   "pos": [
+    -12.188,
+    -30.904
+   ],
+   "rot_z": 301.1,
+   "height": 8.624,
+   "soft": true
+  },
+  {
+   "id": "pines_5",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundC"
+   },
+   "pos": [
+    -29.263,
+    -9.762
+   ],
+   "rot_z": 115.3,
+   "height": 8.346,
+   "soft": true
+  },
+  {
+   "id": "pines_6",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultB"
+   },
+   "pos": [
+    33.263,
+    -13.849
+   ],
+   "rot_z": 252.0,
+   "height": 8.553,
+   "soft": true
+  },
+  {
+   "id": "pines_7",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone_dark"
+   },
+   "pos": [
+    10.035,
+    -43.48
+   ],
+   "rot_z": 290.7,
+   "height": 9.686,
+   "soft": true
+  },
+  {
+   "id": "pines_8",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallC"
+   },
+   "pos": [
+    20.155,
+    -41.799
+   ],
+   "rot_z": 331.9,
+   "height": 9.382,
+   "soft": true
+  },
+  {
+   "id": "pines_9",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundA"
+   },
+   "pos": [
+    -36.151,
+    28.15
+   ],
+   "rot_z": 13.8,
+   "height": 8.863,
+   "soft": true
+  },
+  {
+   "id": "pines_10",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundC"
+   },
+   "pos": [
+    37.211,
+    15.731
+   ],
+   "rot_z": 353.4,
+   "height": 8.718,
+   "soft": true
+  },
+  {
+   "id": "pines_11",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    7.988,
+    43.57
+   ],
+   "rot_z": 190.7,
+   "height": 8.746,
+   "soft": true
+  },
+  {
+   "id": "pines_12",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultB"
+   },
+   "pos": [
+    -36.902,
+    -11.776
+   ],
+   "rot_z": 161.9,
+   "height": 8.5,
+   "soft": true
+  },
+  {
+   "id": "pines_13",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_cone"
+   },
+   "pos": [
+    45.818,
+    -19.069
+   ],
+   "rot_z": 119.9,
+   "height": 8.488,
+   "soft": true
+  },
+  {
+   "id": "pines_14",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    -31.337,
+    -23.213
+   ],
+   "rot_z": 9.4,
+   "height": 8.459,
+   "soft": true
+  },
+  {
+   "id": "pines_15",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundA"
+   },
+   "pos": [
+    34.938,
+    7.912
+   ],
+   "rot_z": 164.9,
+   "height": 8.693,
+   "soft": true
+  },
+  {
+   "id": "pines_16",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallA"
+   },
+   "pos": [
+    -39.759,
+    -14.624
+   ],
+   "rot_z": 288.0,
+   "height": 8.864,
+   "soft": true
+  },
+  {
+   "id": "pines_17",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineRoundA"
+   },
+   "pos": [
+    20.326,
+    -27.313
+   ],
+   "rot_z": 139.9,
+   "height": 9.174,
+   "soft": true
+  },
+  {
+   "id": "pines_18",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineTallB"
+   },
+   "pos": [
+    -26.396,
+    24.275
+   ],
+   "rot_z": 289.5,
+   "height": 8.955,
+   "soft": true
+  },
+  {
+   "id": "pines_19",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "tree_pineDefaultB"
+   },
+   "pos": [
+    35.616,
+    0.17
+   ],
+   "rot_z": 174.4,
+   "height": 9.693,
+   "soft": true
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    0.0,
+    10.0,
+    0.52
+   ],
+   "color": [
+    1.0,
+    0.55,
+    0.22
+   ],
+   "energy": 900,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk",
+    "sunrise"
+   ]
+  },
+  {
+   "pos": [
+    3.667,
+    40.09,
+    1.141
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    26.359,
+    1.973,
+    1.15
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    21.091,
+    16.181,
+    1.067
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    25.617,
+    23.166,
+    1.469
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  },
+  {
+   "pos": [
+    -20.849,
+    5.313,
+    1.343
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "dur": 9.36,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -0.0,
+     "dist": 8.798,
+     "h": 2.749,
+     "lens": 36
+    },
+    "to": {
+     "az": -14.0,
+     "dist": 10.118,
+     "h": 2.749,
+     "lens": 36
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.0,
+     "dur": 2.2,
+     "speed": 0.957,
+     "move": {
+      "to": [
+       0.0,
+       95.0
+      ]
+     }
+    },
+    {
+     "char": "nunez",
+     "clip": "Jump_Loop",
+     "at": 2.2,
+     "dur": 3.683,
+     "move": {
+      "to": [
+       0.0,
+       70.0
+      ],
+      "mode": "fall",
+      "turns": 1.5
+     }
+    }
+   ],
+   "narration": "A mountaineer named Nu\u00f1ez falls down a cliff into a hidden valley where every person has been blind for generations."
+  },
+  {
+   "dur": 8.0,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -0.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": -0.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.0,
+     "dur": 8.0
+    }
+   ],
+   "narration": "He remembers the saying, \"in the country of the blind, the one-eyed man is king,\" and expects to rule them."
+  },
+  {
+   "dur": 2.52,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -0.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": -0.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.0,
+     "dur": 2.52
+    }
+   ],
+   "narration": "He is wrong."
+  },
+  {
+   "dur": 5.99,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      3.227,
+      20.472,
+      1.446
+     ]
+    },
+    "from": {
+     "az": -135.43,
+     "dist": 40.923,
+     "h": 10.313,
+     "lens": 45
+    },
+    "to": {
+     "az": -135.43,
+     "dist": 31.92,
+     "h": 10.313,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "villagers_1",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.183,
+     "dur": 5.807
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.132,
+     "dur": 5.858
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.256,
+     "dur": 5.734
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.241,
+     "dur": 5.749
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.273,
+     "dur": 5.717
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.508,
+     "dur": 5.482
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.314,
+     "dur": 5.676
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.112,
+     "dur": 5.878
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.079,
+     "dur": 5.911
+    },
+    {
+     "char": "villagers_10",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.13,
+     "dur": 5.86
+    },
+    {
+     "char": "villagers_11",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.279,
+     "dur": 5.711
+    },
+    {
+     "char": "villagers_12",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.247,
+     "dur": 5.743
+    }
+   ],
+   "narration": "They have no word for sight, and they think his talk of seeing is madness."
+  },
+  {
+   "dur": 6.38,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      3.227,
+      20.472,
+      1.446
+     ]
+    },
+    "from": {
+     "az": -135.43,
+     "dist": 40.923,
+     "h": 10.313,
+     "lens": 45
+    },
+    "to": {
+     "az": -135.43,
+     "dist": 31.92,
+     "h": 10.313,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "villagers_1",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.183,
+     "dur": 6.197
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.132,
+     "dur": 6.248
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.256,
+     "dur": 6.124
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.241,
+     "dur": 6.139
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.273,
+     "dur": 6.107
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.508,
+     "dur": 5.872
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.314,
+     "dur": 6.066
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.112,
+     "dur": 6.268
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.079,
+     "dur": 6.301
+    },
+    {
+     "char": "villagers_10",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.13,
+     "dur": 6.25
+    },
+    {
+     "char": "villagers_11",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.279,
+     "dur": 6.101
+    },
+    {
+     "char": "villagers_12",
+     "clip": "Idle_Talking_Loop",
+     "at": 0.247,
+     "dur": 6.133
+    }
+   ],
+   "narration": "They are better at living in the dark than he is, and they say his eyes are diseased."
+  },
+  {
+   "dur": 5.5,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      5.0,
+      22.0,
+      1.387
+     ]
+    },
+    "from": {
+     "az": 81.47,
+     "dist": 20.213,
+     "h": 5.094,
+     "lens": 45
+    },
+    "to": {
+     "az": 81.47,
+     "dist": 15.766,
+     "h": 5.094,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "doctors_1",
+     "clip": "Walk_Loop",
+     "at": 0.479,
+     "dur": 5.021
+    },
+    {
+     "char": "doctors_2",
+     "clip": "Walk_Loop",
+     "at": 0.257,
+     "dur": 5.243
+    },
+    {
+     "char": "doctors_3",
+     "clip": "Walk_Loop",
+     "at": 0.454,
+     "dur": 5.046
+    },
+    {
+     "char": "doctors_4",
+     "clip": "Walk_Loop",
+     "at": 0.694,
+     "dur": 4.806
+    }
+   ],
+   "narration": "To marry the woman he loves, he must let the doctors remove them."
+  },
+  {
+   "dur": 4.57,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -0.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": -0.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 4.57
+    }
+   ],
+   "narration": "The night before, he sees the sunrise on the mountains,"
+  },
+  {
+   "dur": 2.75,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "nunez"
+    },
+    "from": {
+     "az": -0.0,
+     "dist": 5.4,
+     "h": 1.53,
+     "lens": 45
+    },
+    "to": {
+     "az": -0.0,
+     "dist": 4.212,
+     "h": 1.53,
+     "lens": 46.8
+    }
+   },
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Walk_Loop",
+     "at": 0.0,
+     "dur": 2.75
+    }
+   ],
+   "narration": "and he climbs out."
+  }
+ ],
+ "title": "Blind Valley Tale"
+}
