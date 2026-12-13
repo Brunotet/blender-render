@@ -1,0 +1,139 @@
+name: characters
+
+# Fetches a CC0 character pack (zip attached to a public GitHub release, or any direct URL) on the runner,
+# verifies the licence text INSIDE the zip, and commits only the files the pipeline needs under assets/<name>/.
+#   mode=list    -> commits probe/<name>/ (release list, zip listing, licence text, sha256) so the pack can be inspected first
+#   mode=extract -> licence must say CC0 / Public Domain (hard-fail otherwise); keeps members matching `include`
+on:
+  workflow_dispatch:
+    inputs:
+      source:  { description: "owner/repo that carries the release (ignored when url is set)", default: "touilhasan12-png/YOU-DOC" }
+      tag:     { description: "release tag", default: "r4-licensed-character-source-20261106" }
+      asset:   { description: "release asset glob", default: "*.zip" }
+      url:     { description: "direct zip URL instead of a release asset", default: "" }
+      name:    { description: "folder name under assets/", default: "ubc" }
+      mode:    { description: "list | extract", default: "list" }
+      include: { description: "regex of zip member paths to keep (extract mode)", default: "" }
+      sha256:  { description: "expected sha256 of the zip (optional, hard-fail on mismatch)", default: "" }
+
+permissions:
+  contents: write
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ inputs.source }}
+          TAG: ${{ inputs.tag }}
+          ASSET: ${{ inputs.asset }}
+          URL: ${{ inputs.url }}
+          NAME: ${{ inputs.name }}
+          SHA: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$NAME" =~ ^[A-Za-z0-9_]+$ ]] || { echo "FATAL: bad name"; exit 1; }
+          mkdir -p dl "probe/$NAME"
+          if [ -n "$URL" ]; then
+            curl -fL --retry 3 -o dl/pack.zip "$URL"
+          else
+            gh release list -R "$SRC" -L 40 > "probe/$NAME/releases.txt" || true
+            gh release view "$TAG" -R "$SRC" --json name,url,publishedAt,assets > "probe/$NAME/release.json"
+            gh release download "$TAG" -R "$SRC" -p "$ASSET" -D dl
+          fi
+          ls -l dl > "probe/$NAME/files.txt"
+          sha256sum dl/* > "probe/$NAME/sha256.txt"
+          if [ -n "$SHA" ]; then grep -qi "^$SHA " "probe/$NAME/sha256.txt" || { echo "FATAL: sha256 mismatch"; cat "probe/$NAME/sha256.txt"; exit 1; }; fi
+          for z in dl/*.zip; do file "$z" | grep -qi 'zip archive' || { echo "FATAL: $z is not a zip"; exit 1; }; done
+      - name: Inspect or extract
+        env:
+          NAME: ${{ inputs.name }}
+          MODE: ${{ inputs.mode }}
+          INC: ${{ inputs.include }}
+          SRC: ${{ inputs.source }}
+          URL: ${{ inputs.url }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, json, os, re, shutil, sys, zipfile
+          name, mode, inc = os.environ["NAME"], os.environ["MODE"], os.environ["INC"]
+          src = os.environ["URL"] or f"https://github.com/{os.environ['SRC']}/releases/tag/{os.environ['TAG']}"
+          probe = f"probe/{name}"
+          zips = sorted(glob.glob("dl/*.zip"))
+          if not zips:
+              sys.exit("FATAL: no zip downloaded")
+          lic_txt, listing = "", []
+          for z in zips:
+              with zipfile.ZipFile(z) as zf:
+                  for i in zf.infolist():
+                      listing.append(f"{i.file_size:>12} {i.filename}")
+                  for i in zf.infolist():
+                      if re.search(r"licen[cs]e", i.filename, re.I) and i.file_size < 20000 and not i.is_dir():
+                          lic_txt += f"\n== {i.filename}\n" + zf.read(i).decode("utf8", "replace")
+          open(f"{probe}/listing.txt", "w").write("\n".join(listing))
+          open(f"{probe}/license.txt", "w").write(lic_txt)
+          if mode == "list":
+              print("listed", len(listing), "members")
+              sys.exit(0)
+          if mode != "extract":
+              sys.exit("FATAL: mode must be list|extract")
+          if not re.search(r"CC0|Creative Commons Zero|Public Domain|Unlicense", lic_txt, re.I):
+              sys.exit("FATAL: no CC0 / Public Domain text found in the zip; refusing to extract. Licence text found:\n" + lic_txt[:600])
+          if re.search(r"Attribution|CC[- ]BY|Share ?Alike|Non-?Commercial", lic_txt, re.I):
+              sys.exit("FATAL: licence text mentions attribution / NC terms; refusing to extract:\n" + lic_txt[:600])
+          if not inc:
+              sys.exit("FATAL: extract mode needs include regex")
+          rx = re.compile(inc)
+          out = f"assets/{name}"
+          shutil.rmtree(out, ignore_errors=True)
+          os.makedirs(out)
+          kept = []
+          for z in zips:
+              with zipfile.ZipFile(z) as zf:
+                  for i in zf.infolist():
+                      if i.is_dir() or not (rx.search(i.filename) or re.search(r"licen[cs]e", i.filename, re.I) and i.file_size < 20000):
+                          continue
+                      if ".." in i.filename.split("/"):
+                          sys.exit("FATAL: unsafe path in zip: " + i.filename)
+                      dst = os.path.join(out, i.filename)
+                      os.makedirs(os.path.dirname(dst), exist_ok=True)
+                      with zf.open(i) as r, open(dst, "wb") as w:
+                          shutil.copyfileobj(r, w)
+                      kept.append((i.filename, i.file_size))
+          if not kept:
+              sys.exit("FATAL: include regex matched nothing")
+          tot = sum(s for _, s in kept)
+          print("kept", len(kept), "files", tot // 1024, "KiB")
+          if tot > 220 * 1024 * 1024:
+              sys.exit("FATAL: selection too large (> 220 MiB); narrow the include regex")
+          with open(f"{out}/MANIFEST.txt", "w") as f:
+              f.write(f"source: {src}\nlicense: CC0-1.0 (licence text verified inside the zip)\n\n")
+              for fn, sz in sorted(kept):
+                  f.write(f"{sz} ./{fn}\n")
+          m = json.load(open("assets/LICENSES.json"))
+          have = {a["path"] for a in m["assets"]}
+          for fn, _ in kept:
+              p = f"{out}/{fn}"
+              if p not in have:
+                  m["assets"].append({"path": p, "license": "CC0-1.0", "source": src})
+          if f"{out}/MANIFEST.txt" not in have:
+              m["assets"].append({"path": f"{out}/MANIFEST.txt", "license": "Original", "source": "generated"})
+          json.dump(m, open("assets/LICENSES.json", "w"), indent=1)
+          PY
+          if [ "$MODE" = "extract" ]; then python3 check_licenses.py; fi
+      - name: Commit
+        env:
+          NAME: ${{ inputs.name }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add "probe/$NAME"
+          if [ "$MODE" = "extract" ]; then git add "assets/$NAME" assets/LICENSES.json; fi
+          git commit -m "characters: $MODE $NAME" || { echo "nothing to commit"; exit 0; }
+          git pull --rebase origin main || true
+          git push
