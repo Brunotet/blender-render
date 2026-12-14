@@ -11,6 +11,7 @@ warnings.filterwarnings("ignore")
 import vocab as V
 import skyfx
 import terrain_core
+import cast
 
 
 def verbs_by_clip():
@@ -32,6 +33,7 @@ def build():
     concept_lines = "\n".join(f"- `{n}` ({c['h']} m tall): {', '.join(sorted(set(c['words'])))}" for n, c in V.CONCEPTS.items())
     shot_lines = "\n".join(f"- `{n}`: default camera move `{s['move']}`" for n, s in V.SHOTS.items())
     anchor_lines = "\n".join(f"- `{k}`: " + ", ".join(f"`{a}` {xy[:2]} (ground {xy[2]} m)" for a, xy in v.items()) for k, v in anchors.items())
+    outfit_lines = "\n".join(f"- `{k}`: {v['about']}" for k, v in cast.OUTFITS.items())
     ex = json.load(open(os.path.join(HERE, "country_of_the_blind.story.json")))
     ex_short = json.dumps({"title": ex["title"], "voice": ex["voice"], "world": ex["world"], "cast": ex["cast"][:3],
                            "things": ex["things"][:3], "scenes": ex["scenes"][:2]}, indent=1, ensure_ascii=False)
@@ -49,8 +51,9 @@ Output: ONE JSON object, no markdown fences, no commentary.
 {{ "title": str, "voice": "bm_george" (male British narrator; others: bm_fable, bm_lewis, am_michael, am_fenrir, am_adam, am_onyx; female: af_heart, bf_emma),
   "seed": int,
   "world": {{"terrain": flat|hills|mountain|valley|cliff_valley, "seed": int}},
-  "cast":   [ {{"id": "nunez", "gender": male|female, "color": colour-name or "#rrggbb", "scale": 0.9-1.1, "at": LOCATION, "face": LOCATION}},
-              {{"id": "villagers", "crowd": 2-40, "gender": male|female|mixed, "at": LOCATION, "spread": metres, "formation": cluster|ring|line|grid, "palette": [colours]}} ],
+  "cast":   [ {{"id": "nunez", "hero": true, "gender": male|female, "outfit": OUTFIT, "hair": HAIR, "hair_color": HAIRCOLOR, "skin": SKIN, "beard": true|false,
+               "aura": AURA, "color": colour-name or "#rrggbb" (main garment), "scale": 0.9-1.1, "at": LOCATION, "face": LOCATION}},
+              {{"id": "villagers", "crowd": 2-40, "gender": male|female|mixed, "outfit": OUTFIT or [OUTFITS], "at": LOCATION, "spread": metres, "formation": cluster|ring|line|grid, "palette": [colours]}} ],
   "things": [ {{"id": "huts", "what": "hut", "count": 7, "at": LOCATION, "spread": 40 or [inner, outer], "height": optional metres}} ],
   "scenes": [ {{"time": TIME, "narration": "exact words spoken (cut the user's script verbatim into scenes)",
                "beats": [ BEAT, ... ]}} ] }}
@@ -58,8 +61,18 @@ BEAT = {{"shot": SHOT, "focus": id | [ids] | LOCATION, "side": front|back|left|r
         "move": push|pull|orbit|rise|static|descend, "look": "sun"|"away_sun", "aim": metres to aim the camera above(+)/below(-) the subject centre (e.g. -0.7 for a person lying down), "size": visible width in metres (places/groups),
         "secs": minimum seconds, "time": TIME (override), "present": [ids on screen], "hide": [ids that leave],
         "narration": "optional: this beat's own words (then the scene has no scene-level narration)",
-        "do": [ {{"who": id|[ids], "action": VERB or clip, "from": LOCATION, "to": LOCATION, "face": LOCATION, "secs": seconds, "speed": 0.6-1.7}} ] }}
+        "do": [ {{"who": id|[ids], "action": VERB or clip, "from": LOCATION, "to": LOCATION, "face": LOCATION, "secs": seconds, "speed": 0.6-1.7,
+                  "energy": 0-2.5 (optional; 1 = normal exaggerated acting, 1.6-2 = shouting/fighting/panic/triumph, 0.5 = calm/tired)}} ] }}
 ```
+- CAST: the first character, or the one with `"hero": true`, is the LEAD: it alone makes sound effects (footsteps, hits) and gets camera punches on impacts.
+  Pick a lead that suits the script; for a magical/mythic/supernatural lead use outfit `arcane` (glowing runes, glowing eyes, energy aura, orbiting sparks) and an `aura` colour.
+  Every person is a realistic 3D body wearing GENERATED clothes; vary the crowd (several outfits, `gender: mixed`) so it never looks like clones.
+  OUTFIT values:
+{outfit_lines}
+  HAIR (male): {", ".join(cast.HAIR_FOR["male"])}; HAIR (female): {", ".join(cast.HAIR_FOR["female"])}; HAIRCOLOR: {", ".join(sorted(cast.HAIR_COLORS))}
+  SKIN: {", ".join(cast.SKINS)}; AURA (colour of the magic glow): {", ".join(cast.AURA_COLORS)}. Everything optional; unset values are varied automatically.
+- Acting must be BIG: pick strong verbs, give the lead real actions in every beat (run, climb, stagger, shout, reach, point, kneel, fight) instead of standing/walking,
+  and set `energy` above 1 for dramatic moments. Cut hard between beats: every beat is a new angle on a new moment of the sentence.
 - Actions of the same character inside a beat run one after another; different characters run in parallel. Crowds move as a formation.
 - Narration is cut automatically between the beats of a scene at sentence/clause boundaries, so make each scene's beats follow the sentence order:
   first beat shows the first clause, etc. Shots last as long as the voice needs. Do not write narration of your own; use the script's words.

@@ -16,6 +16,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "scenes"))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import vocab as V
+import cast as CAST
 import terrain_core
 import skyfx
 
@@ -212,9 +213,25 @@ class Compiler:
         self.err(f"colour {v!r} unknown (names: {sorted(V.COLORS)} or #rrggbb)")
         return default
 
+    def make_look(self, c, gender, lrng, ctx, outfit=None):
+        """Realistic look (outfit, hair, skin, ...) for one person from the storyboard's optional fields; errors name the allowed values."""
+        d = {k: c[k] for k in ("hair", "hair_color", "skin", "beard", "aura") if k in c}
+        d["gender"] = gender
+        d["outfit"] = outfit or c.get("outfit")
+        if d["outfit"] is None:
+            d.pop("outfit")
+        if c.get("hero") and "aura" not in d and d.get("outfit") == "arcane":
+            d["aura"] = "cyan"
+        try:
+            return CAST.resolve_look(d, lrng)
+        except ValueError as e:
+            self.err(f"{ctx}: {e}")
+            return None
+
     def build_cast(self):
         self.chars, self.groups, self.order = {}, {}, []
         rng = random.Random(self.rng_seed + 11)
+        lrng = random.Random(self.rng_seed + 77)
         for c in self.sb.get("cast", []):
             cid = c.get("id")
             if not cid or not re.match(r"^[A-Za-z0-9_]+$", cid) or cid in self.chars or cid in self.groups:
@@ -257,10 +274,15 @@ class Compiler:
                     g = c.get("gender", "mixed")
                     gender = ("female" if i % 2 else "male") if g == "mixed" else g
                     yaw = math.atan2(look[0] - p[0], -(look[1] - p[1])) if look else math.atan2(centre[0] - p[0], -(centre[1] - p[1])) if form == "ring" else rng.uniform(-math.pi, math.pi)
-                    self.chars[mid] = dict(id=mid, pos=p, yaw=yaw, model="female" if gender == "female" else "male",
+                    outf = c.get("outfit")
+                    outf = lrng.choice(outf) if isinstance(outf, list) and outf else outf
+                    lk = self.make_look(c, "female" if gender == "female" else "male", lrng, f"cast {cid}", outf)
+                    self.chars[mid] = dict(id=mid, look=lk, rgb=None, pos=p, yaw=yaw, model="female" if gender == "female" else "male",
                                            scale=round(float(c.get("scale", 1.0)) * rng.uniform(0.93, 1.06), 3),
                                            color=self.color_of(rng.choice(pal)), group=cid, hidden=set(), seen=False,
-                                           delay=rng.uniform(0.0, 0.7), vary=rng.uniform(0.94, 1.06), anatomy=False)
+                                           delay=rng.uniform(0.0, 0.7), vary=rng.uniform(0.94, 1.06), anatomy=False, hero=False)
+                    if c.get("palette") and self.chars[mid]["color"]:
+                        self.chars[mid]["rgb"] = {"main": [round(v, 4) for v in self.chars[mid]["color"]]}
                     self.groups[cid].append(mid)
                     self.order.append(mid)
                 continue
@@ -274,11 +296,19 @@ class Compiler:
                 f = self.loc(c["face"], f"cast {cid}.face")
                 if f:
                     yaw = math.atan2(f[0] - p[0], -(f[1] - p[1]))
-            self.chars[cid] = dict(id=cid, pos=p, yaw=yaw, model=g, scale=float(c.get("scale", 1.0)), color=self.color_of(c.get("color")),
-                                   group=None, hidden=set(), seen=False, delay=0.0, vary=1.0, anatomy=bool(c.get("anatomy")))
+            lk = None if c.get("anatomy") else self.make_look(c, g, lrng, f"cast {cid}")
+            self.chars[cid] = dict(id=cid, look=lk, rgb=None, pos=p, yaw=yaw, model=g, scale=float(c.get("scale", 1.0)), color=self.color_of(c.get("color")),
+                                   group=None, hidden=set(), seen=False, delay=0.0, vary=1.0, anatomy=bool(c.get("anatomy")),
+                                   hero=bool(c.get("hero")))
+            if c.get("color") and self.chars[cid]["color"]:
+                self.chars[cid]["rgb"] = {"main": [round(v, 4) for v in self.chars[cid]["color"]]}
             self.order.append(cid)
         if not self.chars:
             self.err("cast: need at least one character")
+        elif not any(c["hero"] for c in self.chars.values()):      # the lead (the only one with sound effects) defaults to the first individual
+            lead = next((c for c in self.chars.values() if not c.get("group")), next(iter(self.chars.values())))
+            lead["hero"] = True
+
 
     # ------------------------------------------------------------------------------------------------ things
     def concept(self, what, ctx):
@@ -448,6 +478,17 @@ class Compiler:
                 if grp:
                     t_at += ch["delay"]
                 act = dict(char=cid, clip=clip, at=round(t_at, 3))
+                if "energy" in a:
+                    try:
+                        en = float(a["energy"])
+                    except (TypeError, ValueError):
+                        en = -1.0
+                    if not 0.0 <= en <= 2.5:
+                        self.err(f"{actx}: energy must be a number 0..2.5 (1 = normal, 1.6 = dramatic, 0 = no exaggeration)")
+                    else:
+                        act["energy"] = round(en, 2)
+                    if "sfx" in a:
+                        act["sfx"] = bool(a["sfx"])
                 start = ch["pos"]
                 if "from" in a:
                     fp = self.loc(a["from"], actx + ".from")
@@ -854,12 +895,18 @@ class Compiler:
             c = self.chars[cid]
             ent = {"id": cid, "model": c["model"], "pos": [round(c0, 3) for c0 in self.start_pos[cid]], "rot_z": round(math.degrees(self.start_yaw[cid]), 2),
                    "scale": c["scale"]}
-            if c["color"]:
+            if c.get("look"):
+                ent["look"] = c["look"]
+                if c.get("rgb"):
+                    ent["rgb"] = c["rgb"]
+            elif c["color"]:
                 ent["color"] = [round(v, 4) for v in c["color"]]
             if hidden[cid]:
                 ent["hide_shots"] = hidden[cid]
             if c["anatomy"]:
                 ent["anatomy"] = True
+            if c.get("hero"):
+                ent["hero"] = True
             chars.append(ent)
         spec = {"fps": self.fps, "voice": self.sb.get("voice", "bm_george"), "terrain": self.terrain_spec, "characters": chars,
                 "props": self.props, "lights": self.lights, "shots": out_shots}

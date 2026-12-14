@@ -113,7 +113,10 @@ def build(bpy, fps):
     for n, c in enumerate(spec["characters"]):
         before, before_actions = set(bpy.data.objects), set(bpy.data.actions)
         adapt = None
-        if c.get("model", "male") == "female":
+        if c.get("look"):                                  # realistic person: CC0 body + hair + skin + generated clothes
+            import wardrobe
+            arm, mesh, new, adapt = wardrobe.build_person(bpy, bank_arm, c.get("model", "male"), c["look"], c.get("rgb"), seed=n)
+        elif c.get("model", "male") == "female":
             if not os.path.exists(clipbank.FEMALE):
                 raise FileNotFoundError(f"female mannequin missing: {clipbank.FEMALE}")
             arm, mesh, new, adapt = clipbank.import_female(bpy, bank_arm)   # bank_arm = male rest reference, still alive here
@@ -138,7 +141,7 @@ def build(bpy, fps):
                 o.parent = root
         s_ = c.get("scale", 1.0)
         root.scale = (s_, s_, s_)
-        if "color" in c:
+        if "color" in c and not c.get("look"):
             mat = mesh.active_material.copy()
             for nd in mat.node_tree.nodes:
                 if nd.type == "BSDF_PRINCIPLED":
@@ -176,6 +179,11 @@ def build(bpy, fps):
 
     n_frames = int(round(total_seconds(spec) * fps))
     sc.frame_start, sc.frame_end = 1, n_frames
+    for cid, ch in chars.items():                          # magical lead: energy aura, pulsing light, orbiting sparks
+        lk = ch["cfg"].get("look") or {}
+        if lk.get("aura"):
+            import wardrobe, cast
+            ch["fx"] = wardrobe.add_aura(bpy, ch["root"], ch["mesh"], cast.AURA_COLORS[lk["aura"]], n_frames, fps, seed=len(cid))
 
     # ---- terrain (ground function used by movement, camera clearance, qa) -----------------------------------------
     T = None
@@ -200,8 +208,11 @@ def build(bpy, fps):
             clip = clips_c[a["clip"]]
             if chars[a["char"]]["adapt"]:
                 clip = clipbank.Adapted(clip, chars[a["char"]]["adapt"])
+            en = float(a.get("energy", spec.get("energy", 1.0)))
+            if chars[a["char"]]["cfg"].get("hero"):
+                en *= 1.25                                 # the lead plays bigger than the extras
             segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clip, speed=a.get("speed", 1.0),
-                                        loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf))
+                                        loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf, energy=en))
             bounds.add(start_f); bounds.add(start_f + dur_f)
             if "move" in a:
                 moves[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur_s, a["move"]))
@@ -407,6 +418,8 @@ def build(bpy, fps):
             return ch["arm"].matrix_world @ ch["arm"].pose.bones["DEF-spine.002"].head + off
         return ch["root"].matrix_world.translation + mathutils.Vector((0, 0, 1.0 * ch["root"].scale.z)) + off
 
+    import random, syncfx
+    impacts = [(1 + int(round(t * fps)), k) for t, k in syncfx.impacts(spec)]          # hero strikes and landings (frame, strength)
     shot_t0 = 0.0
     cams = []
     for i, sh in enumerate(spec["shots"]):
@@ -433,6 +446,9 @@ def build(bpy, fps):
         if "prop" in tg:
             lo, hi = sanity.prop_bbox(made[tg["prop"]])
             return [mathutils.Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+        if "char" in tg and "bone" in tg and "organ" not in tg:      # close-up on a body part: only that part has to fit (not feet to head)
+            ch = chars[tg["char"]]
+            return [ch["arm"].matrix_world @ ch["arm"].pose.bones[tg["bone"]].head]
         if "char" in tg and "organ" not in tg:
             ch = chars[tg["char"]]; a = ch["arm"]
             return [a.matrix_world @ a.pose.bones[b].head for b in ("DEF-head", "DEF-foot.L", "DEF-foot.R")]
@@ -560,6 +576,25 @@ def build(bpy, fps):
         if not done:
             raise RuntimeError(f"shot {si}: subject does not fit in frame / is hidden even at x2.5 distance (e.g. {bad[:3]})")
         fit_log.append({"shot": si, "dist_scale": k, "az_offset": daz, **({"relaxed_sight": True} if relaxed else {})})
+        # ---- impact punch: on every hero strike / landing the camera jolts and the lens kicks in (same frames the sound effects use) ----
+        for fe, strength in impacts:
+            if not f0 <= fe <= f1 or not cam_path:
+                continue
+            i_ = min(fe - f0, len(cam_path) - 1)
+            dist_ = max(2.0, (cam_path[i_] - tgt_path[i_]).length)
+            rg = random.Random(fe)
+            ax = mathutils.Vector((rg.uniform(-1, 1), rg.uniform(-1, 1), rg.uniform(-0.6, 0.6))).normalized()
+            amp = 0.016 * dist_ * strength
+            for j in range(10):
+                f = fe + j
+                if f > f1:
+                    break
+                dec = math.exp(-j / 2.6)
+                co.location = cam_path[f - f0] + ax * amp * dec * math.cos(j * 1.9)
+                co.keyframe_insert("location", frame=f)
+                u_ = smooth((f - f0) / max(f1 - f0, 1))
+                co.data.lens = lerp(a0["lens"], a1["lens"], u_) * (1 + 0.06 * strength * dec)
+                co.data.keyframe_insert("lens", frame=f)
     sc["cam_fit"] = json.dumps(fit_log)
     sc["shot_info"] = json.dumps([dict(f0=f0, f1=f1, kind="char" if "char" in sh["camera"]["target"] else "free") for (_c, _t, sh, f0, f1) in cams])
     if os.environ.get("GRADE"):                              # per-shot exposure measured by autograde.py on real preview frames

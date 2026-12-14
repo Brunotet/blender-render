@@ -156,6 +156,34 @@ def check(sb, fps):
         return list(e.errs), None
 
 
+TIME_WORDS = {"sunrise": ("sunrise", "sunrises", "dawn", "daybreak", "first light", "sun rose", "sun rises", "sun came up", "sun comes up", "sun appeared", "sun climbed"),
+              "dusk": ("sunset", "dusk", "twilight", "nightfall"),
+              "night": ("midnight", "moonlight", "moonlit", "at night", "the night", "that night", "tonight", "starlit", "stars")}
+
+
+def lint(sb):
+    """Director's notes on a storyboard that already compiles: things a viewer would notice (flat, repetitive, wrong time of day).
+    Returned as 'scene[i]...' strings so the repair loop can send them to the right chunk."""
+    import skyfx
+    notes, prev_shot, tod = [], None, "day"
+    for si, s in enumerate(sb["scenes"]):
+        tod = s.get("time", tod)
+        tods = {skyfx.ALIASES.get(str(t).lower(), str(t).lower()) for t in [tod] + [b.get("time") for b in s.get("beats") or []] if t}
+        txt = scene_text(s).lower()
+        want = {k for k, ws in TIME_WORDS.items() if any(re.search(r"\b" + re.escape(w) + r"\b", txt) for w in ws)}
+        if want and not (want & tods):
+            notes.append(f"scene[{si}]: the narration mentions {sorted(want)} but the scene time is {sorted(tods)}; set `time` to match what the viewer hears")
+        beats = s.get("beats") or []
+        if len(beats) < 2 and len(words_of(txt)) >= 14:
+            notes.append(f"scene[{si}]: a {len(words_of(txt))}-word sentence needs at least 2 beats with different shots (place first, then the person)")
+        for bi, b in enumerate(beats):
+            if b.get("shot") == prev_shot:
+                notes.append(f"scene[{si}].beats[{bi}]: shot {prev_shot!r} repeats the previous beat; use a different shot "
+                             "(wide/establishing/aerial for place, close for feeling, low for power, follow for travel)")
+            prev_shot = b.get("shot")
+    return notes
+
+
 # --------------------------------------------------------------------------------------------- generation stages
 OUTLINE_KEYS = ("title", "voice", "seed", "world", "cast", "things")
 
@@ -187,8 +215,11 @@ def gen_chunk(system, outline, chunk, prev, notes, errs=None, current=None):
             "SCRIPT CHUNK (narrate exactly these words, in order, cut into scenes at sentence boundaries):\n" + chunk + "\n\n")
     if errs:
         head += ("YOUR CURRENT SCENES FOR THIS CHUNK:\n" + json.dumps(current, ensure_ascii=False) +
-                 "\n\nCOMPILER ERRORS:\n- " + "\n- ".join(errs[:30]) + "\n\n")
-    user = head + 'Return ONE JSON object {"scenes": [...]} covering exactly this chunk, using only ids from the outline.'
+                 "\n\nPROBLEMS TO FIX (compiler errors and director notes):\n- " + "\n- ".join(errs[:30]) + "\n\n")
+    user = head + ('Direction: give every scene 2-4 beats with DIFFERENT shots (never the same shot twice in a row); show the place first (wide / establishing / aerial) '
+                   'when it is new, faces for emotion (close / medium), power with low, travel with follow; make the people DO what the sentence says '
+                   '(`do` with real destinations); set `time` to what the words say (sunrise, day, dusk, night).\n'
+                   'Return ONE JSON object {"scenes": [...]} covering exactly this chunk, using only ids from the outline.')
     want = words_of(chunk)
 
     def ok(o):
@@ -212,7 +243,7 @@ def summarize_end(scenes):
 
 
 # --------------------------------------------------------------------------------------------- main loop
-def interpret(script, fps=24, rounds=4, chunk_words=160, notes=""):
+def interpret(script, fps=24, rounds=6, chunk_words=160, notes="", lint_rounds=2):
     import prompt
     system = prompt.build()
     history = []
@@ -229,11 +260,18 @@ def interpret(script, fps=24, rounds=4, chunk_words=160, notes=""):
     for rnd in range(rounds + 1):
         sb = dict(outline, scenes=[s for sc in per_chunk for s in sc])
         errs, rep = check(sb, fps)
-        history.append({"round": rnd, "errors": errs})
+        soft = False
+        if not errs and lint_rounds > 0:
+            errs = lint(sb)
+            soft = bool(errs)
+            lint_rounds -= 1 if soft else 0
+        history.append({"round": rnd, "errors": errs, "director_notes": soft})
         if not errs:
             return sb, rep, history
-        log(f"compile round {rnd}: {len(errs)} errors, e.g. {errs[0][:150]}")
+        log(f"round {rnd}: {len(errs)} {'director notes' if soft else 'compiler errors'}, e.g. {errs[0][:150]}")
         if rnd == rounds:
+            if soft:
+                return sb, rep, history
             raise Unresolved(errs, history)
         starts, n = [], 0
         for sc in per_chunk:
@@ -262,7 +300,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script")
     ap.add_argument("--name", required=True)
-    ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument("--rounds", type=int, default=6)
     ap.add_argument("--chunk-words", type=int, default=160)
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--notes", help="text file with review notes (e.g. from a failed QA / preview) the model must respect")
