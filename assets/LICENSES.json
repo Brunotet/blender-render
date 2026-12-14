@@ -111,6 +111,206 @@
    "path": "assets/ual2/MANIFEST.txt",
    "license": "Original",
    "source": "generated"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Normal.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_BaseColor.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_Normal.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_BaseColor.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_Normal.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Dark_BaseColor.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Normal.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Roughness.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Dark.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Normal.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Roughness.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Light_BaseColor.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Ligh.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.bin",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_BaseColor.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_Normal.png",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/Universal Base Characters[Standard]/License_Standard.txt",
+   "license": "CC0-1.0",
+   "source": "https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106"
+  },
+  {
+   "path": "assets/ubc/MANIFEST.txt",
+   "license": "Original",
+   "source": "generated"
   }
  ]
 }

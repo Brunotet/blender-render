@@ -1,0 +1,42 @@
+source: https://github.com/touilhasan12-png/YOU-DOC/releases/tag/r4-licensed-character-source-20261106
+license: CC0-1.0 (licence text verified inside the zip)
+
+990808 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.bin
+31656 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf
+720076 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.bin
+30989 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf
+35958 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png
+15099 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Normal.png
+1570376 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_BaseColor.png
+4326126 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_Normal.png
+1729467 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_BaseColor.png
+4710013 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_Normal.png
+1319410 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Dark_BaseColor.png
+3940537 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Normal.png
+3277022 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Roughness.png
+1384380 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Dark.png
+4252937 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Normal.png
+3152049 ./Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Roughness.png
+1317541 ./Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Light_BaseColor.png
+1389170 ./Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Ligh.png
+100592 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.bin
+25053 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.gltf
+43656 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.bin
+23117 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.gltf
+41356 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.bin
+23104 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf
+205916 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.bin
+23807 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf
+33372 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.bin
+23108 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf
+33372 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.bin
+23779 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf
+181756 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.bin
+23813 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf
+51332 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.bin
+23114 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf
+1570376 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png
+4326126 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png
+1729467 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_BaseColor.png
+4710013 ./Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_Normal.png
+806 ./Universal Base Characters[Standard]/License_Standard.txt
