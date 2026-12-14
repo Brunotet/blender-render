@@ -29,8 +29,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install numpy
-      - name: Self-test of the machine (grade logic, interpreter repair loop)
-        run: python tests/test_grade.py && python tests/test_interpret.py
+      - name: Self-test of the machine (grade logic, interpreter repair loop, hero sound/motion/catalogue)
+        run: python tests/test_grade.py && python tests/test_interpret.py && python tests/test_hero.py
       - name: Prepare script
         env:
           NAME: ${{ inputs.name }}
