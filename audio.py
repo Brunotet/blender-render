@@ -4,6 +4,9 @@ usage: python audio.py SHOTS.json IN.mp4 OUT.mp4 [--no-music] [--burn]
 Optional per-shot "narration": "text" (+ optional "voice"; top-level spec "voice" is the default, else bm_george = male British
 narrator) -> Kokoro TTS voiceover, music ducked under speech, captions written as OUT.srt and burned in ONLY with --burn.
 Per-shot "time" (day/dusk/night/...) adds a quiet ambience bed; actions with move.mode=fall get a wind-rush + landing thud.
+Sound effects belong to the HERO only (characters[].hero, default: the first character): footsteps land on the real foot-plant frames and
+strikes/impacts on the real hit frames of each clip (scenes/clipmeta.json, made by clipmeta.py). Every other character is silent unless an
+action opts in with "sfx": true (crowds walking all at once would just be noise).
 Kokoro model files: dir in $KOKORO_DIR with kokoro-v1.0.int8.onnx + voices-v1.0.bin (hard-fail if missing).
 """
 import json, math, os, re, subprocess, sys, wave
@@ -14,7 +17,7 @@ rng = np.random.default_rng(7)
 
 # clip-name keyword -> sound category (first match wins). Unknown clips hard-fail.
 CATS = [
-    (r"driving|drive|car", "engine"),
+    (r"driving|drive|(^|_)car(_|$)", "engine"),
     (r"swim", "water"),
     (r"sprint|run|jog|dash", "steps_run"),
     (r"crouch|sneak", "steps_walk"),
@@ -33,15 +36,32 @@ def categorize(clip):
     UNCATEGORIZED.append(clip)
     return "quiet"
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scenes"))
+from syncfx import synced, hero_ids          # shared with the director's camera punch
+
 def plan(spec):
-    """-> list of events {t, dur, cat, vol} in seconds."""
+    """-> list of events {t, dur, cat, vol} in seconds. Only the hero makes sound effects (see module doc)."""
     ev, t0 = [], 0.0
+    fps = float(spec.get("fps", 24))
+    heroes = hero_ids(spec)
     for sh in spec["shots"]:
         for a in sh.get("actions", []):
             at = t0 + a.get("at", 0)
             dur = a.get("dur", sh["dur"] - a.get("at", 0))
-            cat = "fall" if a.get("move", {}).get("mode") == "fall" else categorize(a["clip"])
-            ev.append(dict(t=at, dur=dur, cat=cat, clip=a["clip"], spd=a.get("speed", 1.0)))
+            if a.get("char") not in heroes and not a.get("sfx"):
+                continue                                              # everybody else is silent
+            fall = a.get("move", {}).get("mode") == "fall"
+            cat = "fall" if fall else categorize(a["clip"])
+            spd = a.get("speed", 1.0)
+            if cat in ("steps_walk", "steps_run", "impact") and not fall:
+                plants, hits = synced(a["clip"], at, dur, spd, fps)
+                heavy = {"steps_run": 1.0, "steps_walk": 0.7, "impact": 0.8}[cat]
+                for t in plants:
+                    ev.append(dict(t=t, dur=0.2, cat="step", vol=heavy, clip=a["clip"], spd=spd))
+                for t in hits:
+                    ev.append(dict(t=t, dur=0.4, cat="strike", vol=1.0, clip=a["clip"], spd=spd))
+                continue
+            ev.append(dict(t=at, dur=dur, cat=cat, clip=a["clip"], spd=spd))
         if sh.get("time"):
             ev.append(dict(t=t0, dur=sh["dur"], cat="amb_" + ("night" if sh["time"] in ("night", "midnight", "moonlit") else "day"), clip="ambience", spd=1.0))
         ev.append(dict(t=t0, dur=sh["dur"], cat="whoosh_cut", clip="cut", spd=1.0))
@@ -64,6 +84,12 @@ def step(heavy=1.0):
     thud = np.sin(2 * math.pi * (90 + 30 * rng.random()) * np.arange(n) / SR) * env(n, 0.001, 0.035)
     scuff = lowpass(rng.standard_normal(n), 2500) * env(n, 0.003, 0.025) * 0.5
     return (thud * 0.8 + scuff) * heavy
+
+def swish(vol=1.0):
+    """Air/cloth swish rising into the hit (0.18 s), used right before a strike lands."""
+    n = int(SR * 0.18); t = np.arange(n) / SR
+    x = lowpass(rng.standard_normal(n), 4200) * np.sin(math.pi * (t / t[-1]) ** 1.6) ** 2
+    return (x * 0.5 * vol).astype(np.float32)
 
 def impact():
     n = int(SR * 0.35)
@@ -117,12 +143,11 @@ def render_events(ev, total):
         mix[i:i + len(seg)] += (seg * vol).astype(np.float32)
     for e in ev:
         c, t, d = e["cat"], e["t"], e["dur"]
-        if c in ("steps_walk", "steps_run"):
-            period = (0.52 if c == "steps_walk" else 0.30) / max(e["spd"], 0.1)
-            k = 0
-            while k * period < d:
-                put(step(1.0 if c == "steps_run" else 0.75), t + k * period, 0.7)
-                k += 1
+        if c == "step":
+            put(step(e.get("vol", 0.7)), t, 0.7 * (0.9 + 0.2 * rng.random()))
+        elif c == "strike":
+            put(swish(e.get("vol", 1.0)), max(t - 0.15, 0), 0.7)
+            put(impact(), t, 0.85 * e.get("vol", 1.0))
         elif c == "impact":
             put(impact(), t + 0.05, 0.8)
         elif c == "engine":
@@ -136,7 +161,7 @@ def render_events(ev, total):
         elif c == "water":
             put(lowpass(rng.standard_normal(int(SR * d)), 900).astype(np.float32) * 0.2, t, 0.6)
         elif c == "whoosh_cut" and t > 0:
-            put(whoosh(0.4), max(t - 0.2, 0), 0.7)
+            put(whoosh(0.4), max(t - 0.2, 0), 0.45)
     return mix[: int(SR * total)]
 
 def music(total):
