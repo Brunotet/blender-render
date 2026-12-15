@@ -516,6 +516,26 @@ class Compiler:
                         base_c = cen if cen else start
                         dest = (dest[0] + (start[0] - base_c[0]) * 0.8, dest[1] + (start[1] - base_c[1]) * 0.8)
                     self.check_pos(dest, actx + ".to", standing=not is_fall)
+                if dest is not None and not is_fall and clip not in V.LOCO and clip != "Idle_Loop":
+                    # "cast a spell / wave / talk ... to X": a clip that cannot travel was given a destination. The obvious reading is
+                    # walk there, then do it in place - do that here instead of bouncing the storyboard back to the model.
+                    dd = math.hypot(dest[0] - start[0], dest[1] - start[1])
+                    if dd > 0.4:
+                        if not self.path_ok(start, dest, actx):
+                            continue
+                        wclip = "Walk_Loop"
+                        ws = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], float(a.get("speed", 1.0)) * ch["vary"]))
+                        wdur = dd / (V.LOCO[wclip] * ws)
+                        wmove = dict(act.pop("move", {}), to=[round(dest[0], 3), round(dest[1], 3)])
+                        seq.append(dict(char=cid, clip=wclip, at=act["at"], dur=round(wdur, 3), speed=round(ws, 3), move=wmove))
+                        n = max(1, int(dd / 2.5))
+                        pts += [(start[0] + (dest[0] - start[0]) * i / n, start[1] + (dest[1] - start[1]) * i / n) for i in range(n + 1)]
+                        ch["pos"] = tuple(dest)
+                        ch["yaw"] = math.atan2(dest[0] - start[0], -(dest[1] - start[1]))
+                        act["at"] = round(act["at"] + wdur, 3)
+                        start = dest
+                    self.warn(f"{actx}: {clip} cannot travel; walking to the destination first, then doing it in place")
+                    dest = None
                 if is_fall:
                     if dest is None:
                         self.err(f"{actx}: fall needs a 'to' landing location")

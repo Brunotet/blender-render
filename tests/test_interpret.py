@@ -150,6 +150,24 @@ def budget_tests():
     print("PASS repair prompts are capped")
 
 
+def remedy_tests():
+    """Deterministic backups in the compiler: mistakes a model keeps making must not bounce the storyboard forever.
+    A clip that cannot travel (spell, wave, talk ...) given a destination = walk there, then do it in place."""
+    t = copy.deepcopy(TRUTH)
+    a = t["scenes"][0]["beats"][0]["do"][0]
+    assert a.get("to"), "fixture moved: first action needs a destination"
+    for clip in ("Spell_Simple_Idle_Loop", "gesture", "announce"):
+        a["action"] = clip; a.pop("secs", None)
+        errs, rep = I.check(t, 24)
+        assert errs == [], (clip, errs)
+        spec, _ = I.compiler().compile_story(copy.deepcopy(t), None, 24)
+        acts = [x for x in spec["shots"][0]["actions"] if x.get("char") == a["who"]]
+        assert acts[0]["clip"] == "Walk_Loop" and acts[0]["move"]["to"], (clip, acts[:2])
+        assert acts[1]["clip"] != "Walk_Loop" and abs(acts[1]["at"] - (acts[0]["at"] + acts[0]["dur"])) < 0.01, (clip, acts[:2])
+    print("PASS a non-travelling clip with a destination walks there first, then acts in place")
+
+
 if __name__ == "__main__":
     main()
     budget_tests()
+    remedy_tests()
