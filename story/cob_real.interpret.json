@@ -1,0 +1,60 @@
+{
+ "ok": false,
+ "error": "storyboard still rejected after the last repair round:\n  scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line",
+ "errors": [
+  "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+ ],
+ "history": [
+  {
+   "round": 0,
+   "errors": [
+    "scene[3].beats[2].do[0]: no animation for 'point'. Verbs: ['accept', 'ache', 'advance', 'agree', 'aim', 'amble', 'announce', 'approach', 'argue', 'ascend', 'block', 'blown', 'boast', 'breathe', 'call', 'carry', 'cast', 'celebrate', 'chase', 'chest', 'chop', 'climb', 'collapse', 'crawl', 'creep', 'crouch', 'dance', 'dash', 'dead', 'deny', 'die', 'disagree', 'dizzy', 'doubt', 'drink', 'drive', 'drop', 'duck', 'duel', 'eat', 'enter', 'escape', 'examine', 'explain', 'faint', 'fall', 'feel', 'fight', 'fix', 'flee', 'flinch', 'float', 'fold', 'follow', 'fumble', 'gasp', 'gesture', 'get_up', 'go', 'grab']...; clips: ['Crouch_Fwd_Loop', 'Crouch_Idle_Loop', 'Dance_Loop', 'Death01', 'Driving_Loop', 'Fixing_Kneeling', 'Hit_Chest', 'Hit_Head', 'Idle_Loop', 'Idle_Talking_Loop', 'Idle_Torch_Loop', 'Interact', 'Jog_Fwd_Loop', 'Jump_Land', 'Jump_Loop', 'Jump_Start', 'PickUp_Table', 'Pistol_Aim_Down', 'Pistol_Aim_Neutral', 'Pistol_Aim_Up', 'Pistol_Idle_Loop', 'Pistol_Reload', 'Pistol_Shoot', 'Punch_Cross', 'Punch_Enter', 'Punch_Jab', 'Push_Loop', 'Roll', 'Sitting_Enter', 'Sitting_Exit', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Spell_Simple_Enter', 'Spell_Simple_Exit', 'Spell_Simple_Idle_Loop', 'Spell_Simple_Shoot', 'Sprint_Loop', 'Swim_Fwd_Loop', 'Swim_Idle_Loop', 'Sword_Attack', 'Sword_Idle', 'Walk_Formal_Loop', 'Walk_Loop', 'Chest_Open', 'ClimbUp_1m_RM', 'Consume', 'Farm_Harvest', 'Farm_PlantSeed', 'Farm_Watering', 'Hit_Knockback', 'Idle_FoldArms_Loop', 'Idle_Lantern_Loop', 'Idle_No_Loop', 'Idle_Rail_Call', 'Idle_Rail_Loop', 'Idle_Shield_Break', 'Idle_Shield_Loop', 'Idle_TalkingPhone_Loop', 'LayToIdle', 'Melee_Hook', 'Melee_Hook_Rec', 'NinjaJump_Idle_Loop', 'NinjaJump_Land', 'NinjaJump_Start', 'OverhandThrow', 'Shield_OneShot', 'Slide_Exit', 'Slide_Loop', 'Slide_Start', 'Sword_Block', 'Sword_Regular_A', 'Sword_Regular_A_Rec', 'Sword_Regular_B', 'Sword_Regular_B_Rec', 'Sword_Regular_C', 'Sword_Regular_Combo', 'TreeChopping_Loop', 'Walk_Carry_Loop', 'Yes', 'Zombie_Idle_Loop', 'Zombie_Scratch', 'Zombie_Walk_Fwd_Loop']",
+    "scene[3].beats[2].do[1]: no animation for 'point'. Verbs: ['accept', 'ache', 'advance', 'agree', 'aim', 'amble', 'announce', 'approach', 'argue', 'ascend', 'block', 'blown', 'boast', 'breathe', 'call', 'carry', 'cast', 'celebrate', 'chase', 'chest', 'chop', 'climb', 'collapse', 'crawl', 'creep', 'crouch', 'dance', 'dash', 'dead', 'deny', 'die', 'disagree', 'dizzy', 'doubt', 'drink', 'drive', 'drop', 'duck', 'duel', 'eat', 'enter', 'escape', 'examine', 'explain', 'faint', 'fall', 'feel', 'fight', 'fix', 'flee', 'flinch', 'float', 'fold', 'follow', 'fumble', 'gasp', 'gesture', 'get_up', 'go', 'grab']...; clips: ['Crouch_Fwd_Loop', 'Crouch_Idle_Loop', 'Dance_Loop', 'Death01', 'Driving_Loop', 'Fixing_Kneeling', 'Hit_Chest', 'Hit_Head', 'Idle_Loop', 'Idle_Talking_Loop', 'Idle_Torch_Loop', 'Interact', 'Jog_Fwd_Loop', 'Jump_Land', 'Jump_Loop', 'Jump_Start', 'PickUp_Table', 'Pistol_Aim_Down', 'Pistol_Aim_Neutral', 'Pistol_Aim_Up', 'Pistol_Idle_Loop', 'Pistol_Reload', 'Pistol_Shoot', 'Punch_Cross', 'Punch_Enter', 'Punch_Jab', 'Push_Loop', 'Roll', 'Sitting_Enter', 'Sitting_Exit', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Spell_Simple_Enter', 'Spell_Simple_Exit', 'Spell_Simple_Idle_Loop', 'Spell_Simple_Shoot', 'Sprint_Loop', 'Swim_Fwd_Loop', 'Swim_Idle_Loop', 'Sword_Attack', 'Sword_Idle', 'Walk_Formal_Loop', 'Walk_Loop', 'Chest_Open', 'ClimbUp_1m_RM', 'Consume', 'Farm_Harvest', 'Farm_PlantSeed', 'Farm_Watering', 'Hit_Knockback', 'Idle_FoldArms_Loop', 'Idle_Lantern_Loop', 'Idle_No_Loop', 'Idle_Rail_Call', 'Idle_Rail_Loop', 'Idle_Shield_Break', 'Idle_Shield_Loop', 'Idle_TalkingPhone_Loop', 'LayToIdle', 'Melee_Hook', 'Melee_Hook_Rec', 'NinjaJump_Idle_Loop', 'NinjaJump_Land', 'NinjaJump_Start', 'OverhandThrow', 'Shield_OneShot', 'Slide_Exit', 'Slide_Loop', 'Slide_Start', 'Sword_Block', 'Sword_Regular_A', 'Sword_Regular_A_Rec', 'Sword_Regular_B', 'Sword_Regular_B_Rec', 'Sword_Regular_C', 'Sword_Regular_Combo', 'TreeChopping_Loop', 'Walk_Carry_Loop', 'Yes', 'Zombie_Idle_Loop', 'Zombie_Scratch', 'Zombie_Walk_Fwd_Loop']",
+    "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 1,
+   "errors": [
+    "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 2,
+   "errors": [
+    "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 3,
+   "errors": [
+    "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 4,
+   "errors": [
+    "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 5,
+   "errors": [
+    "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 6,
+   "errors": [
+    "scene[5].beats[1].do[0]: route (0,20)->(0,119) crosses terrain too steep to walk (slope 3.0 at (0,77)). Use a 'fall' action, choose a walkable route via intermediate locations, or 'climb' on a gentler line"
+   ],
+   "director_notes": false
+  }
+ ]
+}
