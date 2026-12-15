@@ -78,5 +78,78 @@ def main():
         raise AssertionError("expected Unresolved")
 
 
+def budget_tests():
+    """Free-tier providers cap input + reply tokens per minute (8000 now). A request over the cap is refused outright, so the interpreter must
+    fit every request itself (this is the failure that stopped two real runs: a 19 KB prompt + 5000 reply tokens = 12.5k > 8k)."""
+    import prompt
+    system = prompt.build()
+    sys_tok = I.est_tokens(system)
+    assert sys_tok < 3600, f"system prompt is {sys_tok} tokens; it is sent with every call and must leave room for the reply under the 8000/min cap"
+    print(f"PASS system prompt is {sys_tok} tokens ({len(system)} bytes)")
+
+    # every request kind fits: input + reply budget + reasoning headroom <= cap, and the reply room is big enough for a scene chunk
+    for user in ("x" * 2600, "x" * 6000):   # first-chunk size, repair-chunk size
+        mt = I.fit(system, user, 5000, 8000)
+        assert I.est_tokens(system, user) + mt + I.REASON <= 8000, (len(user), mt)
+        assert mt >= I.MIN_REPLY
+    assert I.fit(system, "x", 300, 8000) == 300, "a small reply budget must be left alone"
+    assert I.fit(system, "x" * 9000, 5000, 0) == 5000, "tpm 0 = unbudgeted"
+    print("PASS replies are shrunk to fit the per-minute cap")
+
+    # repair requests: the worst case (long outline, long current scenes, many errors, notes) sheds optional context until the reply has room
+    big_outline = {"world": {"terrain": "cliff_valley"}, "cast": [{"id": f"c{i}", "gender": "male", "outfit": "villager", "at": "valley_floor"} for i in range(14)],
+                   "things": [{"id": f"t{i}", "what": "hut", "count": 7, "at": "valley_floor", "spread": [12, 40]} for i in range(10)], "title": "t", "voice": "bm_george", "seed": 1}
+    cur = [{"time": "day", "narration": "word " * 20, "beats": [{"shot": "wide", "focus": "c1", "do": [{"who": "c1", "action": "walk", "to": "valley_floor", "secs": 3}] * 3}] * 3}] * 3
+    errs = ["scene[1].beats[0].do[0]: " + "walk to nowhere " * 20] * 30
+    seen = []
+    orig_ask, orig_tpm = I.ask, I.TPM
+    I.TPM = 8000
+
+    def spy(s, u, j=True, mt=5000, *a, **k):
+        seen.append((len(u), I.room_for_reply(s, u, 8000)))
+        return json.dumps({"scenes": [{"narration": "one two", "beats": []}]})   # valid, so gen_chunk returns after ONE request
+    I.ask = spy
+    try:
+        for notes in ("", "n" * 3000):
+            I.gen_chunk(system, big_outline, "one two", "time=day, last shot=wide, focus=c1", notes, errs, cur)
+    finally:
+        I.ask, I.TPM = orig_ask, orig_tpm
+    assert len(seen) == 2, seen
+    assert all(room >= I.MIN_REPLY for _, room in seen), f"a repair request left no room for the reply: {seen}"
+    full = I.squeeze(system, lambda lvl: "x" * [9000, 5500, 3000][lvl])
+    assert len(full) == 5500 or len(full) == 3000, len(full)
+    print(f"PASS worst-case repair requests keep reply room: {[(n, r) for n, r in seen]} (chars, tokens)")
+
+    try:
+        I.fit(system, "x" * 30000, 5000, 8000)
+    except I.RelayError as e:
+        assert "does not fit" in str(e)
+        print("PASS an input that can never fit hard-fails with a clear message")
+    else:
+        raise AssertionError("expected RelayError for an oversized input")
+
+    cw = I.auto_chunk_words(system, 8000)
+    assert 30 <= cw <= 160, cw
+    assert I.auto_chunk_words(system, 0) == 160
+    print(f"PASS scene chunks are {cw} words under the 8000/min cap")
+
+    # pacing: a second big call waits until the first minute's usage has aged out; nothing waits when it fits
+    now = {"t": 1000.0}
+    slept = []
+    P = I.Pacer(clock=lambda: now["t"], sleep=lambda s: (slept.append(s), now.__setitem__("t", now["t"] + s)))
+    P.wait(7000, 8000); assert not slept, "first call must not wait"
+    P.charge(5400)
+    now["t"] += 10
+    P.wait(1500, 8000); assert not slept, "a call that fits inside the cap must not wait"
+    P.wait(7000, 8000)
+    assert slept and 45 <= sum(slept) <= 62, slept
+    print(f"PASS pacing waits {sum(slept):.0f}s for the window to clear, then goes")
+
+    # truncated replies are told to shorten; repair context stays small
+    assert all(len(x) <= 240 for x in I.error_lines(["e" * 900] * 40)) and len(I.error_lines(["e"] * 40)) == 13
+    print("PASS repair prompts are capped")
+
+
 if __name__ == "__main__":
     main()
+    budget_tests()

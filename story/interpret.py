@@ -44,17 +44,93 @@ def _post(url, key, body, timeout):
         return json.loads(r.read().decode())
 
 
+# Free-tier providers cap input + reply tokens PER MINUTE (Groq on-demand: 8000 for every model that is left) and count the reply budget (`max_tokens`)
+# when the request arrives, so one oversized request is refused outright and can never succeed by retrying. Every call therefore (1) shrinks its
+# reply budget to what fits, (2) waits until the last minute's usage leaves room, and (3) hard-fails with a clear message if even the input does not fit.
+TPM = int(os.environ.get("STORY_LLM_TPM", "8000"))   # provider cap on tokens per minute; 0 = do not budget
+REASON = 1100                                         # headroom the relay adds for reasoning models (+1024) and rounding
+MIN_REPLY = 700                                       # a smaller reply budget cannot hold even one scene
+CHARS_PER_TOKEN = 3.0                                 # measured on this prompt: 3.2 chars/token; 3.0 keeps a margin
+
+
+def est_tokens(*texts):
+    return int(sum(len(t) for t in texts) / CHARS_PER_TOKEN) + 40
+
+
+def room_for_reply(system, user, tpm=None):
+    tpm = TPM if tpm is None else tpm
+    return 10 ** 9 if not tpm else tpm - REASON - est_tokens(system, user)
+
+
+def squeeze(system, build, want=1500, levels=3):
+    """Build the user prompt from fullest (level 0) to leanest until the reply room is at least `want` tokens; the leanest is used regardless
+    (fit() then refuses it loudly if even that cannot work)."""
+    user = build(0)
+    for level in range(1, levels):
+        if room_for_reply(system, user) >= want:
+            break
+        user = build(level)
+    return user
+
+
+def fit(system, user, max_tokens, tpm=None):
+    """Largest reply budget this request may ask for so that input + reply + reasoning headroom stays inside the per-minute cap."""
+    tpm = TPM if tpm is None else tpm
+    if not tpm:
+        return max_tokens
+    room = room_for_reply(system, user, tpm)
+    if room < MIN_REPLY:
+        raise RelayError(f"request does not fit the {tpm}-tokens-per-minute provider limit: the input alone is about {est_tokens(system, user)} tokens "
+                         f"(system prompt {est_tokens(system)}); shorten the prompt or raise STORY_LLM_TPM if the provider allows more")
+    return min(max_tokens, room)
+
+
+class Pacer:
+    """Remembers what was spent in the last 60 s and waits until a request fits (clock and sleep are injectable for tests)."""
+    def __init__(self, clock=time.monotonic, sleep=time.sleep):
+        self.spent, self.clock, self.sleep = [], clock, sleep
+
+    def wait(self, need, tpm):
+        while tpm:
+            now = self.clock()
+            self.spent = [(t, n) for t, n in self.spent if now - t < 60]
+            used = sum(n for _, n in self.spent)
+            if used + need <= tpm or not self.spent:
+                return
+            delay = max(1.0, self.spent[0][0] + 60 - now + 0.5)
+            log(f"  pacing: {used} of {tpm} tokens used in the last minute, this call needs {need}; waiting {delay:.0f}s")
+            self.sleep(delay)
+
+    def charge(self, n):
+        self.spent.append((self.clock(), n))
+
+
+PACER = Pacer()
+
+
+def auto_chunk_words(system, tpm=None):
+    """Script words per scene request: a scene costs about 40 reply tokens per narrated word once pretty-printed, so size chunks to the reply room."""
+    tpm = TPM if tpm is None else tpm
+    if not tpm:
+        return 160
+    return max(30, min(160, fit(system, "x" * 2600, 99999, tpm) // 40))
+
+
 def ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=170):
     """One relay call with back-off. Rate limits and provider hiccups are retried; auth errors are not."""
     url, key = os.environ.get("STORY_LLM_URL"), os.environ.get("STORY_LLM_KEY")
     if not url or not key:
         raise RelayError("STORY_LLM_URL / STORY_LLM_KEY are not set")
+    max_tokens = fit(system, user, max_tokens)
+    in_tok = est_tokens(system, user)
+    PACER.wait(in_tok + max_tokens + REASON, TPM)
     body = {"system": system, "prompt": user, "json": json_mode, "max_tokens": max_tokens, "temperature": 0.2}
     wait, err = 8, ""
     for n in range(tries):
         try:
             d = _post(url, key, body, timeout)
             if d.get("ok") and d.get("text"):
+                PACER.charge(in_tok + est_tokens(d["text"]) + 600)   # input + reply + the reasoning the provider also counts
                 return d["text"]
             err = str(d.get("error") or "empty reply")
         except urllib.error.HTTPError as e:
@@ -93,7 +169,8 @@ def ask_json(system, user, check, max_tokens=5000, attempts=4):
             obj = extract_json(text)
             problems = check(obj)
         except (ValueError, json.JSONDecodeError) as e:
-            obj, problems = None, [f"the reply was not valid JSON ({e})"]
+            obj, problems = None, [f"the reply was not valid JSON ({e}); it was probably cut off by the reply limit: write compact JSON on few lines, "
+                                   "at most 3 beats per scene and one action per beat unless the sentence needs more"]
         if not problems:
             return obj
         last = problems
@@ -188,10 +265,19 @@ def lint(sb):
 OUTLINE_KEYS = ("title", "voice", "seed", "world", "cast", "things")
 
 
+def compact(o):
+    return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+
+
+def error_lines(errs, n=12, width=240):
+    """The few most useful problems, each shortened: repair prompts must stay inside the provider's per-minute token cap."""
+    return [e if len(e) <= width else e[:width - 1] + "…" for e in errs[:n]] + ([f"(+{len(errs) - n} more of the same kind)"] if len(errs) > n else [])
+
+
 def gen_outline(system, script, notes, errs=None, current=None):
     if errs:
-        user = ("TASK: OUTLINE (repair)\nCurrent outline:\n" + json.dumps(current, ensure_ascii=False) +
-                "\n\nCOMPILER ERRORS:\n- " + "\n- ".join(errs[:30]) +
+        user = ("TASK: OUTLINE (repair)\nCurrent outline:\n" + compact(current) +
+                "\n\nCOMPILER ERRORS:\n- " + "\n- ".join(error_lines(errs)) +
                 "\n\nReturn the COMPLETE corrected outline JSON with exactly the keys title, voice, seed, world, cast, things. No scenes.")
     else:
         user = ("TASK: OUTLINE\nSCRIPT:\n" + script.strip() + "\n\n" +
@@ -208,18 +294,30 @@ def gen_outline(system, script, notes, errs=None, current=None):
 
 
 def gen_chunk(system, outline, chunk, prev, notes, errs=None, current=None):
-    ctx = json.dumps({k: outline[k] for k in ("world", "cast", "things")}, ensure_ascii=False)
-    head = ("TASK: SCENES" + (" (repair)" if errs else "") + "\nSTORYBOARD OUTLINE (fixed; use its ids):\n" + ctx + "\n\n" +
-            (("PREVIOUS SCENE ENDED: " + prev + "\n\n") if prev else "") +
-            ("REVIEW NOTES (from a previous render; respect them):\n" + notes + "\n\n" if notes else "") +
-            "SCRIPT CHUNK (narrate exactly these words, in order, cut into scenes at sentence boundaries):\n" + chunk + "\n\n")
-    if errs:
-        head += ("YOUR CURRENT SCENES FOR THIS CHUNK:\n" + json.dumps(current, ensure_ascii=False) +
-                 "\n\nPROBLEMS TO FIX (compiler errors and director notes):\n- " + "\n- ".join(errs[:30]) + "\n\n")
-    user = head + ('Direction: give every scene 2-4 beats with DIFFERENT shots (never the same shot twice in a row); show the place first (wide / establishing / aerial) '
-                   'when it is new, faces for emotion (close / medium), power with low, travel with follow; make the people DO what the sentence says '
-                   '(`do` with real destinations); set `time` to what the words say (sunrise, day, dusk, night).\n'
-                   'Return ONE JSON object {"scenes": [...]} covering exactly this chunk, using only ids from the outline.')
+    ctx = compact({k: outline[k] for k in ("world", "cast", "things")})
+    cur = compact(current) if errs else ""
+    full_direction = ('Direction: give every scene 2-4 beats with DIFFERENT shots (never the same shot twice in a row); show the place first (wide / establishing / aerial) '
+                      'when it is new, faces for emotion (close / medium), power with low, travel with follow; make the people DO what the sentence says '
+                      '(`do` with real destinations); set `time` to what the words say (sunrise, day, dusk, night).\n')
+
+    def build(level):
+        """level 0 = everything; 1 and 2 drop optional context (direction text, current scenes, notes, long error lists) so the reply keeps room."""
+        parts = ["TASK: SCENES" + (" (repair)" if errs else "") + "\nSTORYBOARD OUTLINE (fixed; use its ids):\n" + ctx + "\n\n"]
+        if prev and level < 2:
+            parts.append("PREVIOUS SCENE ENDED: " + prev + "\n\n")
+        if notes and level < 1:
+            parts.append("REVIEW NOTES (from a previous render; respect them):\n" + notes[:1500] + "\n\n")
+        parts.append("SCRIPT CHUNK (narrate exactly these words, in order, cut into scenes at sentence boundaries):\n" + chunk + "\n\n")
+        if errs:
+            if level < 2 and len(cur) <= (3500 if level == 0 else 1500):
+                parts.append("YOUR CURRENT SCENES FOR THIS CHUNK:\n" + cur + "\n\n")
+            else:
+                parts.append("(write this chunk again from scratch)\n\n")
+            parts.append("PROBLEMS TO FIX (compiler errors and director notes):\n- " + "\n- ".join(error_lines(errs, 12 if level == 0 else 6, 240 if level == 0 else 160)) + "\n\n")
+        parts.append(full_direction if level == 0 else "Direction: 2-4 beats per scene with different shots; show what the sentence says; set `time` from the words.\n")
+        parts.append('Return ONE JSON object {"scenes": [...]} covering exactly this chunk, using only ids from the outline.')
+        return "".join(parts)
+    user = squeeze(system, build)
     want = words_of(chunk)
 
     def ok(o):
@@ -243,10 +341,13 @@ def summarize_end(scenes):
 
 
 # --------------------------------------------------------------------------------------------- main loop
-def interpret(script, fps=24, rounds=6, chunk_words=160, notes="", lint_rounds=2):
+def interpret(script, fps=24, rounds=6, chunk_words=None, notes="", lint_rounds=2):
     import prompt
     system = prompt.build()
+    if chunk_words is None:
+        chunk_words = auto_chunk_words(system)
     history = []
+    log(f"token budget: {TPM or 'unlimited'}/min; system prompt about {est_tokens(system)} tokens; scene chunks of about {chunk_words} words")
     log("stage 1: outline")
     outline = gen_outline(system, script, notes)
     chunks = chunk_script(script, chunk_words)
@@ -301,7 +402,7 @@ def main():
     ap.add_argument("script")
     ap.add_argument("--name", required=True)
     ap.add_argument("--rounds", type=int, default=6)
-    ap.add_argument("--chunk-words", type=int, default=160)
+    ap.add_argument("--chunk-words", type=int, default=None, help="script words per scene request (default: sized to the provider's token budget)")
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--notes", help="text file with review notes (e.g. from a failed QA / preview) the model must respect")
     ap.add_argument("--outdir", default=HERE)
