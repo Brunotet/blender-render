@@ -1,0 +1,15 @@
+{
+ "title": "The Blind Valley",
+ "seconds": 99.03,
+ "frames": 2377,
+ "shots": 17,
+ "characters": 20,
+ "props": 7,
+ "lights": 6,
+ "warnings": [
+  "scene[2].beats[2].do[0]: fall height only 0.3 m",
+  "scene[5].beats[1].do[0]: the straight line is too steep; routed around it (4 legs, 212 m instead of 119 m)",
+  "scene[5].beats[1].do[0]: the route is 212 m but the beat lasts 4 s; showing the first 5 m of it"
+ ],
+ "ok": true
+}
