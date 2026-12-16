@@ -166,6 +166,31 @@ def remedy_tests():
         assert acts[1]["clip"] != "Walk_Loop" and abs(acts[1]["at"] - (acts[0]["at"] + acts[0]["dur"])) < 0.01, (clip, acts[:2])
     print("PASS a non-travelling clip with a destination walks there first, then acts in place")
 
+    # a route straight through a cliff: the compiler finds the way itself (detour / scramble), keeps the beat's length, never hands the error back
+    def go(action, to, frm, secs=5.0):
+        t = copy.deepcopy(TRUTH)
+        d = t["scenes"][-1]["beats"][2]["do"][0]
+        d.update(action=action, to=to, secs=secs); d["from"] = frm
+        return t
+    base = {"at": "valley_floor", "offset": [0, 20]}
+    c = I.compiler()
+    for action in ("climb", "walk"):
+        t = go(action, "cliff_approach", base)
+        errs, _ = I.check(t, 24)
+        assert errs == [], (action, errs)
+        spec, rep = c.compile_story(copy.deepcopy(t), None, 24)
+        assert any("routed around" in w or "nearest reachable" in w for w in rep["warnings"]), rep["warnings"]
+        last = spec["shots"][-2]
+        assert last["dur"] < 9.0, f"{action}: an unplanned detour stretched the beat to {last['dur']} s"
+    print("PASS climbing out of the valley is routed by the compiler and the beat keeps its length")
+    cc = c.Compiler(copy.deepcopy(TRUTH), None, 24); cc.build_world()
+    route, _ = cc.walk_legs((0.0, 90.0), (0.0, 77.0), "x")               # down a sheer face: nothing walkable, a fall is the only way
+    assert route is None and "cannot be reached on foot" in cc.errs[0] and "fall" in cc.errs[0], cc.errs
+    cc = c.Compiler(copy.deepcopy(TRUTH), None, 24); cc.build_world()
+    route, _ = cc.walk_legs((0.0, 20.0), (0.0, 77.0), "y")               # up onto a sheer face: go to the nearest place that can be reached
+    assert route and "nearest reachable place" in cc.warns[0], (route, cc.warns, cc.errs)
+    print("PASS a walk down a cliff is refused with a precise hint (fall / reachable places)")
+
 
 if __name__ == "__main__":
     main()

@@ -9,7 +9,10 @@ The storyboard only DESCRIBES (cast, things, locations, actions, shots, narratio
   * times every shot from the narration (measured with Kokoro when --tts, else estimated) so picture and voice stay aligned
   * plans the camera (framing relative to the subject's real size, facing, sun direction) for every beat
 Hard-fails with the full list of problems; the n8n interpreter feeds that list back to the LLM for one automatic repair round."""
-import argparse, difflib, json, math, os, random, re, sys
+import argparse, difflib, heapq, json, math, os, random, re, sys
+from collections import deque
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -456,6 +459,184 @@ class Compiler:
                 return False
         return True
 
+    # ------------------------------------------------------------------------------------------------ routes on foot
+    # A model that writes "walk from the valley to the plateau" does not know where the cliff is. Instead of bouncing the storyboard back until it
+    # guesses, the compiler finds the walkable route itself (slope-limited A* over the real terrain), scrambles when only a steeper line exists,
+    # and - when the place cannot be reached sensibly at all - goes to the reachable named place that is closest to what the story wants.
+    GRID = 4.0
+    WALK_LIM, CLIMB_LIM = 1.0, 1.9
+
+    def _slopes(self):
+        if getattr(self, "_sg", None) is None:
+            n = int(2 * self.half / self.GRID) + 1
+            xs = np.linspace(-self.half, self.half, n)
+            X, Y = np.meshgrid(xs, xs, indexing="ij")
+            self._sg = (xs, np.asarray(self.T.slope(X, Y), dtype=float))
+        return self._sg
+
+    def _cell(self, p):
+        xs, S = self._slopes()
+        n = len(xs)
+        return (min(n - 1, max(0, int(round((p[0] - xs[0]) / self.GRID)))), min(n - 1, max(0, int(round((p[1] - xs[0]) / self.GRID)))))
+
+    def _line_bad(self, a, b, lim):
+        """None when the straight line a->b is walkable at this slope limit, else (slope, point) of the first bad spot."""
+        n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2.0))
+        for i in range(n + 1):
+            p = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+            sl = self.slope(*p)
+            if sl > lim:
+                return sl, p
+        return None
+
+    def _gline_ok(self, a, b, lim):
+        """Same test the path search used (grid cells), so a straightened hop is always one the search itself considered walkable."""
+        xs, S = self._slopes()
+        n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / (self.GRID / 2)))
+        for i in range(n + 1):
+            c = self._cell((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n))
+            if S[c] > lim and i not in (0, n):
+                return False
+        return True
+
+    def _astar(self, a, b, lim):
+        """Cell-centre path a->b over cells walkable at `lim` (8-neighbour A*), or None when b cannot be reached."""
+        xs, S = self._slopes()
+        n, h = len(xs), self.GRID
+        ok = S <= lim
+        ca, cb = self._cell(a), self._cell(b)
+        ok = ok.copy(); ok[ca] = True; ok[cb] = True
+        g, came = {ca: 0.0}, {}
+        heap = [(0.0, 0.0, ca)]
+        while heap:
+            _, gc, c = heapq.heappop(heap)
+            if c == cb:
+                break
+            if gc > g.get(c, 1e18):
+                continue
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    nx, ny = c[0] + dx, c[1] + dy
+                    if (dx or dy) and 0 <= nx < n and 0 <= ny < n and ok[nx, ny]:
+                        ng = gc + h * (1.4142 if dx and dy else 1.0) * (1.0 + S[nx, ny] / lim)
+                        if ng < g.get((nx, ny), 1e18):
+                            g[(nx, ny)] = ng; came[(nx, ny)] = c
+                            heapq.heappush(heap, (ng + h * math.hypot(cb[0] - nx, cb[1] - ny), ng, (nx, ny)))
+        else:
+            return None
+        path, c = [cb], cb
+        while c != ca:
+            c = came[c]; path.append(c)
+        return [(float(xs[i]), float(xs[j])) for i, j in reversed(path)]
+
+    def _reach(self, a, lim):
+        xs, S = self._slopes()
+        n = len(xs)
+        ok = (S <= lim).copy()
+        ca = self._cell(a); ok[ca] = True
+        seen = np.zeros(ok.shape, dtype=bool); seen[ca] = True
+        q = deque([ca])
+        while q:
+            x, y = q.popleft()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    nx, ny = x + dx, y + dy
+                    if (dx or dy) and 0 <= nx < n and 0 <= ny < n and ok[nx, ny] and not seen[nx, ny]:
+                        seen[nx, ny] = True; q.append((nx, ny))
+        return seen
+
+    def _pull(self, a, b, path, lim):
+        """Straighten a cell path into the fewest waypoints (every hop re-checked on the fine terrain); ends exactly at b."""
+        pts = [a] + path[1:-1] + [b]
+        out, i = [], 0
+        while i < len(pts) - 1:
+            j = len(pts) - 1
+            while j > i + 1 and not self._gline_ok(pts[i], pts[j], lim):
+                j -= 1
+            out.append(pts[j]); i = j
+        return [tuple(p) for p in out]
+
+    @staticmethod
+    def _plen(a, pts):
+        d, prev = 0.0, a
+        for p in pts:
+            d += math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p
+        return d
+
+    @staticmethod
+    def _trim(a, route, max_len):
+        """The part of the route within max_len metres of its start."""
+        out, prev, used = [], tuple(a), 0.0
+        for w in route:
+            d = math.hypot(w[0] - prev[0], w[1] - prev[1])
+            if used + d >= max_len:
+                f = (max_len - used) / d if d > 1e-9 else 0.0
+                out.append((prev[0] + (w[0] - prev[0]) * f, prev[1] + (w[1] - prev[1]) * f))
+                return out
+            out.append(tuple(w)); used += d; prev = tuple(w)
+        return out
+
+    def walk_legs(self, a, b, ctx, climb=False):
+        """-> (waypoints ending at the place to stand, slope limit used) or (None, None) after reporting an error.
+        Straight line when it is walkable; else the walkable route around; else a scramble (climb) on a steeper line; and when the place is out of
+        sensible reach (route more than ~2x the straight distance), the reachable named place closest to what the story wants."""
+        direct = math.hypot(b[0] - a[0], b[1] - a[1])
+        lims = (self.CLIMB_LIM,) if climb else (self.WALK_LIM, self.CLIMB_LIM)
+        for lim in lims:
+            if self._line_bad(a, b, lim) is None:
+                return [tuple(b)], lim
+            path = self._astar(a, b, lim)
+            if path:
+                pts = self._pull(a, b, path, lim)
+                if self._plen(a, pts) <= 2.2 * direct + 25.0:
+                    self.warn(f"{ctx}: the straight line is too steep; routed around it ({len(pts)} legs, {self._plen(a, pts):.0f} m instead of {direct:.0f} m)")
+                    return pts, lim
+        lim = lims[-1]
+        za, zb = self.G(*a), self.G(*b)
+        reach = self._reach(a, lim)
+        cands = []
+        for name, p in self.anchors.items():
+            if not reach[self._cell(p)]:
+                continue
+            path = self._astar(a, p, lim)
+            if not path:
+                continue
+            pts = self._pull(a, p, path, lim)
+            if self._plen(a, pts) > 2.2 * math.hypot(p[0] - a[0], p[1] - a[1]) + 25.0:
+                continue
+            zp = self.G(*p)
+            cands.append((max(0.0, zb - zp) + max(0.0, zp - zb) * 0.5 + 0.1 * math.hypot(b[0] - p[0], b[1] - p[1]), name, pts))
+        if cands and zb >= za - 8.0:
+            cands.sort(key=lambda c: c[0])
+            _, name, pts = cands[0]
+            self.warn(f"{ctx}: ({b[0]:.0f},{b[1]:.0f}) cannot be reached on foot from ({a[0]:.0f},{a[1]:.0f}); going to the nearest reachable place, {name}")
+            return pts, lim
+        near = sorted({n for _, n, _ in cands})
+        self.err(f"{ctx}: ({b[0]:.0f},{b[1]:.0f}) cannot be reached on foot from ({a[0]:.0f},{a[1]:.0f}): the terrain between is too steep. "
+                 f"Use a 'fall' action to go down, or choose a place reachable on foot{(' (from here: ' + ', '.join(near) + ')') if near else ''}")
+        return None, None
+
+    def emit_legs(self, seq, pts, cid, act, clip, v0, start, route, s):
+        """Append every leg but the last of `route` to seq as its own action; the last leg is left in `act` (dur/speed/move). Returns where it starts."""
+        t, prev, move0 = act["at"], tuple(start), act.pop("move", {})
+        for w in route[:-1]:
+            d = math.hypot(w[0] - prev[0], w[1] - prev[1])
+            ld = d / (v0 * s) if d > 0.01 else 0.5
+            seq.append(dict(char=cid, clip=clip, at=round(t, 3), dur=round(ld, 3), speed=round(s, 3), move=dict(move0, to=[round(w[0], 3), round(w[1], 3)])))
+            move0 = {}
+            m = max(1, int(d / 2.5))
+            pts += [(prev[0] + (w[0] - prev[0]) * i / m, prev[1] + (w[1] - prev[1]) * i / m) for i in range(m + 1)]
+            t += ld; prev = tuple(w)
+        w = route[-1]
+        d = math.hypot(w[0] - prev[0], w[1] - prev[1])
+        act["at"] = round(t, 3)
+        act["dur"] = round(d / (v0 * s) if d > 0.01 else 0.5, 3)
+        act["speed"] = round(s, 3)
+        act["move"] = dict(move0, to=[round(w[0], 3), round(w[1], 3)])
+        m = max(1, int(d / 2.5))
+        pts += [(prev[0] + (w[0] - prev[0]) * i / m, prev[1] + (w[1] - prev[1]) * i / m) for i in range(m + 1)]
+        return prev
+
     def plan_actions(self, beat, bi, ctx, t_start_idx):
         """-> {char: [action dict with relative 'at'/'dur']}, beat_min_dur, falls[], sample points (for keep-out)."""
         per, pts, falls = {}, [], []
@@ -521,19 +702,21 @@ class Compiler:
                     # walk there, then do it in place - do that here instead of bouncing the storyboard back to the model.
                     dd = math.hypot(dest[0] - start[0], dest[1] - start[1])
                     if dd > 0.4:
-                        if not self.path_ok(start, dest, actx):
+                        route, lim = self.walk_legs(start, dest, actx)
+                        if route is None:
                             continue
-                        wclip = "Walk_Loop"
+                        wclip = "Walk_Loop" if lim <= self.WALK_LIM else "Crouch_Fwd_Loop"
                         ws = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], float(a.get("speed", 1.0)) * ch["vary"]))
-                        wdur = dd / (V.LOCO[wclip] * ws)
-                        wmove = dict(act.pop("move", {}), to=[round(dest[0], 3), round(dest[1], 3)])
-                        seq.append(dict(char=cid, clip=wclip, at=act["at"], dur=round(wdur, 3), speed=round(ws, 3), move=wmove))
-                        n = max(1, int(dd / 2.5))
-                        pts += [(start[0] + (dest[0] - start[0]) * i / n, start[1] + (dest[1] - start[1]) * i / n) for i in range(n + 1)]
-                        ch["pos"] = tuple(dest)
-                        ch["yaw"] = math.atan2(dest[0] - start[0], -(dest[1] - start[1]))
-                        act["at"] = round(act["at"] + wdur, 3)
-                        start = dest
+                        wact = dict(char=cid, clip=wclip, at=act["at"])
+                        if "move" in act:
+                            wact["move"] = act.pop("move")
+                        prev = self.emit_legs(seq, pts, cid, wact, wclip, V.LOCO[wclip], start, route, ws)
+                        seq.append(wact)
+                        end = route[-1]
+                        ch["pos"] = tuple(end)
+                        ch["yaw"] = math.atan2(end[0] - prev[0], -(end[1] - prev[1]))
+                        act["at"] = round(wact["at"] + wact["dur"], 3)
+                        start = tuple(end)
                     self.warn(f"{actx}: {clip} cannot travel; walking to the destination first, then doing it in place")
                     dest = None
                 if is_fall:
@@ -561,7 +744,6 @@ class Compiler:
                     falls.append(dict(char=cid, frm=start, to=dest, dz=dz, at=act["at"], dur=dur))
                     pts += [start, dest]
                 elif dest is not None:
-                    dist = math.hypot(dest[0] - start[0], dest[1] - start[1])
                     v0 = V.LOCO.get(clip)
                     if v0 is None:
                         loc_clip = {"Idle_Loop": "Walk_Loop"}.get(clip)
@@ -570,18 +752,25 @@ class Compiler:
                             continue
                         clip = act["clip"] = loc_clip; v0 = V.LOCO[clip]
                     climbing = bool(re.match(r"^(climb|scramble|ascend)", str(phrase).strip().lower()))
-                    if not self.path_ok(start, dest, actx, climb=climbing):
+                    route, lim = self.walk_legs(start, dest, actx, climb=climbing)
+                    if route is None:
                         continue
+                    if lim > self.WALK_LIM and not climbing and clip in ("Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Zombie_Walk_Fwd_Loop", "Walk_Carry_Loop"):
+                        self.warn(f"{actx}: the ground is too steep to walk; scrambling instead")
+                        clip = act["clip"] = "Crouch_Fwd_Loop"; v0 = V.LOCO[clip]
                     want = a.get("secs")
+                    if want and (len(route) > 1 or tuple(route[-1]) != tuple(dest)):          # a detour the story did not plan for must not stretch the beat:
+                        cap = v0 * V.SPEED_RANGE[1] * float(want)                                # show as much of the journey as the beat's time allows
+                        if self._plen(start, route) > cap * 1.15:
+                            self.warn(f"{actx}: the route is {self._plen(start, route):.0f} m but the beat lasts {float(want):.0f} s; showing the first {cap:.0f} m of it")
+                            route = self._trim(start, route, cap)
+                    dest = route[-1]
+                    dist = self._plen(start, route)
                     s = float(a.get("speed", 1.0)) * ch["vary"]
                     if want:
                         s = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], dist / (v0 * float(want)))) if dist > 0.01 else 1.0
                     s = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], s))
-                    dur = dist / (v0 * s) if dist > 0.01 else 0.5
-                    act["dur"] = round(dur, 3); act["speed"] = round(s, 3)
-                    act["move"] = dict(act.get("move", {}), to=[round(dest[0], 3), round(dest[1], 3)])
-                    n = max(1, int(dist / 2.5))
-                    pts += [(start[0] + (dest[0] - start[0]) * i / n, start[1] + (dest[1] - start[1]) * i / n) for i in range(n + 1)]
+                    start = self.emit_legs(seq, pts, cid, act, clip, v0, start, route, s)
                 else:                                              # stays on the spot
                     if a.get("face") or a.get("face_at"):
                         fp = self.loc(a.get("face") or a.get("face_at"), actx + ".face")
