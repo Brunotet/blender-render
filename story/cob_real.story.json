@@ -1,0 +1,480 @@
+{
+ "title": "The Blind Valley",
+ "voice": "bm_george",
+ "seed": 8421,
+ "world": {
+  "terrain": "cliff_valley",
+  "seed": 2743
+ },
+ "cast": [
+  {
+   "id": "nunez",
+   "hero": true,
+   "gender": "male",
+   "outfit": "explorer",
+   "hair": "buzzed",
+   "hair_color": "brown",
+   "skin": "tan",
+   "scale": 1.0,
+   "at": "cliff_approach",
+   "face": "cliff_top"
+  },
+  {
+   "id": "villagers",
+   "crowd": 15,
+   "gender": "mixed",
+   "outfit": "villager",
+   "at": {
+    "at": "valley_floor",
+    "offset": [
+     0,
+     30
+    ]
+   },
+   "spread": 12,
+   "formation": "cluster",
+   "palette": [
+    "olive",
+    "brown",
+    "tan"
+   ]
+  },
+  {
+   "id": "doctors",
+   "crowd": 3,
+   "gender": "mixed",
+   "outfit": "doctor",
+   "at": {
+    "at": "valley_floor",
+    "offset": [
+     5,
+     25
+    ]
+   },
+   "spread": 4,
+   "formation": "line",
+   "palette": [
+    "white",
+    "grey"
+   ]
+  },
+  {
+   "id": "lara",
+   "gender": "female",
+   "outfit": "dress",
+   "hair": "long",
+   "hair_color": "black",
+   "skin": "fair",
+   "scale": 1.0,
+   "at": {
+    "at": "valley_floor",
+    "offset": [
+     -3,
+     28
+    ]
+   },
+   "face": "valley_floor"
+  }
+ ],
+ "things": [
+  {
+   "id": "huts",
+   "what": "hut",
+   "count": 5,
+   "at": {
+    "at": "valley_floor",
+    "offset": [
+     0,
+     28
+    ]
+   },
+   "spread": [
+    10,
+    30
+   ]
+  },
+  {
+   "id": "well",
+   "what": "well",
+   "count": 1,
+   "at": {
+    "at": "valley_floor",
+    "offset": [
+     -5,
+     32
+    ]
+   },
+   "height": 1.5
+  },
+  {
+   "id": "campfire",
+   "what": "campfire",
+   "count": 1,
+   "at": {
+    "at": "valley_floor",
+    "offset": [
+     2,
+     26
+    ]
+   },
+   "height": 0.5
+  }
+ ],
+ "scenes": [
+  {
+   "time": "day",
+   "narration": "A mountaineer named Nuñez falls down a cliff into a hidden valley where every person has been blind for generations.",
+   "beats": [
+    {
+     "shot": "aerial",
+     "focus": "nunez",
+     "side": "front",
+     "secs": 2.5,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "walk",
+       "from": "cliff_approach",
+       "to": "cliff_top",
+       "secs": 2.5
+      }
+     ],
+     "move": "static"
+    },
+    {
+     "shot": "wide",
+     "focus": "nunez",
+     "side": "right",
+     "secs": 1.8,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "slip",
+       "secs": 0.6,
+       "energy": 1.8
+      },
+      {
+       "who": "nunez",
+       "action": "fall",
+       "to": "cliff_landing",
+       "secs": 1.2,
+       "energy": 2.0
+      }
+     ],
+     "move": "static"
+    },
+    {
+     "shot": "low",
+     "focus": "nunez",
+     "side": "behind_left",
+     "secs": 2.0,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "collapse",
+       "face": "valley_floor",
+       "secs": 2.0
+      }
+     ],
+     "move": "push",
+     "aim": -0.5
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "He remembers the saying, \"in the country of the blind, the one-eyed man is king,\" and expects to rule them.",
+   "beats": [
+    {
+     "shot": "close",
+     "focus": "nunez",
+     "side": "front",
+     "secs": 2.0,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "say",
+       "secs": 2.0,
+       "energy": 1.2
+      }
+     ],
+     "move": "static"
+    },
+    {
+     "shot": "medium",
+     "focus": "nunez",
+     "side": "left",
+     "secs": 2.5,
+     "present": [
+      "nunez",
+      "villagers"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "walk",
+       "from": "cliff_landing",
+       "to": {
+        "toward": "villagers",
+        "from": "cliff_landing",
+        "dist": 8
+       },
+       "secs": 2.5
+      }
+     ],
+     "move": "push"
+    },
+    {
+     "shot": "wide",
+     "focus": "villagers",
+     "side": "front",
+     "secs": 2.0,
+     "present": [
+      "villagers"
+     ],
+     "do": [
+      {
+       "who": "villagers",
+       "action": "talk",
+       "secs": 2.0
+      }
+     ],
+     "move": "static"
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "He is wrong.",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "nunez",
+     "side": "right",
+     "secs": 1.8,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "stumble",
+       "secs": 1.8
+      }
+     ],
+     "move": "static",
+     "look": "away_sun"
+    },
+    {
+     "shot": "close",
+     "focus": "villagers",
+     "side": "front",
+     "secs": 2.2,
+     "present": [
+      "villagers"
+     ],
+     "do": [
+      {
+       "who": "villagers",
+       "action": "shout",
+       "secs": 2.2,
+       "energy": 1.8
+      }
+     ],
+     "move": "static",
+     "look": "sun"
+    },
+    {
+     "shot": "low",
+     "focus": "nunez",
+     "side": "behind_right",
+     "secs": 1.5,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "fall",
+       "to": "valley_floor",
+       "secs": 1.5
+      }
+     ],
+     "move": "static"
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "They have no word for sight, and they think his talk of seeing is madness. They are better at living in the dark than he is, and they say his eyes are diseased.",
+   "beats": [
+    {
+     "shot": "wide",
+     "focus": "villagers",
+     "side": "left",
+     "secs": 2.5,
+     "present": [
+      "villagers"
+     ],
+     "do": [
+      {
+       "who": "villagers",
+       "action": "talk",
+       "secs": 2.5
+      }
+     ],
+     "move": "static",
+     "look": "sun"
+    },
+    {
+     "shot": "medium",
+     "focus": "nunez",
+     "side": "front",
+     "secs": 2.0,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "listen",
+       "secs": 2.0
+      }
+     ],
+     "move": "static",
+     "look": "away_sun"
+    },
+    {
+     "shot": "close",
+     "focus": "villagers",
+     "side": "right",
+     "secs": 2.0,
+     "present": [
+      "villagers"
+     ],
+     "do": [
+      {
+       "who": "villagers",
+       "action": "shout",
+       "secs": 2.0,
+       "energy": 2.0
+      }
+     ],
+     "move": "static"
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "To marry the woman he loves, he must let the doctors remove them.",
+   "beats": [
+    {
+     "shot": "wide",
+     "focus": "nunez",
+     "side": "front",
+     "secs": 2.5,
+     "present": [
+      "nunez",
+      "doctors"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "stand",
+       "secs": 2.5
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "nunez",
+     "side": "left",
+     "secs": 3.0,
+     "present": [
+      "nunez",
+      "doctors"
+     ],
+     "do": [
+      {
+       "who": "doctors",
+       "action": "operate",
+       "secs": 3.0,
+       "energy": 1.2
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "nunez",
+     "side": "right",
+     "secs": 2.0,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "nod",
+       "secs": 2.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "night",
+   "narration": "The night before, he sees the sunrise on the mountains, and he climbs out.",
+   "beats": [
+    {
+     "shot": "aerial",
+     "focus": "nunez",
+     "side": "front",
+     "secs": 3.0,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "gasp",
+       "secs": 3.0,
+       "energy": 1.5
+      }
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "nunez",
+     "side": "front",
+     "move": "push",
+     "secs": 4.0,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "climb",
+       "from": "valley_floor",
+       "to": "cliff_approach",
+       "secs": 4.0,
+       "energy": 1.8
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
