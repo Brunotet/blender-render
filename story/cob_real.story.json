@@ -1,10 +1,10 @@
 {
  "title": "The Blind Valley",
  "voice": "bm_george",
- "seed": 8421,
+ "seed": 42,
  "world": {
   "terrain": "cliff_valley",
-  "seed": 2743
+  "seed": 7
  },
  "cast": [
   {
@@ -15,6 +15,8 @@
    "hair": "buzzed",
    "hair_color": "brown",
    "skin": "tan",
+   "aura": "cyan",
+   "color": "#224466",
    "scale": 1.0,
    "at": "cliff_approach",
    "face": "cliff_top"
@@ -23,20 +25,23 @@
    "id": "villagers",
    "crowd": 15,
    "gender": "mixed",
-   "outfit": "villager",
+   "outfit": [
+    "villager",
+    "elder"
+   ],
    "at": {
     "at": "valley_floor",
     "offset": [
      0,
-     30
+     20
     ]
    },
-   "spread": 12,
+   "spread": 10,
    "formation": "cluster",
    "palette": [
-    "olive",
     "brown",
-    "tan"
+    "olive",
+    "grey"
    ]
   },
   {
@@ -48,29 +53,31 @@
     "at": "valley_floor",
     "offset": [
      5,
-     25
+     15
     ]
    },
-   "spread": 4,
+   "spread": 3,
    "formation": "line",
    "palette": [
     "white",
-    "grey"
+    "blue"
    ]
   },
   {
-   "id": "lara",
+   "id": "love",
    "gender": "female",
    "outfit": "dress",
    "hair": "long",
    "hair_color": "black",
    "skin": "fair",
+   "aura": "violet",
+   "color": "#aa5577",
    "scale": 1.0,
    "at": {
     "at": "valley_floor",
     "offset": [
      -3,
-     28
+     22
     ]
    },
    "face": "valley_floor"
@@ -85,39 +92,29 @@
     "at": "valley_floor",
     "offset": [
      0,
-     28
+     25
     ]
    },
    "spread": [
-    10,
+    8,
     30
    ]
   },
   {
-   "id": "well",
-   "what": "well",
-   "count": 1,
+   "id": "pines",
+   "what": "pine",
+   "count": 20,
    "at": {
     "at": "valley_floor",
     "offset": [
-     -5,
-     32
+     0,
+     0
     ]
    },
-   "height": 1.5
-  },
-  {
-   "id": "campfire",
-   "what": "campfire",
-   "count": 1,
-   "at": {
-    "at": "valley_floor",
-    "offset": [
-     2,
-     26
-    ]
-   },
-   "height": 0.5
+   "spread": [
+    15,
+    40
+   ]
   }
  ],
  "scenes": [
@@ -137,12 +134,21 @@
       {
        "who": "nunez",
        "action": "walk",
-       "from": "cliff_approach",
-       "to": "cliff_top",
+       "from": {
+        "between": [
+         "cliff_approach",
+         "cliff_top"
+        ],
+        "t": 0.9
+       },
+       "to": {
+        "toward": "cliff_landing",
+        "from": "cliff_top",
+        "dist": 4.5
+       },
        "secs": 2.5
       }
-     ],
-     "move": "static"
+     ]
     },
     {
      "shot": "wide",
@@ -156,18 +162,16 @@
       {
        "who": "nunez",
        "action": "slip",
-       "secs": 0.6,
+       "secs": 0.8,
        "energy": 1.8
       },
       {
        "who": "nunez",
        "action": "fall",
        "to": "cliff_landing",
-       "secs": 1.2,
-       "energy": 2.0
+       "secs": 1.0
       }
-     ],
-     "move": "static"
+     ]
     },
     {
      "shot": "low",
@@ -185,8 +189,7 @@
        "secs": 2.0
       }
      ],
-     "move": "push",
-     "aim": -0.5
+     "aim": -0.7
     }
    ]
   },
@@ -195,28 +198,10 @@
    "narration": "He remembers the saying, \"in the country of the blind, the one-eyed man is king,\" and expects to rule them.",
    "beats": [
     {
-     "shot": "close",
-     "focus": "nunez",
-     "side": "front",
-     "secs": 2.0,
-     "present": [
-      "nunez"
-     ],
-     "do": [
-      {
-       "who": "nunez",
-       "action": "say",
-       "secs": 2.0,
-       "energy": 1.2
-      }
-     ],
-     "move": "static"
-    },
-    {
-     "shot": "medium",
+     "shot": "wide",
      "focus": "nunez",
      "side": "left",
-     "secs": 2.5,
+     "secs": 2.2,
      "present": [
       "nunez",
       "villagers"
@@ -227,31 +212,49 @@
        "action": "walk",
        "from": "cliff_landing",
        "to": {
-        "toward": "villagers",
-        "from": "cliff_landing",
-        "dist": 8
+        "at": "valley_floor",
+        "offset": [
+         0,
+         10
+        ]
        },
-       "secs": 2.5
+       "secs": 2.2
       }
-     ],
-     "move": "push"
+     ]
     },
     {
-     "shot": "wide",
-     "focus": "villagers",
+     "shot": "close",
+     "focus": "nunez",
      "side": "front",
      "secs": 2.0,
+     "present": [
+      "nunez"
+     ],
+     "do": [
+      {
+       "who": "nunez",
+       "action": "talk",
+       "secs": 2.0,
+       "energy": 1.6
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "villagers",
+     "side": "right",
+     "secs": 2.5,
      "present": [
       "villagers"
      ],
      "do": [
       {
        "who": "villagers",
-       "action": "talk",
-       "secs": 2.0
+       "action": "listen",
+       "secs": 2.5
       }
      ],
-     "move": "static"
+     "aim": 0.2
     }
    ]
   },
@@ -260,9 +263,9 @@
    "narration": "He is wrong.",
    "beats": [
     {
-     "shot": "medium",
+     "shot": "close",
      "focus": "nunez",
-     "side": "right",
+     "side": "front",
      "secs": 1.8,
      "present": [
       "nunez"
@@ -270,58 +273,20 @@
      "do": [
       {
        "who": "nunez",
-       "action": "stumble",
-       "secs": 1.8
+       "action": "flinch",
+       "secs": 1.8,
+       "energy": 1.4
       }
-     ],
-     "move": "static",
-     "look": "away_sun"
-    },
-    {
-     "shot": "close",
-     "focus": "villagers",
-     "side": "front",
-     "secs": 2.2,
-     "present": [
-      "villagers"
-     ],
-     "do": [
-      {
-       "who": "villagers",
-       "action": "shout",
-       "secs": 2.2,
-       "energy": 1.8
-      }
-     ],
-     "move": "static",
-     "look": "sun"
-    },
-    {
-     "shot": "low",
-     "focus": "nunez",
-     "side": "behind_right",
-     "secs": 1.5,
-     "present": [
-      "nunez"
-     ],
-     "do": [
-      {
-       "who": "nunez",
-       "action": "fall",
-       "to": "valley_floor",
-       "secs": 1.5
-      }
-     ],
-     "move": "static"
+     ]
     }
    ]
   },
   {
    "time": "day",
-   "narration": "They have no word for sight, and they think his talk of seeing is madness. They are better at living in the dark than he is, and they say his eyes are diseased.",
+   "narration": "They have no word for sight, and they think his talk of seeing is madness.",
    "beats": [
     {
-     "shot": "wide",
+     "shot": "medium",
      "focus": "villagers",
      "side": "left",
      "secs": 2.5,
@@ -332,16 +297,56 @@
       {
        "who": "villagers",
        "action": "talk",
-       "secs": 2.5
+       "secs": 2.5,
+       "energy": 1.2
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "doctors",
+     "side": "right",
+     "secs": 2.0,
+     "present": [
+      "doctors"
+     ],
+     "do": [
+      {
+       "who": "doctors",
+       "action": "listen",
+       "secs": 2.0
       }
      ],
-     "move": "static",
-     "look": "sun"
+     "aim": 0
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "They are better at living in the dark than he is, and they say his eyes are diseased.",
+   "beats": [
+    {
+     "shot": "low",
+     "focus": "villagers",
+     "side": "front",
+     "secs": 2.8,
+     "present": [
+      "villagers"
+     ],
+     "do": [
+      {
+       "who": "villagers",
+       "action": "shout",
+       "secs": 2.8,
+       "energy": 1.8
+      }
+     ],
+     "aim": 0.3
     },
     {
      "shot": "medium",
      "focus": "nunez",
-     "side": "front",
+     "side": "left",
      "secs": 2.0,
      "present": [
       "nunez"
@@ -353,26 +358,7 @@
        "secs": 2.0
       }
      ],
-     "move": "static",
-     "look": "away_sun"
-    },
-    {
-     "shot": "close",
-     "focus": "villagers",
-     "side": "right",
-     "secs": 2.0,
-     "present": [
-      "villagers"
-     ],
-     "do": [
-      {
-       "who": "villagers",
-       "action": "shout",
-       "secs": 2.0,
-       "energy": 2.0
-      }
-     ],
-     "move": "static"
+     "aim": -0.5
     }
    ]
   },
@@ -382,97 +368,186 @@
    "beats": [
     {
      "shot": "wide",
-     "focus": "nunez",
+     "focus": "love",
      "side": "front",
      "secs": 2.5,
-     "present": [
-      "nunez",
-      "doctors"
-     ],
      "do": [
       {
-       "who": "nunez",
+       "who": "love",
        "action": "stand",
        "secs": 2.5
       }
+     ],
+     "present": [
+      "love"
      ]
     },
     {
      "shot": "medium",
-     "focus": "nunez",
-     "side": "left",
+     "focus": "doctors",
+     "side": "right",
      "secs": 3.0,
-     "present": [
-      "nunez",
-      "doctors"
-     ],
      "do": [
       {
        "who": "doctors",
-       "action": "operate",
-       "secs": 3.0,
-       "energy": 1.2
+       "action": "walk",
+       "from": {
+        "at": "valley_floor",
+        "offset": [
+         5,
+         15
+        ]
+       },
+       "to": {
+        "at": "love",
+        "offset": [
+         0,
+         0
+        ]
+       },
+       "secs": 3.0
       }
+     ],
+     "present": [
+      "doctors",
+      "love"
      ]
     },
     {
      "shot": "close",
-     "focus": "nunez",
-     "side": "right",
-     "secs": 2.0,
-     "present": [
-      "nunez"
-     ],
+     "focus": "doctors",
+     "side": "left",
+     "secs": 2.2,
      "do": [
       {
-       "who": "nunez",
-       "action": "nod",
-       "secs": 2.0
+       "who": "doctors",
+       "action": "grab",
+       "from": "love",
+       "to": "love",
+       "secs": 1.2
       }
+     ],
+     "present": [
+      "doctors",
+      "love"
+     ],
+     "aim": -0.5
+    },
+    {
+     "shot": "medium",
+     "focus": "doctors",
+     "side": "right",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "doctors",
+       "action": "carry",
+       "from": "love",
+       "to": {
+        "at": "huts",
+        "offset": [
+         5,
+         0
+        ]
+       },
+       "secs": 2.5
+      }
+     ],
+     "present": [
+      "doctors"
+     ],
+     "hide": [
+      "love"
      ]
     }
    ]
   },
   {
-   "time": "night",
+   "time": "sunrise",
    "narration": "The night before, he sees the sunrise on the mountains, and he climbs out.",
    "beats": [
     {
      "shot": "aerial",
-     "focus": "nunez",
+     "focus": "cliff_top",
      "side": "front",
      "secs": 3.0,
+     "do": [
+      {
+       "who": "nunez",
+       "action": "walk",
+       "from": {
+        "at": "valley_floor",
+        "offset": [
+         0,
+         20
+        ]
+       },
+       "to": {
+        "at": "cliff_top",
+        "offset": [
+         0,
+         0
+        ]
+       },
+       "secs": 3.0
+      }
+     ],
      "present": [
       "nunez"
-     ],
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "nunez",
+     "side": "right",
+     "secs": 2.5,
      "do": [
       {
        "who": "nunez",
        "action": "gasp",
-       "secs": 3.0,
-       "energy": 1.5
+       "secs": 1.0
+      },
+      {
+       "who": "nunez",
+       "action": "look",
+       "look": "sun",
+       "secs": 1.5
       }
+     ],
+     "present": [
+      "nunez"
      ]
     },
     {
      "shot": "low",
      "focus": "nunez",
-     "side": "front",
-     "move": "push",
-     "secs": 4.0,
-     "present": [
-      "nunez"
-     ],
+     "side": "left",
+     "secs": 2.8,
      "do": [
       {
        "who": "nunez",
        "action": "climb",
-       "from": "valley_floor",
-       "to": "cliff_approach",
-       "secs": 4.0,
-       "energy": 1.8
+       "from": {
+        "at": "cliff_top",
+        "offset": [
+         0,
+         0
+        ]
+       },
+       "to": {
+        "at": "cliff_approach",
+        "offset": [
+         0,
+         0
+        ]
+       },
+       "secs": 2.8
       }
-     ]
+     ],
+     "present": [
+      "nunez"
+     ],
+     "aim": 0.3
     }
    ]
   }

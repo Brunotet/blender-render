@@ -2,28 +2,46 @@
  "ok": true,
  "report": {
   "title": "The Blind Valley",
-  "seconds": 107.78,
-  "frames": 2587,
-  "shots": 17,
+  "seconds": 125.98,
+  "frames": 3024,
+  "shots": 18,
   "characters": 20,
-  "props": 7,
-  "lights": 6,
+  "props": 25,
+  "lights": 5,
   "warnings": [
-   "scene[2].beats[2].do[0]: fall height only 0.3 m",
-   "scene[5].beats[1].do[0]: the straight line is too steep; routed around it (4 legs, 212 m instead of 119 m)",
-   "scene[5].beats[1].do[0]: the route is 212 m but the beat lasts 4 s; showing the first 5 m of it"
+   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[6].beats[0].do[0]: the straight line is too steep; routed around it (4 legs, 179 m instead of 77 m)",
+   "scene[6].beats[0].do[0]: the ground is too steep to walk; scrambling instead",
+   "scene[6].beats[0].do[0]: the route is 179 m but the beat lasts 3 s; showing the first 4 m of it",
+   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[6].beats[0].do[0]: the straight line is too steep; routed around it (4 legs, 179 m instead of 77 m)",
+   "scene[6].beats[0].do[0]: the ground is too steep to walk; scrambling instead",
+   "scene[6].beats[0].do[0]: the route is 179 m but the beat lasts 3 s; showing the first 4 m of it"
   ]
  },
  "history": [
   {
    "round": 0,
    "errors": [
-    "scene[1].beats[1]: camera move 'follow' unknown (('push', 'pull', 'orbit', 'rise', 'static', 'descend'))"
+    "scene[6].beats[1].do[1]: 'from' would teleport nunez in the middle of a beat; start where the previous action ended, or put the cut in its own beat"
    ],
    "director_notes": false
   },
   {
    "round": 1,
+   "errors": [
+    "scene[5].beats[2].do[1]: 'from' would teleport doctors_1 in the middle of a beat; start where the previous action ended, or put the cut in its own beat",
+    "scene[5].beats[2].do[1]: 'from' would teleport doctors_2 in the middle of a beat; start where the previous action ended, or put the cut in its own beat",
+    "scene[5].beats[2].do[1]: 'from' would teleport doctors_3 in the middle of a beat; start where the previous action ended, or put the cut in its own beat"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 2,
    "errors": [],
    "director_notes": false
   }
