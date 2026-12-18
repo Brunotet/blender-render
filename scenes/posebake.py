@@ -162,7 +162,7 @@ def exaggerate(sample, ref, energy):
     return out
 
 def compose(segs, n_frames, base, frames=None):
-    """segs: list of dict(start, dur, clip(Clip), speed, loop, xf) ordered by start; base: dict(clip, speed).
+    """segs: list of dict(start, dur, clip(Clip), speed, loop, xf[, xf_in, xf_out]) ordered by start; base: dict(clip, speed).
     Returns [pose dict per frame 1..n_frames]; with `frames` (set) only those frames are evaluated, others are None."""
     poses = []
     for f in range(1, n_frames + 1):
@@ -171,8 +171,10 @@ def compose(segs, n_frames, base, frames=None):
             continue
         pose = base["clip"].sample(base["clip"].start + (f - 1) * base["speed"], True)
         for s in segs:
-            h = s["xf"] / 2.0
-            w = smooth((f - (s["start"] - h)) / s["xf"]) * (1 - smooth((f - (s["start"] + s["dur"] - h)) / s["xf"]))
+            xi, xo = s.get("xf_in", s["xf"]), s.get("xf_out", s["xf"])      # 0 = a camera cut: switch on exactly this frame, no blend
+            w_in = (1.0 if f >= s["start"] else 0.0) if xi <= 0 else smooth((f - (s["start"] - xi / 2.0)) / xi)
+            w_out = (0.0 if f >= s["start"] + s["dur"] else 1.0) if xo <= 0 else 1 - smooth((f - (s["start"] + s["dur"] - xo / 2.0)) / xo)
+            w = w_in * w_out
             if w <= 0:
                 continue
             c = s["clip"]

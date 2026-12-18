@@ -95,5 +95,22 @@ check("lint accepts varied beats", not interpret.lint(good), str(interpret.lint(
 mism = dict(scenes=[dict(time="day", narration="The sun rose over the hills.", beats=[dict(shot="wide", focus="a"), dict(shot="close", focus="a")])])
 check("lint knows sunrise is not day", any("sunrise" in n.lower() or "time" in n.lower() for n in interpret.lint(mism)), str(interpret.lint(mism)))
 
+# ---- 5. poses switch exactly on camera cuts; crossfades stay inside a shot --------------------------------------------------
+class _C:
+    def __init__(self, v): self.v, self.start = v, 0.0
+    def sample(self, t, loop): return {('pose.bones["b"].location', 0): self.v}
+a_, b_ = _C(0.0), _C(10.0)
+base = dict(clip=_C(5.0), speed=1.0)
+cut = [dict(start=1, dur=10, clip=a_, speed=1.0, loop=True, xf=6, xf_in=0, xf_out=0, energy=0.0),
+       dict(start=11, dur=10, clip=b_, speed=1.0, loop=True, xf=6, xf_in=0, xf_out=0, energy=0.0)]
+pz = [p[('pose.bones["b"].location', 0)] for p in posebake.compose(cut, 20, base)]
+check("a cut switches on its exact frame (no frames between the two poses)", pz[9] == 0.0 and pz[10] == 10.0, str(pz[7:13]))
+soft = [dict(cut[0], xf_in=6, xf_out=6), dict(cut[1], xf_in=6, xf_out=6)]
+pz2 = [p[('pose.bones["b"].location', 0)] for p in posebake.compose(soft, 20, base)]
+check("inside a shot the clips still crossfade", 0.0 < pz2[9] < 10.0 and 0.0 < pz2[10] < 10.0, str(pz2[7:13]))
+old_style = [dict(start=1, dur=10, clip=a_, speed=1.0, loop=True, xf=6), dict(start=11, dur=10, clip=b_, speed=1.0, loop=True, xf=6)]
+pz3 = [p[('pose.bones["b"].location', 0)] for p in posebake.compose(old_style, 20, base)]
+check("segments without xf_in/xf_out behave as before", pz3 == pz2, str(pz3[7:13]))
+
 print("ALL PASS" if not fails else f"FAILED: {fails}")
 sys.exit(1 if fails else 0)

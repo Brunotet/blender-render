@@ -765,7 +765,7 @@ class Compiler:
                         self.warn(f"{actx}: fall height only {dz:.1f} m")
                     dur = max(1.0, math.sqrt(2 * max(dz, 0.0) / V.GRAVITY) * 1.1)
                     act["dur"] = round(dur, 3)
-                    act["move"] = dict(act.get("move", {}), to=[round(dest[0], 3), round(dest[1], 3)], mode="fall", turns=float(a.get("turns", 1.0 if dz < 30 else 1.5)))
+                    act["move"] = dict(act.get("move", {}), to=[round(dest[0], 3), round(dest[1], 3)], mode="fall", turns=float(max(1, round(float(a.get("turns", 1.0 if dz < 30 else 2.0))))))
                     falls.append(dict(char=cid, frm=start, to=dest, dz=dz, at=act["at"], dur=dur))
                     pts += [start, dest]
                 elif dest is not None:

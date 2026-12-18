@@ -199,6 +199,9 @@ def build(bpy, fps):
     moves = {cid: [] for cid in chars}
     shot_f = []
     nofacing = []                                         # frames where facing-vs-travel means nothing: on-the-spot turns, knock-downs, lying
+    cuts, _t = set(), 0.0                                  # first frame of every shot: the camera cuts there, so a pose change on that frame is hidden
+    for sh in spec["shots"]:
+        cuts.add(1 + int(round(_t * fps))); _t += sh["dur"]
     for sh in spec["shots"]:
         shot_f.append((1 + int(round(t0 * fps)), min(n_frames, int(round((t0 + sh["dur"]) * fps)))))
         for a in sh.get("actions", []):
@@ -215,8 +218,13 @@ def build(bpy, fps):
             if a["clip"].startswith(posebake.NO_FACING):
                 nofacing.append([start_f - 2, start_f + dur_f + 8])
             en = min(en, posebake.energy_cap(a["clip"]))   # but violent clips are capped so no limb exceeds the speed limit
+            xf_in = 0 if start_f in cuts else xf           # starts on a camera cut: be in the new pose on the cut frame itself
+            cut_end = next((c for c in sorted(cuts) if c > start_f + 1 and abs(start_f + dur_f - c) <= 1), None)
+            if cut_end is not None:                        # ends on a camera cut: hold the pose right up to it and leave exactly there
+                dur_f = cut_end - start_f
+            xf_out = 0 if cut_end is not None else xf
             segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clip, speed=a.get("speed", 1.0),
-                                        loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf, energy=en))
+                                        loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf, xf_in=xf_in, xf_out=xf_out, energy=en))
             bounds.add(start_f); bounds.add(start_f + dur_f)
             if "move" in a:
                 moves[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur_s, a["move"]))
@@ -324,7 +332,7 @@ def build(bpy, fps):
             tx, ty = (mv.get("to") or mv.get("place") or [x0, y0])[:2]
             dx, dy = tx - x0, ty - y0
             if mv.get("mode", "walk") == "fall":
-                falls.append((ta, tb, x0, y0, tx, ty, mv.get("turns", 1.0)))
+                falls.append((ta, tb, x0, y0, tx, ty, max(1, round(mv.get("turns", 1.0)))))   # whole turns only: a tumble must end upright, never upside-down
                 pts.append((tb, tx, ty, yw0))
                 continue
             if "face_at" in mv:                                # turn on the spot to look at a point (nobody walks backwards)
