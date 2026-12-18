@@ -402,6 +402,7 @@ class Compiler:
                 i = len(self.things[tid]) - 1
                 self.props.append({"id": f"{tid}_{i}", "asset": {"kit": it["kit"], "n": it["n"]}, "pos": [round(p[0], 3), round(p[1], 3)],
                                    "rot_z": round(yaw, 1), "height": round(h * rng.uniform(0.92, 1.08) if n > 1 else h, 3),
+                                   "max_w": round(2.3 * rad, 3),
                                    **({"soft": True} if cname in NATURAL else {})})
                 lt = c.get("lit")
                 if lt and t.get("lit", True):
@@ -563,6 +564,27 @@ class Compiler:
             d += math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p
         return d
 
+    def clear_spot(self, p, ctx, r=2.4, lim=0.35):
+        """Somewhere to land or lie down: a body on the ground is ~2 m long, so stay clear of slopes (cliff foot, wall). Nearest gentle spot within 10 m."""
+        ring = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))
+        worst = lambda q: max(self.slope(q[0] + dx * r, q[1] + dy * r) for dx, dy in ring)
+        if worst(p) <= lim:
+            return tuple(p)
+        for rad in (1.5, 3.0, 4.5, 6.0, 8.0, 10.0):
+            cands = []
+            for k in range(16):
+                a = 2 * math.pi * k / 16
+                q = (p[0] + rad * math.sin(a), p[1] + rad * math.cos(a))
+                if abs(q[0]) < self.half and abs(q[1]) < self.half:
+                    w = worst(q)
+                    if w <= lim:
+                        cands.append((w, q))
+            if cands:
+                q = min(cands, key=lambda c: c[0])[1]
+                self.warn(f"{ctx}: ({p[0]:.0f},{p[1]:.0f}) is on or beside a steep slope; using ({q[0]:.0f},{q[1]:.0f}) so the body lies on level ground")
+                return (round(q[0], 3), round(q[1], 3))
+        return tuple(p)
+
     @staticmethod
     def _trim(a, route, max_len):
         """The part of the route within max_len metres of its start."""
@@ -697,6 +719,8 @@ class Compiler:
                         base_c = cen if cen else start
                         dest = (dest[0] + (start[0] - base_c[0]) * 0.8, dest[1] + (start[1] - base_c[1]) * 0.8)
                     self.check_pos(dest, actx + ".to", standing=not is_fall)
+                if dest is not None and not is_fall and str(clip).startswith(("Death", "Lie", "Sleep")):
+                    dest = self.clear_spot(dest, actx)
                 if dest is not None and not is_fall and clip not in V.LOCO and clip != "Idle_Loop":
                     # "cast a spell / wave / talk ... to X": a clip that cannot travel was given a destination. The obvious reading is
                     # walk there, then do it in place - do that here instead of bouncing the storyboard back to the model.
@@ -723,6 +747,7 @@ class Compiler:
                     if dest is None:
                         self.err(f"{actx}: fall needs a 'to' landing location")
                         continue
+                    dest = self.clear_spot(dest, actx)
                     lip = self.lip(start, dest)
                     if lip is not None and math.hypot(lip[0] - start[0], lip[1] - start[1]) > 0.8:      # nobody falls from the middle of a plateau: stagger to the edge first
                         da = math.hypot(lip[0] - start[0], lip[1] - start[1])
@@ -790,9 +815,10 @@ class Compiler:
                     pts.append(start)
                 if "dur" in act:
                     act["dur"] = round(act["dur"], 3)
-                    if clip in V.HOLDS and not a.get("secs"):
-                        act["_open"] = True                        # hold the final pose (lying/sitting) until the beat ends
-                        act.pop("dur", None); act["_min"] = V.CLIP_LEN.get(clip, 1.5) / act.get("speed", 1.0)
+                    if clip in V.HOLDS:                            # hold the final pose (lying/sitting) until the beat ends - a stated duration is only the minimum,
+                        act["_open"] = True                        # because dropping to the idle pose mid-beat stands a lying body up through the floor
+                        act.pop("dur", None)
+                        act["_min"] = max(float(a.get("secs") or 0.0), V.CLIP_LEN.get(clip, 1.5) / act.get("speed", 1.0))
                 seq.append(act)
                 if "move" in act and "to" in act["move"]:
                     ch["pos"] = tuple(act["move"]["to"])

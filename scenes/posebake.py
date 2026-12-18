@@ -57,6 +57,21 @@ def _blend(a, b, w):
 # Gain per bone at energy 1.0; legs stay close to 1 so planted feet do not slide against the director's fixed ground speed.
 GAINS = [(r"DEF-spine", 1.5), (r"DEF-neck|DEF-head", 1.35), (r"DEF-hips", 1.4), (r"DEF-shoulder", 1.4), (r"DEF-upper_arm", 1.4),
          (r"DEF-forearm", 1.3), (r"DEF-hand", 1.25), (r"DEF-thigh", 1.08), (r"DEF-shin", 1.05)]
+# Clips that already swing their limbs near the quality gate's speed limit (18 m/s at any joint): exaggeration is capped per clip family so the
+# pose never exceeds what a body can do. Longest prefix wins; everything else may go to ENERGY_MAX.
+ENERGY_MAX = 2.2
+ENERGY_CAP = [("Hit_", 0.5), ("Death", 0.9), ("Roll", 1.1), ("Slide", 1.1), ("Dance", 1.5), ("Jump", 1.4), ("NinjaJump", 1.4), ("Sprint", 1.3),
+              ("Punch", 1.3), ("Melee", 1.3), ("Sword", 1.4), ("OverhandThrow", 1.4), ("Spell_Simple_Shoot", 1.5)]
+
+NO_FACING = ("Hit_", "Death", "Roll", "Slide", "Lie", "Sleep", "Dance")      # clips whose own root motion is not walking: facing vs travel is not checked
+
+def energy_cap(clip_name):
+    best = ENERGY_MAX
+    for pref, cap in ENERGY_CAP:
+        if str(clip_name).startswith(pref):
+            best = min(best, cap)
+    return best
+
 MAX_EXTRA = math.radians(70)        # never add more than this much rotation to any bone (no folded joints)
 
 def _qmul(a, b):

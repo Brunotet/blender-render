@@ -198,6 +198,7 @@ def build(bpy, fps):
     bounds = set()
     moves = {cid: [] for cid in chars}
     shot_f = []
+    nofacing = []                                         # frames where facing-vs-travel means nothing: on-the-spot turns, knock-downs, lying
     for sh in spec["shots"]:
         shot_f.append((1 + int(round(t0 * fps)), min(n_frames, int(round((t0 + sh["dur"]) * fps)))))
         for a in sh.get("actions", []):
@@ -211,6 +212,9 @@ def build(bpy, fps):
             en = float(a.get("energy", spec.get("energy", 1.0)))
             if chars[a["char"]]["cfg"].get("hero"):
                 en *= 1.25                                 # the lead plays bigger than the extras
+            if a["clip"].startswith(posebake.NO_FACING):
+                nofacing.append([start_f - 2, start_f + dur_f + 8])
+            en = min(en, posebake.energy_cap(a["clip"]))   # but violent clips are capped so no limb exceeds the speed limit
             segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clip, speed=a.get("speed", 1.0),
                                         loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf, energy=en))
             bounds.add(start_f); bounds.add(start_f + dur_f)
@@ -330,6 +334,8 @@ def build(bpy, fps):
             while yw1 - yw0 > math.pi: yw1 -= 2 * math.pi
             while yw1 - yw0 < -math.pi: yw1 += 2 * math.pi
             turn = min(0.4, 0.3 * (tb - ta)) if abs(yw1 - yw0) > 0.05 else 0.0
+            if turn:
+                nofacing.append([int(ta * fps), int((ta + turn) * fps) + 5])
             pts.append((ta + turn + 1e-6, x0, y0, yw1))
             pts.append((tb, tx, ty, yw1))
         for f in range(1, n_frames + 1):
@@ -368,6 +374,7 @@ def build(bpy, fps):
         for (ta, tb, *_r) in falls:
             free.append([max(1, 1 + int(round(ta * fps)) - 4), 1 + int(round(tb * fps)) + int(0.6 * fps)])   # take-off blend + landing settle
     sc["free_frames"] = json.dumps(free)
+    sc["nofacing_frames"] = json.dumps(nofacing)
 
     t_ = 0.0
     for sh in spec["shots"]:

@@ -16,6 +16,16 @@ LIM = dict(
     slide_tol=0.012,       # m/frame planted foot may move
 )
 
+def _ranges(frames):
+    """[f0, f1] runs of consecutive frames, so a report says where a problem lives instead of listing every frame."""
+    out = []
+    for f in sorted(set(frames)):
+        if out and f - out[-1][1] <= 1:
+            out[-1][1] = f
+        else:
+            out.append([f, f])
+    return out[:24]
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scene", required=True); ap.add_argument("--report", default="qa_report.json")
@@ -42,6 +52,9 @@ def main():
     free = set()                                   # frames where a character is deliberately airborne/tumbling (falls)
     for a_, b_ in json.loads(sc.get("free_frames", "[]")):
         free.update(range(a_, b_ + 1))
+    nofacing = set()
+    for a_, b_ in json.loads(sc.get("nofacing_frames", "[]")):
+        nofacing.update(range(a_, b_ + 1))
     shot_kind = {}
     for si_ in json.loads(sc.get("shot_info", "[]")):
         for f_ in range(si_["f0"], si_["f1"] + 1):
@@ -53,7 +66,10 @@ def main():
     if sc.get("terrain_spec"):                     # ground = the same deterministic heightfield the mesh was built from
         import terrain_core
         _T = terrain_core.Terrain(json.loads(sc["terrain_spec"])); G = lambda x, y: float(_T.h(x, y))
-    for f in range(sc.frame_start, sc.frame_end + 1):
+    f_a, f_b = sc.frame_start, sc.frame_end
+    if os.environ.get("QA_FRAMES"):                 # debugging: check only this frame window, e.g. QA_FRAMES=900,1700
+        f_a, f_b = [int(v) for v in os.environ["QA_FRAMES"].split(",")]
+    for f in range(f_a, f_b + 1):
         sc.frame_set(f)
         bpy.context.view_layer.update()
         if arms and not J:                       # armature scenes (director): bone-based checks
@@ -121,20 +137,21 @@ def main():
         thr = 0.5 if rider else -0.3
         bad = []
         for f in sorted(tr):
-            if f in free or f - 6 in free:
+            if f in free or f - 6 in free or f in nofacing:
                 continue
             if f - 6 in tr:
                 v = tr[f][0] - tr[f - 6][0]; v.z = 0
                 if v.length / (6 * dt) > 0.8 and tr[f][1].dot(v.normalized()) < thr:
                     bad.append(f)
         if len(bad) >= 8:
-            for f in bad: errs.append((f, "facing", "faces away from travel direction"))
+            for f in bad: errs.append((f, f"facing {ao.name}", "faces away from travel direction"))
     import collections
     summ = collections.defaultdict(list)
     for fr, name, msg in errs:
         summ[name.split(".")[0].rstrip("0123456789") + ": " + msg.split()[0] + " " + (msg.split()[1] if msg.split()[0] in ("rot", "accel", "too", "out", "below") else "")].append(fr)
     rep = {"scene": a.scene, "frames": sc.frame_end, "errors": len(errs), "warnings_clip_cuts": len(warns),
            "by_kind": {k: f"{len(v)} frames, {min(v)}..{max(v)}" for k, v in summ.items()},
+           "ranges": {k: _ranges(v) for k, v in summ.items() if len(v) > 3},
            "first": [list(e) for e in errs[:20]]}
     json.dump(rep, open(a.report, "w"), indent=1)
     print(json.dumps(rep, indent=1)[:2500])

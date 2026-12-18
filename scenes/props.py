@@ -158,7 +158,10 @@ def place(bpy, spec, fps, n_frames, gen_dir=None, ground=None):
     meshes = [o for o in objs if o.type == "MESH"]
     lo, hi = _bounds(meshes); size = hi - lo
     k = 1.0
-    if "height" in spec: k = spec["height"] / max(size.z, 1e-6)
+    if "height" in spec:
+        k = spec["height"] / max(size.z, 1e-6)
+        if "max_w" in spec:                       # a flat, wide model (fire ring, fountain) must not become a monster when scaled to its height
+            k = min(k, spec["max_w"] / max(size.x, size.y, 1e-6))
     elif "length" in spec: k = spec["length"] / max(size.x, size.y, 1e-6)
     elif "scale" in spec: k = spec["scale"]
     top.scale = (k, k, k)
