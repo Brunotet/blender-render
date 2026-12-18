@@ -171,6 +171,10 @@ def ask_json(system, user, check, max_tokens=5000, attempts=4):
         except (ValueError, json.JSONDecodeError) as e:
             obj, problems = None, [f"the reply was not valid JSON ({e}); it was probably cut off by the reply limit: write compact JSON on few lines, "
                                    "at most 3 beats per scene and one action per beat unless the sentence needs more"]
+        except (AttributeError, TypeError, KeyError, IndexError) as e:
+            # valid JSON of the wrong shape (a string where an object belongs, a list of strings as scenes ...): tell the model, never crash
+            obj, problems = None, [f"the reply has the wrong shape ({type(e).__name__}: {e}); return exactly the JSON structure asked for: "
+                                   "objects where objects are expected, lists of objects for scenes and beats"]
         if not problems:
             return obj
         last = problems
@@ -231,6 +235,8 @@ def check(sb, fps):
         return [], rep
     except c.StoryError as e:
         return list(e.errs), None
+    except Exception as e:  # a shape the compiler did not expect is a problem to repair, never a crash
+        return [f"the compiler could not read the storyboard ({type(e).__name__}: {e}); every scene, beat, `do` entry and `focus` must have the documented shape"], None
 
 
 TIME_WORDS = {"sunrise": ("sunrise", "sunrises", "dawn", "daybreak", "first light", "sun rose", "sun rises", "sun came up", "sun comes up", "sun appeared", "sun climbed"),
@@ -287,6 +293,8 @@ def gen_outline(system, script, notes, errs=None, current=None):
                 "in `things` with sensible counts; pick the terrain that fits the places in the script; pick a male voice for a male narrator.")
 
     def ok(o):
+        if not isinstance(o, dict):
+            return ["the reply must be ONE JSON object with the outline keys"]
         miss = [k for k in OUTLINE_KEYS if k not in o]
         return [f"missing keys: {miss}"] if miss else (["cast must be a non-empty list"] if not o.get("cast") else [])
     o = ask_json(system, user, ok, 3500)
@@ -321,9 +329,12 @@ def gen_chunk(system, outline, chunk, prev, notes, errs=None, current=None):
     want = words_of(chunk)
 
     def ok(o):
-        sc = o.get("scenes")
+        sc = o.get("scenes") if isinstance(o, dict) else None
         if not isinstance(sc, list) or not sc:
             return ['reply must be {"scenes": [ ... ]} with at least one scene']
+        for i, s in enumerate(sc):
+            if not isinstance(s, dict) or not isinstance(s.get("beats") or [], list) or any(not isinstance(b, dict) for b in (s.get("beats") or [])):
+                return [f"scenes[{i}] must be an object with a `beats` list of objects (got {type(s).__name__}); every scene and every beat is a JSON object"]
         got = words_of(" ".join(scene_text(s) for s in sc))
         if got != want:
             return [f"the narration must be the chunk's words verbatim and complete (expected {len(want)} words, got {len(got)}; "
@@ -385,14 +396,21 @@ def interpret(script, fps=24, rounds=6, chunk_words=None, notes="", lint_rounds=
                 scene_errs.setdefault(ci, []).append(e)
             else:
                 global_errs.append(e)
+        # a repair the model cannot deliver this round keeps the last version and is tried again next round; the loop still ends in Unresolved
         if global_errs:
             log("  repairing the outline")
-            outline = gen_outline(system, script, notes, global_errs, outline)
+            try:
+                outline = gen_outline(system, script, notes, global_errs, outline)
+            except Unresolved as e:
+                log(f"  outline repair failed ({e.errs[0][:120]}); keeping the previous outline for this round")
         prev = ""
         for i, ch in enumerate(chunks):
             if i in scene_errs or global_errs:
                 log(f"  repairing chunk {i + 1}")
-                per_chunk[i] = gen_chunk(system, outline, ch, prev, notes, (scene_errs.get(i) or global_errs), per_chunk[i])
+                try:
+                    per_chunk[i] = gen_chunk(system, outline, ch, prev, notes, (scene_errs.get(i) or global_errs), per_chunk[i])
+                except Unresolved as e:
+                    log(f"  chunk {i + 1} repair failed ({e.errs[0][:120]}); keeping the previous version for this round")
             prev = summarize_end(per_chunk[i])
     raise AssertionError("unreachable")
 
@@ -413,9 +431,11 @@ def main():
     rep_path = os.path.join(a.outdir, f"{a.name}.interpret.json")
     try:
         sb, rep, hist = interpret(script, a.fps, a.rounds, a.chunk_words, notes)
-    except (Unresolved, RelayError) as e:
-        errs = getattr(e, "errs", [str(e)])
-        json.dump({"ok": False, "error": str(e)[:400], "errors": errs, "history": getattr(e, "history", [])},
+    except Exception as e:  # any failure leaves a report that gets committed; nothing dies without saying why
+        import traceback
+        errs = getattr(e, "errs", None) or [f"{type(e).__name__}: {e}"]
+        json.dump({"ok": False, "error": str(e)[:400], "errors": errs, "history": getattr(e, "history", []),
+                   "traceback": "" if isinstance(e, (Unresolved, RelayError)) else traceback.format_exc()[-2000:]},
                   open(rep_path, "w"), indent=1, ensure_ascii=False)
         log(str(e))
         sys.exit(3)

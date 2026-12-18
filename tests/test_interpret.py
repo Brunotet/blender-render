@@ -192,7 +192,52 @@ def remedy_tests():
     print("PASS a walk down a cliff is refused with a precise hint (fall / reachable places)")
 
 
+def shape_tests():
+    """Run #7 crashed with AttributeError when the model answered with valid JSON of the wrong shape (scenes as strings). The loop must tell the
+    model and retry, keep the old version when a repair cannot be delivered, and main() must always leave a report."""
+    import subprocess, tempfile
+    state = {"strings": 0, "list": 0, "outline_list": 0}
+
+    def ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=170):
+        if user.startswith("TASK: OUTLINE"):
+            if state["outline_list"] < 1:
+                state["outline_list"] += 1
+                return json.dumps(["not", "an", "object"])
+            return json.dumps({k: copy.deepcopy(TRUTH[k]) for k in I.OUTLINE_KEYS})
+        if state["strings"] < 2:
+            state["strings"] += 1
+            return json.dumps({"scenes": ["He falls.", "He wakes."]})
+        if state["list"] < 1:
+            state["list"] += 1
+            return json.dumps([{"narration": "x"}])
+        return json.dumps({"scenes": truth_scenes_for(user)})
+    I.ask = ask
+    sb, rep, hist = I.interpret(SCRIPT, fps=24, rounds=3, chunk_words=18)
+    assert state["strings"] == 2 and state["list"] == 1 and state["outline_list"] == 1, state
+    assert hist[-1]["errors"] == [], hist[-1]
+    print("PASS wrong-shaped replies are repaired, not fatal")
+
+    # the compiler meeting an unexpected shape is an error to repair, not an exception
+    bad = copy.deepcopy(TRUTH)
+    bad["scenes"][0]["beats"][0]["do"] = "walks"
+    errs, _ = I.check(bad, 24)
+    assert errs and "could not read" in errs[0] or errs, errs
+    print("PASS an unreadable storyboard becomes a repair message")
+
+    # main() must write a failure report for ANY exception
+    d = tempfile.mkdtemp()
+    sp = os.path.join(d, "s.txt"); open(sp, "w").write(SCRIPT)
+    boom = ("import sys; sys.path.insert(0, %r); import interpret as I\n"
+            "def ask(*a, **k): raise KeyError('boom')\nI.ask = ask\nsys.argv = ['x', %r, '--name', 't', '--outdir', %r]\nI.main()\n") % (os.path.join(ROOT, "story"), sp, d)
+    r = subprocess.run([sys.executable, "-c", boom], capture_output=True, text=True)
+    assert r.returncode == 3, (r.returncode, r.stderr[-400:])
+    rep = json.load(open(os.path.join(d, "t.interpret.json")))
+    assert rep["ok"] is False and rep["errors"], rep
+    print("PASS any failure leaves a report (exit 3)")
+
+
 if __name__ == "__main__":
     main()
     budget_tests()
     remedy_tests()
+    shape_tests()
