@@ -186,12 +186,37 @@ def build(bpy, fps):
             ch["fx"] = wardrobe.add_aura(bpy, ch["root"], ch["mesh"], cast.AURA_COLORS[lk["aura"]], n_frames, fps, seed=len(cid))
 
     # ---- terrain (ground function used by movement, camera clearance, qa) -----------------------------------------
-    T = None
+    T, _tobj = None, None
     if spec.get("terrain"):
         import terrain as _terrain
         T, _tobj = _terrain.build(bpy, spec["terrain"])
         sc["terrain_spec"] = json.dumps(T.spec())
     G = (lambda x, y: float(T.h(x, y))) if T is not None else (lambda x, y: 0.0)
+
+    def _mesh_ray(p, d, dist):
+        """Ray against the terrain MESH that is rendered (world space). Returns the hit point or None."""
+        inv = _tobj.matrix_world.inverted()
+        hit, loc, _n, _i = _tobj.ray_cast(inv @ p, (inv.to_3x3() @ d).normalized(), distance=dist)
+        return (_tobj.matrix_world @ loc) if hit else None
+
+    def Gm(x, y):
+        """Height of the rendered terrain mesh: the analytic heightfield G differs from it by metres on steep walls, so a camera
+        placed by G alone can end up inside the cliff (a dark, empty frame)."""
+        if T is None:
+            return 0.0
+        h_ = _mesh_ray(mathutils.Vector((x, y, 4000.0)), mathutils.Vector((0, 0, -1)), 8000.0)
+        return float(h_.z) if h_ is not None else G(x, y)
+
+    def mesh_clear(p, q, margin):
+        """Is the straight line p->q free of terrain mesh (it may touch it within the last `margin` m before q: subjects stand on the ground)?"""
+        if T is None:
+            return True
+        p, q = mathutils.Vector(p), mathutils.Vector(q)
+        d = q - p
+        if d.length < 1e-6:
+            return True
+        h_ = _mesh_ray(p, d, d.length)
+        return h_ is None or (h_ - p).length >= d.length - margin
 
     segs = {cid: [] for cid in chars}
     t0 = 0.0
@@ -516,9 +541,9 @@ def build(bpy, fps):
             if T is None:
                 return mathutils.Vector((cx, cy, hh))
             base = tp.z - ((1.0 + cam["target"].get("offset", [0, 0, 0])[2]) if is_char else 0.0)   # with terrain, h is relative to the subject's feet (aim offset excluded)
-            cz = max(base + hh, G(cx, cy) + 0.8)
+            cz = max(base + hh, max(G(cx, cy), Gm(cx, cy)) + 0.8)       # above the rendered mesh, not only the analytic ground
             for _ in range(14):                                  # lift the camera until terrain does not hide the subject
-                if T.line_clear((cx, cy, cz), (tp.x, tp.y, tp.z), 0.25):
+                if T.line_clear((cx, cy, cz), (tp.x, tp.y, tp.z), 0.25) and mesh_clear((cx, cy, cz), (tp.x, tp.y, tp.z), 1.0):
                     break
                 cz += 1.5
             return mathutils.Vector((cx, cy, cz))
@@ -544,6 +569,11 @@ def build(bpy, fps):
         def cam_blocked(sight):
             """Reasons the baked camera path is unusable: inside/next to a prop, next to a practical light (blows out), or (sight) a big prop in front of the subject."""
             for i_, p in enumerate(cam_path):
+                if T is not None:                                # the mesh itself: never inside it, never looking through it (same test as qa.py)
+                    if p.z < Gm(p.x, p.y) + 0.3:
+                        return [(f0 + i_, "camera inside the terrain")]
+                    if not mesh_clear(p, tgt_path[i_], 1.0):
+                        return [(f0 + i_, "terrain mesh hides the subject")]
                 for lo_, hi_ in obst:
                     if lo_.x <= p.x <= hi_.x and lo_.y <= p.y <= hi_.y and lo_.z <= p.z <= hi_.z:
                         return [(f0 + i_, "camera inside a prop")]
@@ -567,7 +597,8 @@ def build(bpy, fps):
                     c = world_to_camera_view(sc, co, p)
                     if not (0.04 <= c.x <= 0.96 and 0.04 <= c.y <= 0.96 and c.z > 0):
                         bad.append((fr, round(c.x, 2), round(c.y, 2)))
-                if T is not None and not T.line_clear(tuple(co.matrix_world.translation), tuple(target_pos(cam["target"])), 0.1):
+                if T is not None and not (T.line_clear(tuple(co.matrix_world.translation), tuple(target_pos(cam["target"])), 0.1)
+                                          and mesh_clear(co.matrix_world.translation, target_pos(cam["target"]), 1.0)):
                     bad.append((fr, "terrain blocks the view"))
             return bad
 

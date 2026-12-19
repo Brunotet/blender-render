@@ -66,12 +66,31 @@ def main():
     if sc.get("terrain_spec"):                     # ground = the same deterministic heightfield the mesh was built from
         import terrain_core
         _T = terrain_core.Terrain(json.loads(sc["terrain_spec"])); G = lambda x, y: float(_T.h(x, y))
+    _tm = bpy.data.objects.get("terrain") if sc.get("terrain_spec") else None     # the rendered terrain mesh (not the analytic heightfield)
+
+    def _mesh_hit(p, d, dist):
+        inv = _tm.matrix_world.inverted()
+        hit, loc, _n, _i = _tm.ray_cast(inv @ p, (inv.to_3x3() @ d).normalized(), distance=dist)
+        return (_tm.matrix_world @ loc) if hit else None
     f_a, f_b = sc.frame_start, sc.frame_end
     if os.environ.get("QA_FRAMES"):                 # debugging: check only this frame window, e.g. QA_FRAMES=900,1700
         f_a, f_b = [int(v) for v in os.environ["QA_FRAMES"].split(",")]
     for f in range(f_a, f_b + 1):
         sc.frame_set(f)
         bpy.context.view_layer.update()
+        if _tm is not None and sc.camera is not None:       # the camera must be above the rendered ground and must see its subject through no terrain
+            from mathutils import Vector
+            cp = sc.camera.matrix_world.translation.copy()
+            gh = _mesh_hit(Vector((cp.x, cp.y, 4000.0)), Vector((0, 0, -1)), 8000.0)
+            if gh is not None and cp.z < gh.z + 0.05:
+                errs.append((f, "camera", f"inside the terrain (camera z {cp.z:.2f} < ground {gh.z:.2f})"))
+            tc_ = next((c_ for c_ in sc.camera.constraints if c_.type == "TRACK_TO" and c_.target is not None), None)
+            if tc_ is not None:
+                tp_ = tc_.target.matrix_world.translation.copy(); d_ = tp_ - cp
+                if d_.length > 1e-6:
+                    bh = _mesh_hit(cp, d_, d_.length)
+                    if bh is not None and (bh - cp).length < d_.length - 1.0:
+                        errs.append((f, "camera", "terrain mesh hides the subject"))
         if arms and not J:                       # armature scenes (director): bone-based checks
             vis = False
             for ai, ao in enumerate(arms):
