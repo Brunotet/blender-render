@@ -1,0 +1,86 @@
+name: apply-edits
+
+# Applies exact-text edits (search/replace blocks and whole new files) to the default branch.
+# Easier to transmit exactly than a base64 diff. Every result file is verified against an expected git blob hash.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edits:
+        description: "blocks: '@@ edit <path>' with <<<< old ==== new >>>> ; '@@ new <path>' followed by the file text"
+        required: true
+      expect:
+        description: "one line per file: '<path> <git blob sha>' (the expected result)"
+        required: true
+      message:
+        description: "commit message"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-patch
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply, verify, commit
+        env:
+          EDITS: ${{ inputs.edits }}
+          EXPECT: ${{ inputs.expect }}
+          COMMIT_MSG: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, subprocess, sys
+          NL = chr(10)
+          lines = os.environ['EDITS'].replace(chr(13), '').split(NL)
+          ops, i = [], 0
+          while i < len(lines):
+              ln = lines[i]
+              if ln.startswith('@@ edit '):
+                  path = ln[8:].strip(); i += 1
+                  while i < len(lines) and lines[i] == '<<<<':
+                      i += 1; old = []
+                      while lines[i] != '====': old.append(lines[i]); i += 1
+                      i += 1; new = []
+                      while lines[i] != '>>>>': new.append(lines[i]); i += 1
+                      i += 1
+                      ops.append(('edit', path, NL.join(old), NL.join(new)))
+              elif ln.startswith('@@ new '):
+                  path = ln[7:].strip(); i += 1; body = []
+                  while i < len(lines) and not lines[i].startswith('@@ '): body.append(lines[i]); i += 1
+                  while body and body[-1] == '': body.pop()
+                  ops.append(('new', path, NL.join(body) + NL, None))
+              else:
+                  if ln.strip(): sys.exit('unparsed line: ' + ln)
+                  i += 1
+          touched = []
+          for kind, path, a, b in ops:
+              if path.startswith('.github/') or '..' in path or path.startswith('/'):
+                  sys.exit('refusing path ' + path)
+              if kind == 'new':
+                  os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+                  open(path, 'w').write(a)
+              else:
+                  s = open(path).read()
+                  if s.count(a) != 1: sys.exit('old text must occur exactly once in %s (found %d): %s' % (path, s.count(a), a[:80]))
+                  open(path, 'w').write(s.replace(a, b))
+              if path not in touched: touched.append(path)
+          want = dict(l.split(' ', 1)[::-1][::-1] for l in os.environ['EXPECT'].split(NL) if l.strip())
+          bad = []
+          for p in touched:
+              got = subprocess.check_output(['git', 'hash-object', p]).decode().strip()
+              if want.get(p, '').strip() != got: bad.append((p, got, want.get(p)))
+          if bad or set(want) != set(touched): sys.exit('verification failed: %s touched=%s want=%s' % (bad, touched, sorted(want)))
+          print('verified', touched)
+          PY
+          git add -A
+          git diff --cached --stat
+          git config user.name "patch-bot"; git config user.email "patch-bot@users.noreply.github.com"
+          git commit -m "$COMMIT_MSG"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
