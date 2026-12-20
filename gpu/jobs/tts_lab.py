@@ -20,11 +20,26 @@ def log(*a):
 
 
 def sh(cmd, check=True, env=None):
+    """Run a shell command, streaming its output into the lab log; on failure raise with the last lines of output."""
     log("+", cmd)
-    r = subprocess.run(cmd, shell=True, env=env)
-    if check and r.returncode:
-        raise RuntimeError("FAILED(%d): %s" % (r.returncode, cmd))
-    return r.returncode
+    p = subprocess.Popen(cmd, shell=True, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    tail = []
+    for line in p.stdout:
+        print(line, end="", flush=True); LOG.write(line); tail.append(line); tail = tail[-25:]
+    LOG.flush()
+    rc = p.wait()
+    if check and rc:
+        raise RuntimeError("FAILED(%d): %s\n%s" % (rc, cmd, "".join(tail)))
+    return rc
+
+
+def make_venv(path):
+    """A venv that has pip: stdlib venv when it works (it needs ensurepip, which Debian images often lack), else virtualenv."""
+    if sh(f"{sys.executable} -m venv --system-site-packages {path}", check=False) == 0 and os.path.exists(path + "/bin/pip"):
+        return
+    sh(f"rm -rf {path}", check=False)
+    sh(f"{sys.executable} -m pip install -q virtualenv")
+    sh(f"{sys.executable} -m virtualenv -q --system-site-packages {path}")
 
 
 shots = json.load(open(os.path.join(ROOT, A.get("shots", "scenes/shots/cob_real.json"))))
@@ -35,16 +50,17 @@ log("lab text:", len(text), "chars:", text[:120], "...")
 # kokoro (system python, CPU onnx)
 sh("pip install -q kokoro-onnx soundfile scipy", check=False)
 os.makedirs(TMP + "/kokoro", exist_ok=True)
-for f in ("kokoro-v1.0.int8.onnx", "voices-v1.0.bin"):
+for f in (("kokoro-v1.0.int8.onnx", "voices-v1.0.bin") if any(r[0] == "kokoro" for r in RUNS) else ()):
     sh(f"curl -fsSL --retry 4 -o {TMP}/kokoro/{f} https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/{f}", check=False)
 VENV = {"kokoro": sys.executable}
 for name, pkgs in (("qwen", "qwen-tts soundfile scipy"), ("chatterbox", "chatterbox-tts soundfile scipy")):
     if any(r[0] == name for r in RUNS):
         try:
-            sh(f"{sys.executable} -m venv --system-site-packages {TMP}/v_{name} && {TMP}/v_{name}/bin/pip install -q {pkgs}")
+            make_venv(f"{TMP}/v_{name}")
+            sh(f"{TMP}/v_{name}/bin/python -m pip install -q {pkgs}")
             VENV[name] = f"{TMP}/v_{name}/bin/python"
         except Exception:
-            log("venv setup failed for", name); traceback.print_exc()
+            log("venv setup failed for", name); log(traceback.format_exc())
 
 results = []
 for engine, voice in RUNS:
