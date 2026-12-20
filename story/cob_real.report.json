@@ -1,7 +1,7 @@
 {
  "title": "The Blind Valley",
- "seconds": 117.47,
- "frames": 2819,
+ "seconds": 118.93,
+ "frames": 2854,
  "shots": 18,
  "characters": 20,
  "props": 25,
@@ -20,5 +20,12 @@
   "scene[6].beats[0].do[0]: the ground is too steep to walk; scrambling instead",
   "scene[6].beats[0].do[0]: the route is 179 m but the beat lasts 3 s; showing the first 4 m of it"
  ],
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93",
+  "notes": [
+   "narrator: qwen: 7 of 7 sentences are not in the voice bank and there is no GPU here -> kokoro speaks the whole narration"
+  ]
+ },
  "ok": true
 }

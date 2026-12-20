@@ -34,7 +34,10 @@ BEAT={"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q_
   AURA: cyan violet gold emerald crimson white. All optional; unset values are varied automatically.
 - Acting must be BIG: strong verbs, real actions for the lead in every beat (run climb stagger shout reach kneel fight), not just standing/walking. `energy` 1 = normal,
   1.6-2 = shouting/fighting/panic/triumph, 0.5 = calm/tired. Cut hard: every beat is a new angle on a new moment of the sentence, in sentence order.
-- Actions of one character in a beat run in sequence; different characters in parallel. Crowds move as a formation. Shots last as long as the voice needs; narrate only the script's words.
+- Actions of one character in a beat run in sequence; different characters in parallel. Crowds move as a formation. A crowd addressed as a whole does NOT act as one body: for
+  reactions and gestures (crouch, kneel, flinch, gasp, touch, talk, shout) only the person nearest the lead reacts (talking: a few speak, the rest listen) and everyone else
+  keeps their own calm behaviour; walking/working/dancing is done by all, each with their own timing. To make the whole crowd do it together add `"sync":true`, or
+  `"react":N` for N people. Write who reacts by naming the member (`villagers_3`) when the story needs a particular person. Shots last as long as the voice needs; narrate only the script's words.
 - A character exists from its first appearance (acts, is focused or is in `present`) until a beat lists it in `hide`. No teleporting unless a beat gives `from` (a hard cut).
   Walking is ~1-1.8 m/s: keep walks under ~10 m per beat, cut elsewhere. Steep cliffs are not walkable; use `fall` with `to` = landing place.
 - Night: just write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, close/medium for emotion,

@@ -85,8 +85,8 @@
     2.277,
     11.879
    ],
-   "rot_z": 148.4,
-   "scale": 1.007,
+   "rot_z": 33.19,
+   "scale": 1.039,
    "look": {
     "outfit": "elder",
     "hair": "buzzed_f",
@@ -123,8 +123,8 @@
     -2.783,
     26.657
    ],
-   "rot_z": 90.94,
-   "scale": 0.942,
+   "rot_z": 153.82,
+   "scale": 1.03,
    "look": {
     "outfit": "elder",
     "hair": "long",
@@ -143,9 +143,9 @@
    },
    "rgb": {
     "main": [
-     0.32,
-     0.2,
-     0.1
+     0.35,
+     0.38,
+     0.14
     ]
    },
    "hide_shots": [
@@ -161,8 +161,8 @@
     -8.489,
     19.135
    ],
-   "rot_z": 17.37,
-   "scale": 0.963,
+   "rot_z": -29.88,
+   "scale": 1.037,
    "look": {
     "outfit": "elder",
     "hair": "buns",
@@ -199,8 +199,8 @@
     -1.492,
     21.206
    ],
-   "rot_z": 151.85,
-   "scale": 0.956,
+   "rot_z": 56.67,
+   "scale": 0.992,
    "look": {
     "outfit": "elder",
     "hair": "bald",
@@ -237,8 +237,8 @@
     8.728,
     24.849
    ],
-   "rot_z": -111.24,
-   "scale": 0.959,
+   "rot_z": 37.17,
+   "scale": 0.943,
    "look": {
     "outfit": "villager",
     "hair": "parted",
@@ -248,44 +248,6 @@
     "tones": {
      "main": "clay",
      "second": "ash",
-     "trim": "leather",
-     "white": "white",
-     "black": "black",
-     "leather": "leather"
-    },
-    "aura": null
-   },
-   "rgb": {
-    "main": [
-     0.35,
-     0.38,
-     0.14
-    ]
-   },
-   "hide_shots": [
-    0,
-    1,
-    2
-   ]
-  },
-  {
-   "id": "villagers_7",
-   "model": "male",
-   "pos": [
-    -5.108,
-    19.897
-   ],
-   "rot_z": -107.79,
-   "scale": 0.969,
-   "look": {
-    "outfit": "villager",
-    "hair": "parted",
-    "hair_color": "brown",
-    "skin": "deep",
-    "beard": false,
-    "tones": {
-     "main": "moss",
-     "second": "wool",
      "trim": "leather",
      "white": "white",
      "black": "black",
@@ -307,14 +269,52 @@
    ]
   },
   {
+   "id": "villagers_7",
+   "model": "male",
+   "pos": [
+    -5.108,
+    19.897
+   ],
+   "rot_z": -134.56,
+   "scale": 1.015,
+   "look": {
+    "outfit": "villager",
+    "hair": "parted",
+    "hair_color": "brown",
+    "skin": "deep",
+    "beard": false,
+    "tones": {
+     "main": "moss",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
    "id": "villagers_8",
    "model": "female",
    "pos": [
     5.11,
     15.76
    ],
-   "rot_z": -44.03,
-   "scale": 0.969,
+   "rot_z": -95.48,
+   "scale": 1.03,
    "look": {
     "outfit": "villager",
     "hair": "buzzed_f",
@@ -351,8 +351,8 @@
     3.685,
     20.493
    ],
-   "rot_z": 35.26,
-   "scale": 1.051,
+   "rot_z": -101.81,
+   "scale": 0.973,
    "look": {
     "outfit": "elder",
     "hair": "buzzed",
@@ -389,8 +389,8 @@
     -0.381,
     11.965
    ],
-   "rot_z": 44.63,
-   "scale": 0.993,
+   "rot_z": 141.08,
+   "scale": 1.053,
    "look": {
     "outfit": "villager",
     "hair": "parted",
@@ -427,8 +427,8 @@
     7.39,
     16.621
    ],
-   "rot_z": -60.44,
-   "scale": 1.029,
+   "rot_z": 13.67,
+   "scale": 0.979,
    "look": {
     "outfit": "villager",
     "hair": "bald",
@@ -465,8 +465,8 @@
     -0.265,
     22.332
    ],
-   "rot_z": -32.09,
-   "scale": 0.943,
+   "rot_z": -9.82,
+   "scale": 1.036,
    "look": {
     "outfit": "elder",
     "hair": "long",
@@ -476,6 +476,44 @@
     "tones": {
      "main": "clay",
      "second": "ash",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "villagers_13",
+   "model": "male",
+   "pos": [
+    2.961,
+    19.467
+   ],
+   "rot_z": 19.38,
+   "scale": 1.027,
+   "look": {
+    "outfit": "elder",
+    "hair": "long",
+    "hair_color": "grey",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "ash",
+     "second": "wool",
      "trim": "leather",
      "white": "white",
      "black": "black",
@@ -497,52 +535,14 @@
    ]
   },
   {
-   "id": "villagers_13",
-   "model": "male",
-   "pos": [
-    2.961,
-    19.467
-   ],
-   "rot_z": 80.36,
-   "scale": 1.0,
-   "look": {
-    "outfit": "elder",
-    "hair": "long",
-    "hair_color": "grey",
-    "skin": "fair",
-    "beard": false,
-    "tones": {
-     "main": "ash",
-     "second": "wool",
-     "trim": "leather",
-     "white": "white",
-     "black": "black",
-     "leather": "leather"
-    },
-    "aura": null
-   },
-   "rgb": {
-    "main": [
-     0.35,
-     0.38,
-     0.14
-    ]
-   },
-   "hide_shots": [
-    0,
-    1,
-    2
-   ]
-  },
-  {
    "id": "villagers_14",
    "model": "female",
    "pos": [
     -5.764,
     17.166
    ],
-   "rot_z": 105.37,
-   "scale": 1.004,
+   "rot_z": 125.86,
+   "scale": 1.028,
    "look": {
     "outfit": "villager",
     "hair": "parted",
@@ -579,8 +579,8 @@
     1.847,
     15.385
    ],
-   "rot_z": 61.69,
-   "scale": 1.007,
+   "rot_z": 65.11,
+   "scale": 0.982,
    "look": {
     "outfit": "villager",
     "hair": "long",
@@ -617,8 +617,8 @@
     2.0,
     15.0
    ],
-   "rot_z": 87.65,
-   "scale": 0.942,
+   "rot_z": -30.87,
+   "scale": 1.028,
    "look": {
     "outfit": "doctor",
     "hair": "parted",
@@ -660,8 +660,8 @@
     5.0,
     15.0
    ],
-   "rot_z": 91.22,
-   "scale": 0.986,
+   "rot_z": 71.31,
+   "scale": 1.006,
    "look": {
     "outfit": "doctor",
     "hair": "buns",
@@ -680,9 +680,9 @@
    },
    "rgb": {
     "main": [
-     0.15,
-     0.3,
-     0.7
+     0.8,
+     0.8,
+     0.78
     ]
    },
    "hide_shots": [
@@ -703,8 +703,8 @@
     8.0,
     15.0
    ],
-   "rot_z": 50.27,
-   "scale": 1.016,
+   "rot_z": 114.7,
+   "scale": 1.015,
    "look": {
     "outfit": "doctor",
     "hair": "buzzed",
@@ -723,9 +723,9 @@
    },
    "rgb": {
     "main": [
-     0.8,
-     0.8,
-     0.78
+     0.15,
+     0.3,
+     0.7
     ]
    },
    "hide_shots": [
@@ -1423,7 +1423,7 @@
    "narration": "He remembers the saying,"
   },
   {
-   "dur": 2.97,
+   "dur": 2.54,
    "time": "day",
    "camera": {
     "target": {
@@ -1448,7 +1448,7 @@
      "clip": "Idle_Talking_Loop",
      "at": 0.0,
      "energy": 1.6,
-     "dur": 2.97
+     "dur": 2.54
     }
    ],
    "narration": "\"in the country of the blind,"
@@ -1465,13 +1465,13 @@
      ]
     },
     "from": {
-     "az": -9.64,
+     "az": -70.62,
      "dist": 34.689,
      "h": 8.742,
      "lens": 45
     },
     "to": {
-     "az": -9.64,
+     "az": -70.62,
      "dist": 27.057,
      "h": 8.742,
      "lens": 46.8
@@ -1481,98 +1481,128 @@
     {
      "char": "villagers_1",
      "clip": "Idle_Loop",
-     "at": 0.452,
-     "dur": 4.408
+     "at": 0.582,
+     "dur": 4.278,
+     "phase": 0.912,
+     "speed": 0.996
     },
     {
      "char": "villagers_2",
      "clip": "Idle_Loop",
-     "at": 0.625,
-     "dur": 4.235
+     "at": 0.071,
+     "dur": 4.789,
+     "phase": 0.095,
+     "speed": 1.051
     },
     {
      "char": "villagers_3",
      "clip": "Idle_Loop",
-     "at": 0.541,
-     "dur": 4.319
+     "at": 0.493,
+     "dur": 4.367,
+     "phase": 0.056,
+     "speed": 0.951
     },
     {
      "char": "villagers_4",
      "clip": "Idle_Loop",
-     "at": 0.269,
-     "dur": 4.591
+     "at": 0.179,
+     "dur": 4.681,
+     "phase": 0.641,
+     "speed": 1.007
     },
     {
      "char": "villagers_5",
      "clip": "Idle_Loop",
-     "at": 0.231,
-     "dur": 4.629
+     "at": 0.432,
+     "dur": 4.428,
+     "phase": 0.485,
+     "speed": 0.97
     },
     {
      "char": "villagers_6",
      "clip": "Idle_Loop",
-     "at": 0.655,
-     "dur": 4.205
+     "at": 0.381,
+     "dur": 4.479,
+     "phase": 0.077,
+     "speed": 0.978
     },
     {
      "char": "villagers_7",
      "clip": "Idle_Loop",
-     "at": 0.457,
-     "dur": 4.403
+     "at": 0.735,
+     "dur": 4.125,
+     "phase": 0.927,
+     "speed": 1.02
     },
     {
      "char": "villagers_8",
      "clip": "Idle_Loop",
-     "at": 0.28,
-     "dur": 4.58
+     "at": 0.422,
+     "dur": 4.438,
+     "phase": 0.179,
+     "speed": 0.985
     },
     {
      "char": "villagers_9",
      "clip": "Idle_Loop",
-     "at": 0.134,
-     "dur": 4.726
+     "at": 0.252,
+     "dur": 4.608,
+     "phase": 0.747,
+     "speed": 0.988
     },
     {
      "char": "villagers_10",
      "clip": "Idle_Loop",
-     "at": 0.125,
-     "dur": 4.735
+     "at": 0.221,
+     "dur": 4.639,
+     "phase": 0.723,
+     "speed": 1.013
     },
     {
      "char": "villagers_11",
      "clip": "Idle_Loop",
-     "at": 0.665,
-     "dur": 4.195
+     "at": 0.171,
+     "dur": 4.689,
+     "phase": 0.57,
+     "speed": 1.059
     },
     {
      "char": "villagers_12",
      "clip": "Idle_Loop",
-     "at": 0.172,
-     "dur": 4.688
+     "at": 0.301,
+     "dur": 4.559,
+     "phase": 0.182,
+     "speed": 1.094
     },
     {
      "char": "villagers_13",
      "clip": "Idle_Loop",
-     "at": 0.252,
-     "dur": 4.608
+     "at": 0.056,
+     "dur": 4.804,
+     "phase": 0.432,
+     "speed": 1.006
     },
     {
      "char": "villagers_14",
      "clip": "Idle_Loop",
-     "at": 0.67,
-     "dur": 4.19
+     "at": 0.856,
+     "dur": 4.004,
+     "phase": 0.146,
+     "speed": 0.992
     },
     {
      "char": "villagers_15",
      "clip": "Idle_Loop",
-     "at": 0.127,
-     "dur": 4.733
+     "at": 0.543,
+     "dur": 4.317,
+     "phase": 0.248,
+     "speed": 0.974
     }
    ],
    "narration": "the one-eyed man is king,\" and expects to rule them."
   },
   {
-   "dur": 2.52,
+   "dur": 2.59,
    "time": "day",
    "camera": {
     "target": {
@@ -1603,7 +1633,7 @@
    "narration": "He is wrong."
   },
   {
-   "dur": 3.52,
+   "dur": 4.34,
    "time": "day",
    "camera": {
     "target": {
@@ -1614,13 +1644,13 @@
      ]
     },
     "from": {
-     "az": 170.36,
+     "az": 109.38,
      "dist": 34.689,
      "h": 8.742,
      "lens": 45
     },
     "to": {
-     "az": 170.36,
+     "az": 109.38,
      "dist": 27.057,
      "h": 8.742,
      "lens": 46.8
@@ -1630,107 +1660,162 @@
     {
      "char": "villagers_1",
      "clip": "Idle_Talking_Loop",
-     "at": 0.452,
+     "at": 1.256,
      "energy": 1.2,
-     "dur": 3.068
+     "move": {
+      "to": [
+       -6.334,
+       13.008
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 2.5,
+     "phase": 0.912
     },
     {
      "char": "villagers_2",
      "clip": "Idle_Talking_Loop",
-     "at": 0.625,
+     "at": 1.103,
      "energy": 1.2,
-     "dur": 2.895
+     "move": {
+      "to": [
+       2.277,
+       11.879
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 2.5,
+     "phase": 0.095
     },
     {
      "char": "villagers_3",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.541,
-     "energy": 1.2,
-     "dur": 2.979
+     "clip": "Idle_Loop",
+     "at": 0.493,
+     "dur": 3.847,
+     "phase": 0.056,
+     "speed": 0.951
     },
     {
      "char": "villagers_4",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.269,
-     "energy": 1.2,
-     "dur": 3.251
+     "clip": "Idle_Loop",
+     "at": 0.179,
+     "dur": 4.161,
+     "phase": 0.641,
+     "speed": 1.007
     },
     {
      "char": "villagers_5",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.231,
-     "energy": 1.2,
-     "dur": 3.289
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.432,
+     "dur": 3.908,
+     "phase": 0.485,
+     "speed": 0.97
     },
     {
      "char": "villagers_6",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.655,
-     "energy": 1.2,
-     "dur": 2.865
+     "clip": "Idle_Loop",
+     "at": 0.381,
+     "dur": 3.959,
+     "phase": 0.077,
+     "speed": 0.978
     },
     {
      "char": "villagers_7",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.457,
-     "energy": 1.2,
-     "dur": 3.063
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.735,
+     "dur": 3.605,
+     "phase": 0.927,
+     "speed": 1.02
     },
     {
      "char": "villagers_8",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.28,
-     "energy": 1.2,
-     "dur": 3.24
+     "clip": "Idle_Loop",
+     "at": 0.422,
+     "dur": 3.918,
+     "phase": 0.179,
+     "speed": 0.985
     },
     {
      "char": "villagers_9",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.134,
-     "energy": 1.2,
-     "dur": 3.386
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.252,
+     "dur": 4.088,
+     "phase": 0.747,
+     "speed": 0.988
     },
     {
      "char": "villagers_10",
      "clip": "Idle_Talking_Loop",
-     "at": 0.125,
+     "at": 0.221,
      "energy": 1.2,
-     "dur": 3.395
+     "move": {
+      "to": [
+       -0.381,
+       11.965
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 2.5,
+     "phase": 0.723
     },
     {
      "char": "villagers_11",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.665,
-     "energy": 1.2,
-     "dur": 2.855
+     "clip": "Idle_Loop",
+     "at": 0.171,
+     "dur": 4.169,
+     "phase": 0.57,
+     "speed": 1.059
     },
     {
      "char": "villagers_12",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.172,
-     "energy": 1.2,
-     "dur": 3.348
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.301,
+     "dur": 4.039,
+     "phase": 0.182,
+     "speed": 1.094
     },
     {
      "char": "villagers_13",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.252,
-     "energy": 1.2,
-     "dur": 3.268
+     "clip": "Idle_Loop",
+     "at": 0.056,
+     "dur": 4.284,
+     "phase": 0.432,
+     "speed": 1.006
     },
     {
      "char": "villagers_14",
-     "clip": "Idle_Talking_Loop",
-     "at": 0.67,
-     "energy": 1.2,
-     "dur": 2.85
+     "clip": "Idle_Loop",
+     "at": 0.856,
+     "dur": 3.484,
+     "phase": 0.146,
+     "speed": 0.992
     },
     {
      "char": "villagers_15",
      "clip": "Idle_Talking_Loop",
-     "at": 0.127,
+     "at": 1.493,
      "energy": 1.2,
-     "dur": 3.393
+     "move": {
+      "to": [
+       1.847,
+       15.385
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 2.5,
+     "phase": 0.248
     }
    ],
    "narration": "They have no word for sight,"
@@ -1747,13 +1832,13 @@
      ]
     },
     "from": {
-     "az": 1.22,
+     "az": -18.69,
      "dist": 14.355,
      "h": 3.79,
      "lens": 58
     },
     "to": {
-     "az": 1.22,
+     "az": -18.69,
      "dist": 11.197,
      "h": 3.79,
      "lens": 60.3
@@ -1763,26 +1848,32 @@
     {
      "char": "doctors_1",
      "clip": "Idle_Loop",
-     "at": 0.302,
-     "dur": 3.898
+     "at": 0.02,
+     "dur": 4.18,
+     "phase": 0.862,
+     "speed": 0.953
     },
     {
      "char": "doctors_2",
      "clip": "Idle_Loop",
-     "at": 0.336,
-     "dur": 3.864
+     "at": 0.885,
+     "dur": 3.315,
+     "phase": 0.552,
+     "speed": 1.004
     },
     {
      "char": "doctors_3",
      "clip": "Idle_Loop",
-     "at": 0.422,
-     "dur": 3.778
+     "at": 0.668,
+     "dur": 3.532,
+     "phase": 0.516,
+     "speed": 0.926
     }
    ],
    "narration": "and they think his talk of seeing is madness."
   },
   {
-   "dur": 4.06,
+   "dur": 5.28,
    "time": "day",
    "camera": {
     "target": {
@@ -1793,13 +1884,13 @@
      ]
     },
     "from": {
-     "az": 80.36,
+     "az": 19.38,
      "dist": 21.584,
      "h": 3.626,
      "lens": 28
     },
     "to": {
-     "az": 80.36,
+     "az": 19.38,
      "dist": 23.743,
      "h": 21.286,
      "lens": 28
@@ -1809,113 +1900,156 @@
     {
      "char": "villagers_1",
      "clip": "Idle_Rail_Call",
-     "at": 0.452,
+     "at": 1.171,
      "energy": 1.8,
+     "move": {
+      "to": [
+       -6.334,
+       13.008
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
      "dur": 2.8
     },
     {
      "char": "villagers_2",
      "clip": "Idle_Rail_Call",
-     "at": 0.625,
+     "at": 0.916,
      "energy": 1.8,
+     "move": {
+      "to": [
+       2.277,
+       11.879
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
      "dur": 2.8
     },
     {
      "char": "villagers_3",
-     "clip": "Idle_Rail_Call",
-     "at": 0.541,
-     "energy": 1.8,
-     "dur": 2.8
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.493,
+     "dur": 4.787,
+     "phase": 0.056,
+     "speed": 0.951
     },
     {
      "char": "villagers_4",
-     "clip": "Idle_Rail_Call",
-     "at": 0.269,
-     "energy": 1.8,
-     "dur": 2.8
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.179,
+     "dur": 5.101,
+     "phase": 0.641,
+     "speed": 1.007
     },
     {
      "char": "villagers_5",
-     "clip": "Idle_Rail_Call",
-     "at": 0.231,
-     "energy": 1.8,
+     "clip": "Yes",
+     "at": 0.432,
      "dur": 2.8
     },
     {
      "char": "villagers_6",
-     "clip": "Idle_Rail_Call",
-     "at": 0.655,
-     "energy": 1.8,
-     "dur": 2.8
+     "clip": "Idle_Loop",
+     "at": 0.381,
+     "dur": 4.899,
+     "phase": 0.077,
+     "speed": 0.978
     },
     {
      "char": "villagers_7",
-     "clip": "Idle_Rail_Call",
-     "at": 0.457,
-     "energy": 1.8,
+     "clip": "Yes",
+     "at": 0.735,
      "dur": 2.8
     },
     {
      "char": "villagers_8",
-     "clip": "Idle_Rail_Call",
-     "at": 0.28,
-     "energy": 1.8,
+     "clip": "Yes",
+     "at": 0.422,
      "dur": 2.8
     },
     {
      "char": "villagers_9",
-     "clip": "Idle_Rail_Call",
-     "at": 0.134,
-     "energy": 1.8,
+     "clip": "Yes",
+     "at": 0.252,
      "dur": 2.8
     },
     {
      "char": "villagers_10",
      "clip": "Idle_Rail_Call",
-     "at": 0.125,
+     "at": 0.221,
      "energy": 1.8,
+     "move": {
+      "to": [
+       -0.381,
+       11.965
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
      "dur": 2.8
     },
     {
      "char": "villagers_11",
-     "clip": "Idle_Rail_Call",
-     "at": 0.665,
-     "energy": 1.8,
-     "dur": 2.8
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.171,
+     "dur": 5.109,
+     "phase": 0.57,
+     "speed": 1.059
     },
     {
      "char": "villagers_12",
-     "clip": "Idle_Rail_Call",
-     "at": 0.172,
-     "energy": 1.8,
-     "dur": 2.8
+     "clip": "Idle_Loop",
+     "at": 0.301,
+     "dur": 4.979,
+     "phase": 0.182,
+     "speed": 1.094
     },
     {
      "char": "villagers_13",
-     "clip": "Idle_Rail_Call",
-     "at": 0.252,
-     "energy": 1.8,
-     "dur": 2.8
+     "clip": "Idle_Loop",
+     "at": 0.056,
+     "dur": 5.224,
+     "phase": 0.432,
+     "speed": 1.006
     },
     {
      "char": "villagers_14",
-     "clip": "Idle_Rail_Call",
-     "at": 0.67,
-     "energy": 1.8,
-     "dur": 2.8
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.856,
+     "dur": 4.424,
+     "phase": 0.146,
+     "speed": 0.992
     },
     {
      "char": "villagers_15",
      "clip": "Idle_Rail_Call",
-     "at": 0.127,
+     "at": 2.13,
      "energy": 1.8,
+     "move": {
+      "to": [
+       1.847,
+       15.385
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
      "dur": 2.8
     }
    ],
    "narration": "They are better at living in the dark than he is,"
   },
   {
-   "dur": 3.86,
+   "dur": 3.76,
    "time": "day",
    "camera": {
     "target": {
@@ -1944,7 +2078,7 @@
      "char": "nunez",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 3.86
+     "dur": 3.76
     }
    ],
    "narration": "and they say his eyes are diseased."
@@ -1981,7 +2115,7 @@
    "narration_span": 4
   },
   {
-   "dur": 6.36,
+   "dur": 6.08,
    "time": "day",
    "camera": {
     "target": {
@@ -2008,7 +2142,7 @@
     {
      "char": "doctors_1",
      "clip": "Walk_Loop",
-     "at": 0.302,
+     "at": 0.02,
      "dur": 5.707,
      "speed": 1.7,
      "move": {
@@ -2016,13 +2150,14 @@
        -5.4,
        22.0
       ]
-     }
+     },
+     "phase": 0.862
     },
     {
      "char": "doctors_2",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 0.336,
+     "dur": 0.885,
      "move": {
       "place": [
        7.467,
@@ -2032,12 +2167,13 @@
        7.467,
        12.667
       ]
-     }
+     },
+     "phase": 0.552
     },
     {
      "char": "doctors_2",
      "clip": "Walk_Loop",
-     "at": 0.336,
+     "at": 0.885,
      "dur": 4.815,
      "speed": 1.7,
      "move": {
@@ -2045,13 +2181,14 @@
        0.947,
        18.267
       ]
-     }
+     },
+     "phase": 0.552
     },
     {
      "char": "doctors_3",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 0.422,
+     "dur": 0.668,
      "move": {
       "place": [
        11.818,
@@ -2061,12 +2198,13 @@
        11.818,
        11.578
       ]
-     }
+     },
+     "phase": 0.516
     },
     {
      "char": "doctors_3",
      "clip": "Walk_Loop",
-     "at": 0.422,
+     "at": 0.668,
      "dur": 4.491,
      "speed": 1.7,
      "move": {
@@ -2074,12 +2212,13 @@
        5.508,
        16.524
       ]
-     }
+     },
+     "phase": 0.516
     }
    ]
   },
   {
-   "dur": 4.33,
+   "dur": 4.74,
    "time": "day",
    "camera": {
     "target": {
@@ -2105,44 +2244,33 @@
    "actions": [
     {
      "char": "doctors_1",
-     "clip": "Idle_Loop",
-     "at": 0.0,
-     "dur": 0.302,
+     "clip": "Walk_Loop",
+     "at": 0.02,
+     "dur": 2.395,
+     "speed": 0.953,
      "move": {
       "place": [
        -8.752,
        25.07
       ],
       "to": [
-       -8.752,
-       25.07
-      ]
-     }
-    },
-    {
-     "char": "doctors_1",
-     "clip": "Walk_Loop",
-     "at": 0.302,
-     "dur": 2.189,
-     "speed": 1.042,
-     "move": {
-      "to": [
        -10.283,
        26.911
       ]
-     }
+     },
+     "phase": 0.862
     },
     {
      "char": "doctors_1",
      "clip": "Interact",
-     "at": 2.491,
+     "at": 2.415,
      "dur": 1.2
     },
     {
      "char": "doctors_2",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 0.336,
+     "dur": 0.885,
      "move": {
       "place": [
        -0.777,
@@ -2152,32 +2280,34 @@
        -0.777,
        19.7
       ]
-     }
+     },
+     "phase": 0.552
     },
     {
      "char": "doctors_2",
      "clip": "Walk_Loop",
-     "at": 0.336,
-     "dur": 2.271,
-     "speed": 1.019,
+     "at": 0.885,
+     "dur": 2.305,
+     "speed": 1.004,
      "move": {
       "to": [
        -2.601,
        21.306
       ]
-     }
+     },
+     "phase": 0.552
     },
     {
      "char": "doctors_2",
      "clip": "Interact",
-     "at": 2.607,
+     "at": 3.19,
      "dur": 1.2
     },
     {
      "char": "doctors_3",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 0.422,
+     "dur": 0.668,
      "move": {
       "place": [
        4.967,
@@ -2187,31 +2317,33 @@
        4.967,
        16.944
       ]
-     }
+     },
+     "phase": 0.516
     },
     {
      "char": "doctors_3",
      "clip": "Walk_Loop",
-     "at": 0.422,
-     "dur": 2.355,
-     "speed": 0.984,
+     "at": 0.668,
+     "dur": 2.503,
+     "speed": 0.926,
      "move": {
       "to": [
        2.94,
        18.291
       ]
-     }
+     },
+     "phase": 0.516
     },
     {
      "char": "doctors_3",
      "clip": "Interact",
-     "at": 2.777,
+     "at": 3.171,
      "dur": 1.2
     }
    ]
   },
   {
-   "dur": 4.96,
+   "dur": 5.21,
    "time": "day",
    "camera": {
     "target": {
@@ -2238,7 +2370,7 @@
     {
      "char": "doctors_1",
      "clip": "Walk_Carry_Loop",
-     "at": 0.302,
+     "at": 0.02,
      "dur": 2.5,
      "speed": 1.611,
      "move": {
@@ -2246,13 +2378,14 @@
        -11.411,
        28.927
       ]
-     }
+     },
+     "phase": 0.862
     },
     {
      "char": "doctors_2",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 0.336,
+     "dur": 0.885,
      "move": {
       "place": [
        -1.91,
@@ -2262,12 +2395,13 @@
        -1.91,
        20.465
       ]
-     }
+     },
+     "phase": 0.552
     },
     {
      "char": "doctors_2",
      "clip": "Walk_Carry_Loop",
-     "at": 0.336,
+     "at": 0.885,
      "dur": 3.621,
      "speed": 1.7,
      "move": {
@@ -2275,13 +2409,14 @@
        -4.664,
        23.367
       ]
-     }
+     },
+     "phase": 0.552
     },
     {
      "char": "doctors_3",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 0.422,
+     "dur": 0.668,
      "move": {
       "place": [
        4.318,
@@ -2291,12 +2426,13 @@
        4.318,
        16.762
       ]
-     }
+     },
+     "phase": 0.516
     },
     {
      "char": "doctors_3",
      "clip": "Walk_Carry_Loop",
-     "at": 0.422,
+     "at": 0.668,
      "dur": 4.193,
      "speed": 1.7,
      "move": {
@@ -2304,7 +2440,8 @@
        0.869,
        19.856
       ]
-     }
+     },
+     "phase": 0.516
     }
    ]
   },
@@ -2354,7 +2491,7 @@
    "narration": "The night before,"
   },
   {
-   "dur": 3.82,
+   "dur": 3.32,
    "time": "sunrise",
    "camera": {
     "target": {
@@ -2384,7 +2521,7 @@
      "char": "nunez",
      "clip": "Idle_Loop",
      "at": 1.0,
-     "dur": 2.82
+     "dur": 2.32
     }
    ],
    "narration": "he sees the sunrise on the mountains,"
@@ -2436,5 +2573,9 @@
    "narration": "and he climbs out."
   }
  ],
- "title": "The Blind Valley"
+ "title": "The Blind Valley",
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93"
+ }
 }
