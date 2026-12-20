@@ -112,5 +112,9 @@ old_style = [dict(start=1, dur=10, clip=a_, speed=1.0, loop=True, xf=6), dict(st
 pz3 = [p[('pose.bones["b"].location', 0)] for p in posebake.compose(old_style, 20, base)]
 check("segments without xf_in/xf_out behave as before", pz3 == pz2, str(pz3[7:13]))
 
+import subprocess
+if subprocess.run([sys.executable, os.path.join(HERE, "test_audio.py")]).returncode:
+    fails.append("test_audio")
+
 print("ALL PASS" if not fails else f"FAILED: {fails}")
 sys.exit(1 if fails else 0)

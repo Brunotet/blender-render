@@ -81,8 +81,8 @@ def _keep_quotes(text, pat):
 
 
 class Compiler:
-    def __init__(self, sb, tts=None, fps=24):
-        self.sb, self.tts, self.fps = sb, tts, fps
+    def __init__(self, sb, tts=None, fps=24, tts_pieces=None):
+        self.sb, self.tts, self.fps, self.tts_pieces = sb, tts, fps, tts_pieces
         self.errs, self.warns = [], []
         self.sun_over = {}
         self.rng_seed = int(sb.get("seed", 7))
@@ -1045,6 +1045,13 @@ class Compiler:
                     pieces = [text] + [None] * (len(beats) - 1); span = len(beats)
             else:
                 pieces = [b.get("narration") for b in beats]
+            pdur = {}                                          # seconds of speech per beat, from the narrator speaking each sentence whole
+            if self.tts_pieces:
+                idx = [i for i, p in enumerate(pieces) if p]
+                import narrator as _nar
+                for g in _nar.groups([pieces[i] for i in idx]):
+                    for k, d in zip(g, self.tts_pieces([pieces[idx[k]] for k in g], sc.get("voice", voice))):
+                        pdur[idx[k]] = d
             cur = []
             for bi, b in enumerate(beats):
                 ctx = f"{sctx}.beats[{bi}]"
@@ -1070,7 +1077,7 @@ class Compiler:
                         chain_end = max(chain_end, a["at"] + (a["dur"] if not a.get("_open") else a.get("_min", 0.0)))
                 need = max(need, chain_end + 0.35)
                 sp = pieces[bi]
-                spd = self.speech(sp, b.get("voice", sc.get("voice", voice))) if sp else 0.0
+                spd = (pdur[bi] if bi in pdur else self.speech(sp, b.get("voice", sc.get("voice", voice)))) if sp else 0.0
                 if sp and span == 1:
                     need = max(need, spd + 0.2 + 0.4 + (0.45 if bi < len(beats) - 1 else 0.85))
                 cur.append(dict(beat=b, per=per, cam=cam, dur=need, sp=sp, tod=btod, appear=appear, hide=hide_now, span=span if sp and span > 1 else 1,
@@ -1150,8 +1157,8 @@ class Compiler:
         return spec
 
 
-def compile_story(sb, tts=None, fps=24):
-    c = Compiler(sb, tts, fps)
+def compile_story(sb, tts=None, fps=24, tts_pieces=None):
+    c = Compiler(sb, tts, fps, tts_pieces)
     spec = c.run()
     secs = sum(s["dur"] for s in spec["shots"])
     rep = {"title": sb.get("title"), "seconds": round(secs, 2), "frames": int(round(secs * fps)), "shots": len(spec["shots"]),
@@ -1162,16 +1169,20 @@ def compile_story(sb, tts=None, fps=24):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("story"); ap.add_argument("--out", required=True); ap.add_argument("--report")
-    ap.add_argument("--tts", action="store_true", help="measure narration with Kokoro (needs KOKORO_DIR) instead of estimating")
+    ap.add_argument("--tts", action="store_true", help="measure narration with the real narrator engines (see narrator.py) instead of estimating")
     ap.add_argument("--fps", type=int, default=24)
     a = ap.parse_args()
     sb = json.load(open(a.story))
-    tts = None
+    tts, tts_pieces = None, None
     if a.tts:
-        import audio
-        tts = lambda text, voice: len(audio.tts(text, voice, 1.0)) / audio.SR
+        import narrator
+        nars = {}
+        def _n(voice):
+            return nars.setdefault(voice, narrator.Narrator(voice=voice))
+        tts = lambda text, voice: len(_n(voice).say(text)) / narrator.SR
+        tts_pieces = lambda texts, voice: [len(x) / narrator.SR for x in _n(voice).pieces(texts)]
     try:
-        spec, rep = compile_story(sb, tts, a.fps)
+        spec, rep = compile_story(sb, tts, a.fps, tts_pieces)
     except StoryError as e:
         print(e, file=sys.stderr)
         if a.report:
