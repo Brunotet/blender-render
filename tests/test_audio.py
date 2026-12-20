@@ -1,0 +1,97 @@
+"""Offline tests (no bpy, no TTS model): sound design, narrator piece-cutting, noise-floor gate, whole audio stage with a speech-shaped test voice.
+    python tests/test_audio.py"""
+import json, math, os, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+for p in (ROOT, os.path.join(ROOT, "scenes")):
+    sys.path.insert(0, p)
+os.environ["NARRATOR_ENGINES"] = "debug"
+import numpy as np
+from scipy import signal
+import audio, narrator as nar, sfx
+
+fails = []
+
+
+def check(name, ok, info=""):
+    print(("PASS " if ok else "FAIL ") + name + (f"  {info}" if info and not ok else ""))
+    if not ok:
+        fails.append(name)
+
+
+SR = sfx.SR
+# ---- 1. sound design: footsteps differ every time, stay soft, have no hiss; ambience has nothing above ~500 Hz except tonal birds/crickets
+sfx.seed(3)
+a, b = sfx.footstep("grass"), sfx.footstep("grass")
+n = min(len(a), len(b))
+check("two footsteps are never identical", float(np.abs(a[:n] - b[:n]).max()) > 0.05)
+for s in sfx.SURFACES:
+    x = sfx.footstep(s, 1.0)
+    S = np.abs(np.fft.rfft(x)) ** 2; f = np.fft.rfftfreq(len(x), 1 / SR)
+    hi = S[f > 8000].sum() / S.sum()
+    check(f"footstep {s}: peak <= 1 and little energy above 8 kHz", np.abs(x).max() <= 1.0001 and hi < 0.02, f"hi={hi:.4f}")
+sfx.seed(5)
+w = sfx.wind(SR * 10)
+S = np.abs(np.fft.rfft(w)) ** 2; f = np.fft.rfftfreq(len(w), 1 / SR)
+check("wind has no energy above 1 kHz (no hiss)", S[f > 1000].sum() / S.sum() < 0.002, str(S[f > 1000].sum() / S.sum()))
+bed = sfx.bed(SR * 20, [(0, 10, "day"), (10, 20, "night")])
+check("ambience bed is stereo, finite and quiet", bed.shape == (2, SR * 20) and np.isfinite(bed).all() and sfx.rms_db(bed) < -36, str(sfx.rms_db(bed)))
+sfx.seed(9); m1 = sfx.bed(SR * 5, [(0, 5, "day")]); sfx.seed(9); m2 = sfx.bed(SR * 5, [(0, 5, "day")])
+check("sound synthesis is deterministic for a seed", np.array_equal(m1, m2))
+
+# ---- 2. narration groups and piece cutting
+spec = json.load(open(os.path.join(ROOT, "scenes", "shots", "cob_real.json")))
+groups = audio.narration_groups(spec)
+flat = [[i for i, _, _ in g] for g in groups]
+check("pieces of one sentence are grouped over shots (3,4,5)", [3, 4, 5] in flat, str(flat))
+pcs = ["He remembers the saying,", '"in the country of the blind,', 'the one-eyed man is king," and expects to rule them.']
+n_ = nar.Narrator()
+out = n_.pieces(pcs)
+full = n_.say(" ".join(pcs))
+check("every piece is non-empty and none is longer than the whole sentence", all(len(x) > SR * 0.4 for x in out) and all(len(x) < len(full) for x in out))
+check("pieces together cover the sentence (cuts lose nothing but pauses)", abs(sum(len(x) for x in out) - len(full)) < SR * 0.6, f"{sum(len(x) for x in out) / SR:.2f} vs {len(full) / SR:.2f}")
+w1 = n_.pieces(["He is wrong. They are blind."])
+w2 = n_.pieces(["He is wrong.", "They are blind."])
+check("a split at a sentence end keeps both sentences intact", len(w2) == 2 and abs((len(w2[0]) + len(w2[1])) - len(w1[0])) < SR * 0.8, f"{[len(x) / SR for x in w2]} {len(w1[0]) / SR}")
+v = nar.voice_chain(np.random.default_rng(1).standard_normal(SR * 2).astype(np.float32) * 0.1)
+check("voice chain levels speech to -20 dBFS active rms", abs(nar.active_rms_db(v) + 20) < 1.5, str(nar.active_rms_db(v)))
+r = nar.resample(np.sin(2 * np.pi * 1000 * np.arange(24000) / 24000).astype(np.float32), 24000)
+check("resampling keeps a 1 kHz tone clean (no linear-interpolation images)", len(r) == SR and 20 * math.log10(np.abs(np.fft.rfft(r)[:20000]).max() / (np.sort(np.abs(np.fft.rfft(r)))[-30] + 1e-9)) > 50)
+
+# ---- 3. the gate catches a constant hiss (the original bug) and passes the clean bed
+tmp = tempfile.mkdtemp()
+dur = 20.0
+ev = []
+def gate_case(x):
+    p = os.path.join(tmp, "m.wav")
+    audio.write_wav(p, x)
+    stems = dict(g=np.zeros(x.shape[1], np.float32), voice=np.zeros(x.shape[1], np.float32), others=x)
+    audio.master(p, os.path.join(tmp, "o.wav"), audio.TARGET_LUFS_NOVO)
+    return audio.qa(os.path.join(tmp, "o.wav"), stems, ev, dur, False, dur, os.path.join(tmp, "o.wav"))
+rng = np.random.default_rng(2)
+hiss = rng.standard_normal(int(SR * dur)).astype(np.float32)
+k = math.exp(-2 * math.pi * 520 / SR)
+hiss = signal.lfilter([1 - k], [1, -k], hiss).astype(np.float32) * 0.5          # the old 'wind': one-pole filtered white noise
+m_bad, e_bad = gate_case(np.stack([hiss, hiss]))
+check("noise-floor gate flags the old one-pole 'wind' hiss", any("noise floor" in e for e in e_bad), str(m_bad))
+sfx.seed(7)
+clean = sfx.bed(int(SR * dur), [(0, dur, "day")]) + sfx.music(dur)
+m_ok, e_ok = gate_case(clean)
+check("noise-floor gate passes the new ambience + music", not any("noise floor" in e for e in e_ok), f"{m_ok} {e_ok}")
+
+# ---- 4. whole audio stage on a short slice of the real shot list
+short = dict(spec, shots=spec["shots"][:3])
+sp = os.path.join(tmp, "s.json"); json.dump(short, open(sp, "w"))
+total = sum(s["dur"] for s in short["shots"])
+subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s=160x90:r=24:d={total}", "-pix_fmt", "yuv420p", os.path.join(tmp, "v.mp4")])
+r = subprocess.run([sys.executable, os.path.join(ROOT, "audio.py"), sp, os.path.join(tmp, "v.mp4"), os.path.join(tmp, "o.mp4")], capture_output=True, text=True,
+                   env=dict(os.environ, NARRATOR_ENGINES="debug"))
+check("audio stage runs end to end and passes its own QA", r.returncode == 0 and "audio OK" in r.stdout, (r.stdout + r.stderr)[-600:])
+if r.returncode == 0:
+    j = json.load(open(os.path.join(tmp, "o_audio.json")))
+    mm = j["history"][-1]["metrics"]
+    check("final loudness -16 LUFS, peak below -1 dBFS, voice well above the bed", abs(mm["lufs"] + 16) < 1.5 and mm["true_peak"] < -1.0 and mm.get("voice_over_bed_db", 99) >= 14, str(mm))
+    check("an SRT was written", os.path.exists(os.path.join(tmp, "o.srt")))
+
+print("ALL PASS" if not fails else f"FAILED: {fails}")
+sys.exit(1 if fails else 0)
