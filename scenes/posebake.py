@@ -169,7 +169,7 @@ def compose(segs, n_frames, base, frames=None):
         if frames is not None and f not in frames:
             poses.append(None)
             continue
-        pose = base["clip"].sample(base["clip"].start + (f - 1) * base["speed"], True)
+        pose = base["clip"].sample(base["clip"].start + (f - 1) * base["speed"] + base.get("phase", 0.0) * getattr(base["clip"], "len", 0.0), True)
         for s in segs:
             xi, xo = s.get("xf_in", s["xf"]), s.get("xf_out", s["xf"])      # 0 = a camera cut: switch on exactly this frame, no blend
             w_in = (1.0 if f >= s["start"] else 0.0) if xi <= 0 else smooth((f - (s["start"] - xi / 2.0)) / xi)
@@ -178,7 +178,8 @@ def compose(segs, n_frames, base, frames=None):
             if w <= 0:
                 continue
             c = s["clip"]
-            sp = c.sample(c.start + (f - s["start"]) * s["speed"], s["loop"])
+            ph = s.get("phase", 0.0) * getattr(c, "len", 0.0) if s["loop"] else 0.0       # a crowd member starts its loop part-way through the cycle
+            sp = c.sample(c.start + (f - s["start"]) * s["speed"] + ph, s["loop"])
             if s.get("energy", 0.0) > 0:
                 sp = exaggerate(sp, clip_ref(c), s["energy"])
             pose = _blend(pose, sp, w)

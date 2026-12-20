@@ -283,7 +283,7 @@ class Compiler:
                     self.chars[mid] = dict(id=mid, look=lk, rgb=None, pos=p, yaw=yaw, model="female" if gender == "female" else "male",
                                            scale=round(float(c.get("scale", 1.0)) * rng.uniform(0.93, 1.06), 3),
                                            color=self.color_of(rng.choice(pal)), group=cid, hidden=set(), seen=False,
-                                           delay=rng.uniform(0.0, 0.7), vary=rng.uniform(0.94, 1.06), anatomy=False, hero=False)
+                                           delay=rng.uniform(0.0, 0.9), vary=rng.uniform(0.9, 1.1), phase=rng.random(), anatomy=False, hero=False)
                     if c.get("palette") and self.chars[mid]["color"]:
                         self.chars[mid]["rgb"] = {"main": [round(v, 4) for v in self.chars[mid]["color"]]}
                     self.groups[cid].append(mid)
@@ -301,7 +301,7 @@ class Compiler:
                     yaw = math.atan2(f[0] - p[0], -(f[1] - p[1]))
             lk = None if c.get("anatomy") else self.make_look(c, g, lrng, f"cast {cid}")
             self.chars[cid] = dict(id=cid, look=lk, rgb=None, pos=p, yaw=yaw, model=g, scale=float(c.get("scale", 1.0)), color=self.color_of(c.get("color")),
-                                   group=None, hidden=set(), seen=False, delay=0.0, vary=1.0, anatomy=bool(c.get("anatomy")),
+                                   group=None, hidden=set(), seen=False, delay=0.0, vary=1.0, phase=0.0, anatomy=bool(c.get("anatomy")),
                                    hero=bool(c.get("hero")))
             if c.get("color") and self.chars[cid]["color"]:
                 self.chars[cid]["rgb"] = {"main": [round(v, 4) for v in self.chars[cid]["color"]]}
@@ -659,10 +659,51 @@ class Compiler:
         pts += [(prev[0] + (w[0] - prev[0]) * i / m, prev[1] + (w[1] - prev[1]) * i / m) for i in range(m + 1)]
         return prev
 
+    def hero_point(self, beat):
+        """Where the lead is (or is heading) in this beat: the point the people around him react to."""
+        hero = next((c for c in self.chars.values() if c.get("hero")), None)
+        if hero is None:
+            return None
+        pt = tuple(hero["pos"])
+        for a in beat.get("do", []):
+            who = a.get("who"); who = who if isinstance(who, list) else [who]
+            if hero["id"] in who and a.get("to") is not None:
+                to = a["to"]
+                q = self._name(to) if isinstance(to, str) else (tuple(to[:2]) if isinstance(to, (list, tuple)) and len(to) >= 2 and all(isinstance(v, (int, float)) for v in to[:2]) else None)
+                if q:
+                    pt = (float(q[0]), float(q[1]))
+        return pt
+
+    def reactors(self, a, clip, members, hero_pt, ctx):
+        """-> {member: "lead"|"echo"} for a group action that only some of the group should perform, or None when everyone does.
+        The lead is the member nearest the hero (the person he is facing); on talking/gesturing clips a few more join in a moment later."""
+        spec = a.get("react")
+        if a.get("sync") or spec in ("all", True):
+            return None
+        if spec is not None and (isinstance(spec, bool) or not isinstance(spec, int) or spec < 1):
+            self.err(f"{ctx}: react must be a whole number >= 1 or \"all\" (how many of the group perform the action; default: only the one nearest the lead)")
+            return None
+        n = len(members)
+        ref = hero_pt or (sum(self.chars[m]["pos"][0] for m in members) / n, sum(self.chars[m]["pos"][1] for m in members) / n)
+        order = sorted(members, key=lambda m: math.hypot(self.chars[m]["pos"][0] - ref[0], self.chars[m]["pos"][1] - ref[1]))
+        lead_n = min(n, spec) if spec else 1
+        echo_n = min(4, max(0, round(0.2 * n))) if (clip in V.TALK and not spec) else 0
+        roles = {m: "lead" for m in order[:lead_n]}
+        roles.update({m: "echo" for m in order[lead_n:lead_n + echo_n]})
+        return roles
+
+    def ambient_clip(self, cid, ctx, listen):
+        """A calm background behaviour for a crowd member that does not take part in the action, chosen per person (stable for a given seed)."""
+        r = random.Random(f"{self.rng_seed}:{cid}:{ctx}")
+        pool = V.AMBIENT_LISTEN if listen else V.AMBIENT
+        return r.choices([c for c, _ in pool], [w for _, w in pool])[0]
+
     def plan_actions(self, beat, bi, ctx, t_start_idx):
         """-> {char: [action dict with relative 'at'/'dur']}, beat_min_dur, falls[], sample points (for keep-out)."""
         per, pts, falls = {}, [], []
-        for ai, a in enumerate(beat.get("do", [])):
+        hero_pt = self.hero_point(beat)
+        for ai, a0 in enumerate(beat.get("do", [])):
+            a = a0
             actx = f"{ctx}.do[{ai}]"
             who = self.members(a.get("who"), actx)
             phrase = a.get("action") or a.get("clip")
@@ -673,13 +714,30 @@ class Compiler:
             if not clip:
                 continue
             is_fall = (a.get("mode") == "fall") or bool(re.match(r"^(fall|tumble|plunge)", str(phrase).strip().lower()))
+            base_clip = clip
+            gnames = [w for w in (a.get("who") if isinstance(a.get("who"), list) else [a.get("who")]) if w in self.groups]
+            roles = None                                       # a crowd addressed as a whole does NOT all do a reaction/gesture at once
+            if gnames and not is_fall and "to" not in a and (clip in V.SOLO or clip in V.TALK):
+                roles = self.reactors(a, clip, [m for m in who if self.chars[m]["group"] in gnames], hero_pt, actx)
             for ci, cid in enumerate(who):
                 ch = self.chars[cid]
+                a, clip = a0, base_clip
+                extra = 0.0
+                if roles is not None and ch["group"] in gnames:
+                    role = roles.get(cid)
+                    if role is None:                           # background person: own calm behaviour, no exaggeration, no turning to the lead
+                        clip = self.ambient_clip(cid, actx, listen=base_clip in V.TALK)
+                        a = {k: v for k, v in a0.items() if k not in ("energy", "face", "face_at", "speed", "sfx", "react", "sync")}
+                    else:
+                        if role == "echo":
+                            extra = random.Random(f"{self.rng_seed}:{cid}:{actx}:echo").uniform(0.5, 1.8)
+                        if hero_pt and not (a0.get("face") or a0.get("face_at")) and tuple(ch["pos"]) != tuple(hero_pt):
+                            a = dict(a0, face_at=[round(hero_pt[0], 3), round(hero_pt[1], 3)])
                 seq = per.setdefault(cid, [])
                 t_at = a.get("at", seq[-1]["at"] + seq[-1]["dur"] if seq else 0.0)
                 grp = ch["group"] is not None
                 if grp:
-                    t_at += ch["delay"]
+                    t_at += ch["delay"] + extra
                 act = dict(char=cid, clip=clip, at=round(t_at, 3))
                 if "energy" in a:
                     try:
@@ -831,6 +889,15 @@ class Compiler:
                 ch["seen"] = True
                 if "dur" not in act:
                     act["dur"] = act.get("_min", 1.0)
+        for cid, seq in per.items():                           # every crowd member runs their own copy of a shared motion: own phase, own speed
+            ch = self.chars[cid]
+            if ch["group"] is None:
+                continue
+            for act in seq:
+                if act["clip"].endswith("_Loop"):
+                    act.setdefault("phase", round(ch["phase"], 3))
+                    if "speed" not in act and "move" not in act:
+                        act["speed"] = round(ch["vary"], 3)
         return per, pts, falls
 
     def lip(self, a, b):

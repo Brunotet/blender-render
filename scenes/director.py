@@ -3,7 +3,7 @@ Spec (top level): fps, characters[{id,model:male|female,scale,color,pos,rot_z,an
   props[...], rides[...], terrain{kind,...}, lights[...], sky/sky_strength (legacy single sky), mocap{...}.
 Action: {char, clip, at, dur, speed, loop, blend, move:{to:[x,y], mode:walk|fall, turns, face}}.
 All clips of all Quaternius Universal packs drive every character (clipbank). Hard-fails on unknown clips/targets, never guesses."""
-import difflib, json, math, os, sys
+import difflib, json, math, os, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -248,7 +248,7 @@ def build(bpy, fps):
             if cut_end is not None:                        # ends on a camera cut: hold the pose right up to it and leave exactly there
                 dur_f = cut_end - start_f
             xf_out = 0 if cut_end is not None else xf
-            segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clip, speed=a.get("speed", 1.0),
+            segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clip, speed=a.get("speed", 1.0), phase=float(a.get("phase", 0.0)),
                                         loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf, xf_in=xf_in, xf_out=xf_out, energy=en))
             bounds.add(start_f); bounds.add(start_f + dur_f)
             if "move" in a:
@@ -262,8 +262,10 @@ def build(bpy, fps):
             if fb_ >= rr[0] and fa_ <= rr[1]:
                 need.update(range(fa_, fb_ + 1))
     for cid, ch in chars.items():
-        poses = posebake.compose(sorted(segs[cid], key=lambda s: s["start"]), n_frames,
-                                 dict(clip=clips_c["Idle_Loop"], speed=1.0), need)
+        h = zlib.crc32(cid.encode())                        # everyone not in the lead breathes at their own pace and phase (a crowd must not sway as one)
+        idle = dict(clip=clips_c["Idle_Loop"], speed=1.0) if ch["cfg"].get("hero") else \
+            dict(clip=clips_c["Idle_Loop"], speed=0.92 + 0.16 * ((h >> 8) % 1000) / 1000.0, phase=(h % 1000) / 1000.0)
+        poses = posebake.compose(sorted(segs[cid], key=lambda s: s["start"]), n_frames, idle, need)
         posebake.bake(bpy, ch["arm"], poses, f"baked_{cid}")
     sc["clip_boundaries"] = sorted(bounds)
     for cid, ch in chars.items():                           # characters that are not in the story yet / any more are not rendered

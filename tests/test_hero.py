@@ -112,6 +112,58 @@ old_style = [dict(start=1, dur=10, clip=a_, speed=1.0, loop=True, xf=6), dict(st
 pz3 = [p[('pose.bones["b"].location', 0)] for p in posebake.compose(old_style, 20, base)]
 check("segments without xf_in/xf_out behave as before", pz3 == pz2, str(pz3[7:13]))
 
+
+# ---- 6. a crowd is made of individuals: only the person the lead faces reacts; everybody has their own phase and speed ------------------
+import copy, compile as SC, vocab
+check("ambient clips exist in the library", all(c in vocab.CLIPS for c, _ in vocab.AMBIENT + vocab.AMBIENT_LISTEN) and vocab.SOLO <= set(vocab.CLIPS) and vocab.TALK <= set(vocab.CLIPS))
+sb0 = json.load(open(os.path.join(ROOT, "story", "cob_real.story.json")))
+
+
+def crowd_run(do_extra, action="crouch"):
+    sb = copy.deepcopy(sb0)
+    sb["scenes"] = [dict(time="day", narration="A test.", beats=[dict(shot="medium", focus="villagers", secs=3.0, present=["villagers", "nunez"],
+                                                                        do=[dict(who="villagers", action=action, secs=3.0, **do_extra)])])]
+    sp = SC.compile_story(sb)
+    sp = sp[0] if isinstance(sp, tuple) else sp
+    pos = {c["id"]: c["pos"] for c in sp["characters"]}
+    acts = [a for a in sp["shots"][0]["actions"] if a["char"].startswith("villagers_")]
+    return sp, pos, acts
+
+
+sp, pos, acts = crowd_run({})
+crouchers = [a["char"] for a in acts if a["clip"] == "Crouch_Idle_Loop"]
+hero = next(c["pos"] for c in sp["characters"] if c.get("hero"))
+nearest = min((c for c in pos if c.startswith("villagers_")), key=lambda c: math.hypot(pos[c][0] - hero[0], pos[c][1] - hero[1]))
+check("only one villager crouches", len(crouchers) == 1, str(crouchers))
+check("the one who crouches is the villager nearest the lead", crouchers == [nearest], f"{crouchers} vs {nearest}")
+check("the others carry on with their own calm idles", len(acts) == 15 and len({a["clip"] for a in acts if a["char"] not in crouchers}) >= 2, str({a["clip"] for a in acts}))
+check("the one who crouches faces the lead", any(a["char"] in crouchers and a.get("move", {}).get("face_at") for a in acts))
+check("no background villager is exaggerated", not [a for a in acts if a["char"] not in crouchers and "energy" in a])
+sp2, _, acts2 = crowd_run({"sync": True})
+check("sync: true makes the whole crowd crouch", sum(a["clip"] == "Crouch_Idle_Loop" for a in acts2) == 15)
+sp3, _, acts3 = crowd_run({"react": 4})
+check("react: 4 lets four crouch", sum(a["clip"] == "Crouch_Idle_Loop" for a in acts3) == 4)
+sp4, _, acts4 = crowd_run({}, action="talk")
+talk = sum(a["clip"] == "Idle_Talking_Loop" for a in acts4)
+check("when talking, a few speak and the rest listen", 2 <= talk <= 8 and talk < 15, str(talk))
+sp5, _, acts5 = crowd_run({}, action="dance")
+check("dancing is shared by everyone", sum(a["clip"] == "Dance_Loop" for a in acts5) == 15)
+check("each dancer has an own phase, speed and start", len({a["phase"] for a in acts5}) >= 12 and len({a["speed"] for a in acts5}) >= 12 and len({a["at"] for a in acts5}) >= 12,
+      f'{len({a["phase"] for a in acts5})} {len({a["speed"] for a in acts5})} {len({a["at"] for a in acts5})}')
+spa, _, acta = crowd_run({})
+check("the same story gives the same crowd every time", [(a["char"], a["clip"]) for a in acta] == [(a["char"], a["clip"]) for a in acts])
+
+
+class _P:
+    start, len = 0.0, 10.0
+    def sample(self, t, loop): return {('pose.bones["b"].location', 0): t % 10.0}
+
+
+ph = lambda v: posebake.compose([dict(start=1, dur=5, clip=_P(), speed=1.0, loop=True, xf=0, xf_in=0, xf_out=0, energy=0.0, phase=v)], 5, dict(clip=_P(), speed=1.0))[2][('pose.bones["b"].location', 0)]
+check("a loop part-way through its cycle starts at another pose", abs(ph(0.0) - ph(0.5)) > 4.0, f"{ph(0.0)} {ph(0.5)}")
+bi = posebake.compose([], 4, dict(clip=_P(), speed=1.0, phase=0.3))[0][('pose.bones["b"].location', 0)]
+check("the idle base also takes a phase", abs(bi - 3.0) < 1e-6, str(bi))
+
 import subprocess
 if subprocess.run([sys.executable, os.path.join(HERE, "test_audio.py")]).returncode:
     fails.append("test_audio")

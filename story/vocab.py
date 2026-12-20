@@ -159,5 +159,12 @@ CLIP_LEN = {"Chest_Open": 1.37, "ClimbUp_1m_RM": 0.67, "Consume": 1.33, "Crouch_
     "Swim_Idle_Loop": 3.33, "Sword_Attack": 1.53, "Sword_Block": 1.23, "Sword_Idle": 1.67, "Sword_Regular_A": 0.43, "Sword_Regular_B": 0.53,
     "Sword_Regular_C": 2.0, "Sword_Regular_Combo": 3.0, "TreeChopping_Loop": 0.97, "Walk_Carry_Loop": 2.0, "Walk_Formal_Loop": 1.33,
     "Walk_Loop": 1.33, "Yes": 2.5, "Zombie_Idle_Loop": 1.33, "Zombie_Scratch": 1.8, "Zombie_Walk_Fwd_Loop": 1.33}
+# Group actions. A crowd that all crouch/flinch/gesture at the same moment looks like one body, so for these clips only the person(s) the lead is
+# facing play the action; everybody else stays in their own calm idle (below). `"sync": true` or `"react": "all"` on the action overrides it.
+# Anything else (walking, working, dancing, sitting ...) is done by the whole group, but every member gets their own start time, speed and phase.
+SOLO = {"Crouch_Idle_Loop", "Fixing_Kneeling", "Hit_Chest", "Hit_Head", "Hit_Knockback", "Zombie_Scratch", "Interact", "Chest_Open"}
+TALK = {"Idle_Talking_Loop", "Idle_Rail_Call", "Idle_No_Loop", "Yes", "Idle_TalkingPhone_Loop"}     # a few speak/gesture, the rest listen
+AMBIENT = (("Idle_Loop", 5), ("Idle_FoldArms_Loop", 2), ("Idle_Talking_Loop", 1))                    # background behaviour, weighted
+AMBIENT_LISTEN = (("Idle_Loop", 5), ("Idle_FoldArms_Loop", 2), ("Yes", 1))
 # one-shots that should HOLD their last pose (lying down, sitting) rather than snap back to idle
 HOLDS = {"Death01", "Sitting_Enter", "Jump_Land"}
