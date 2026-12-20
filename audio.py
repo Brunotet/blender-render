@@ -106,7 +106,10 @@ def narrate(spec, total, narrator=None):
     starts, t = [], 0.0
     for sh in spec["shots"]:
         starts.append(t); t += sh["dur"]
-    narr = narrator or nar.Narrator(voice=spec.get("voice"))
+    narr = narrator
+    if narr is None:                                                            # the engine the compiler timed the shots with speaks them (no mixing of voices)
+        narr = nar.Narrator(engines=(spec.get("narrator") or {}).get("engine"), voice=spec.get("voice"))
+        narr.prepare([" ".join(q[1] for q in g) for g in narration_groups(spec)])
     pieces_all = []
     for g in narration_groups(spec):
         for (i, text, span), x in zip(g, narr.pieces([q[1] for q in g])):
@@ -130,6 +133,7 @@ def narrate(spec, total, narrator=None):
         words = [max(len(q.split()), 1) for q in sents]; tw = sum(words); cur = t0
         for q, w in zip(sents, words):
             seg = dur * w / tw; caps.append((cur, cur + seg, q)); cur += seg
+    narr.notes.append("engine " + narr.engine_id)
     return voice, caps, narr.notes
 
 

@@ -1240,12 +1240,25 @@ def main():
     ap.add_argument("--fps", type=int, default=24)
     a = ap.parse_args()
     sb = json.load(open(a.story))
-    tts, tts_pieces = None, None
+    tts, tts_pieces, proto = None, None, None
     if a.tts:
         import narrator
+        texts = []                                         # the narration exactly as it will be spoken: scene text, or the beats' pieces joined into sentences
+        for sc in sb.get("scenes", []):
+            if sc.get("narration"):
+                texts.append(sc["narration"])
+            else:
+                bt = [b["narration"] for b in sc.get("beats", []) if b.get("narration")]
+                texts += [" ".join(bt[k] for k in g) for g in narrator.groups(bt)]
+        proto = narrator.Narrator(voice=sb.get("voice"))
+        engine = proto.prepare(texts)                      # ONE engine for the whole video: qwen when its sentences are in the voice bank (or a GPU is here), else the backup
         nars = {}
         def _n(voice):
-            return nars.setdefault(voice, narrator.Narrator(voice=voice))
+            if voice not in nars:
+                n = narrator.Narrator(engines=engine, voice=voice)
+                n._mem, n.banks = proto._mem, proto.banks
+                nars[voice] = n
+            return nars[voice]
         tts = lambda text, voice: len(_n(voice).say(text)) / narrator.SR
         tts_pieces = lambda texts, voice: [len(x) / narrator.SR for x in _n(voice).pieces(texts)]
     try:
@@ -1255,6 +1268,9 @@ def main():
         if a.report:
             json.dump({"ok": False, "errors": e.errs}, open(a.report, "w"), indent=1)
         sys.exit(2)
+    if proto is not None:
+        spec["narrator"] = dict(engine=proto.chain[0], id=proto.engine_id)
+        rep["narrator"] = dict(spec["narrator"], notes=proto.notes)
     json.dump(spec, open(a.out, "w"), indent=1)
     rep["ok"] = True
     if a.report:

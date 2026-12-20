@@ -93,5 +93,54 @@ if r.returncode == 0:
     check("final loudness -16 LUFS, peak below -1 dBFS, voice well above the bed", abs(mm["lufs"] + 16) < 1.5 and mm["true_peak"] < -1.0 and mm.get("voice_over_bed_db", 99) >= 14, str(mm))
     check("an SRT was written", os.path.exists(os.path.join(tmp, "o.srt")))
 
+
+# ---- 3. one voice per video: voice bank, engine choice, pinned narrator reference ---------------------------------------------------------
+import hashlib, wave
+
+
+class FakeQ:                                         # an engine that cannot synthesize on this machine (like Qwen on a CPU runner)
+    name = "fake"
+    id = "fake:1"
+    def __init__(self, **_): pass
+    @staticmethod
+    def can_run(): return False
+    def speak(self, text): raise RuntimeError("cannot synthesize here")
+
+
+nar.ENGINES["fake"] = FakeQ
+txt = "He is wrong. They are blind."
+bank = tempfile.mkdtemp()
+n1 = nar.Narrator(engines="fake,debug", bank=[]); n1.banks = []
+check("no bank: the whole narration falls back to the next engine, and says so", n1.prepare([txt]) == "debug" and n1.chain == ["debug"] and any("fake" in q for q in n1.notes), str(n1.notes))
+deb = nar.Narrator(engines="debug", bank=[]); deb.banks = []
+deb.export([txt], bank)
+spoken = json.load(open(os.path.join(bank, "bank.json")))
+check("export writes one wav per sentence and a manifest", len(spoken["sentences"]) == 2 and all(os.path.exists(os.path.join(bank, k + ".wav")) for k in spoken["sentences"]))
+for k, q in spoken["sentences"].items():             # re-key the debug audio as if the fake engine had spoken it
+    os.replace(os.path.join(bank, k + ".wav"), os.path.join(bank, nar.Narrator.key(FakeQ(), q) + ".wav"))
+n2 = nar.Narrator(engines="fake,debug", bank=[bank]); n2.banks = [bank]
+check("every sentence in the voice bank: the bank engine speaks, no synthesis needed", n2.prepare([txt]) == "fake" and n2.chain == ["fake"])
+a_, b_ = n2.say(txt), deb.say(txt)
+check("bank audio is what was exported", len(a_) == len(b_) and float(np.corrcoef(a_, b_)[0, 1]) > 0.999, f"{len(a_)} {len(b_)}")
+part = tempfile.mkdtemp()
+k0 = nar.Narrator.key(FakeQ(), "He is wrong.")
+import shutil; shutil.copy(os.path.join(bank, k0 + ".wav"), os.path.join(part, k0 + ".wav"))
+n3 = nar.Narrator(engines="fake,debug", bank=[part]); n3.banks = [part]
+check("one sentence missing from the bank: the bank engine is NOT chosen (no mixed voices)", n3.prepare([txt]) == "debug")
+try:
+    nar.Narrator(engines="fake", bank=[]).prepare([txt]); check("no engine can speak it: hard-fail", False)
+except RuntimeError as e:
+    check("no engine can speak it: hard-fail with the reason", "fake" in str(e) and "voice bank" in str(e), str(e))
+check("whitespace does not change a sentence's key", nar.Narrator.key(FakeQ(), "He  is\nwrong.") == nar.Narrator.key(FakeQ(), "He is wrong."))
+ref = os.path.join(tempfile.mkdtemp(), "r.wav")
+with wave.open(ref, "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(np.zeros(2400, np.int16).tobytes())
+os.environ["NARRATOR_REF"] = ref
+q = nar.Qwen()
+check("Qwen's id comes from the reference voice alone (no GPU/model needed to look sentences up)", q.id == "qwen:" + hashlib.sha256(open(ref, "rb").read()).hexdigest()[:10])
+del os.environ["NARRATOR_REF"]
+man = json.load(open(os.path.join(ROOT, "assets", "voices", "narrator_ref.json")))
+check("the pinned narrator reference has a url, a checksum and its text", man["url"].startswith("https://") and len(man["sha256"]) == 64 and man["text"] == nar.REF_TEXT)
+
 print("ALL PASS" if not fails else f"FAILED: {fails}")
 sys.exit(1 if fails else 0)
