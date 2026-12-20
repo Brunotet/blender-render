@@ -44,6 +44,9 @@ def make_venv(path):
 
 shots = json.load(open(os.path.join(ROOT, A.get("shots", "scenes/shots/cob_real.json"))))
 text = " ".join((s.get("narration") or "").strip() for s in shots["shots"] if s.get("narration"))
+if A.get("max_chars") and len(text) > A["max_chars"]:                 # a shorter passage for quick voice auditions (cut at a sentence end)
+    cut = text[:A["max_chars"]]; i = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    text = cut[:i + 1] if i > 40 else cut
 open(TMP + "/text.txt", "w").write(text)
 log("lab text:", len(text), "chars:", text[:120], "...")
 
@@ -63,16 +66,20 @@ for name, pkgs in (("qwen", "qwen-tts soundfile scipy"), ("chatterbox", "chatter
             log("venv setup failed for", name); log(traceback.format_exc())
 
 results = []
-for engine, voice in RUNS:
+for engine, voice, *rest in RUNS:
+    label = rest[0] if rest else ""                                   # [engine, voice, label]: label names a persona in args["personas"] (Qwen designs that voice)
     py = VENV.get(engine)
     if not py:
         results.append(dict(engine=engine, voice=voice, error="no environment")); continue
-    name = f"{engine}_{voice.replace('-', 'design')}"
+    name = f"{engine}_{voice.replace('-', 'design')}" + (f"_{label}" if label else "")
     wav = f"{OUT}/{name}.wav"
-    env = dict(os.environ, LAB_TEXT_FILE=TMP + "/text.txt", TTS_CACHE=TMP + "/cache", KOKORO_DIR=TMP + "/kokoro", NARRATOR_REF=OUT + "/narrator_ref.wav" if voice != "default" else "/nonexistent/ref.wav")
+    ref = OUT + "/narrator_ref" + (f"_{label}" if label else "") + ".wav"
+    env = dict(os.environ, LAB_TEXT_FILE=TMP + "/text.txt", TTS_CACHE=TMP + "/cache_" + (label or "x"), KOKORO_DIR=TMP + "/kokoro", NARRATOR_REF=ref if voice != "default" else "/nonexistent/ref.wav")
+    if label:
+        env["NARRATOR_PERSONA"] = A["personas"][label]
     try:
         sh(f"{py} {ROOT}/gpu/jobs/tts_lab_engine.py {engine} {voice} {wav}", env=env)
-        r = json.load(open(wav + ".json")); r["wav"] = name + ".wav"
+        r = json.load(open(wav + ".json")); r["wav"] = name + ".wav"; r["label"] = label
         results.append(r)
     except Exception as e:
         log("RUN FAILED", engine, voice, e); results.append(dict(engine=engine, voice=voice, error=str(e)))

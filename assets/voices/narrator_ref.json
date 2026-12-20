@@ -1,0 +1,7 @@
+{
+ "url": "https://github.com/Brunotet/blender-render/releases/download/gpu-tts_lab-14/narrator_ref.wav",
+ "sha256": "755930c058b5f4fccf4ee989f11cda8e85585067a0a114ec0ab544f55acee5ab",
+ "sr": 24000,
+ "text": "The road ran on through the hills, and for a long time nothing moved on it at all. Then, far off, a single lantern appeared, swaying slowly, and the old man knew that somebody was coming home.",
+ "note": "Narrator reference voice designed once by Qwen3-TTS VoiceDesign (see narrator.PERSONA). Every sentence clones it. Changing this file changes the voice of every future video."
+}

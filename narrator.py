@@ -13,7 +13,7 @@ What makes it sound like a narrator and not a robot:
   * proper polyphase resampling (the first version used linear interpolation = radio-like aliasing);
   * a voice chain: warmth + presence EQ, gentle compression, level matched to a fixed speech loudness.
 Sentence audio is cached ($TTS_CACHE) by (engine, voice, text) so re-renders never re-synthesize."""
-import hashlib, json, math, os, re, subprocess, sys, tempfile
+import hashlib, io, json, math, os, re, subprocess, sys, tempfile, urllib.error, urllib.request, wave
 import numpy as np
 import deps
 
@@ -21,7 +21,7 @@ deps.need("scipy")
 from scipy import signal          # noqa: E402
 
 SR = 44100
-DEFAULT_ENGINES = "kokoro"
+DEFAULT_ENGINES = "qwen,kokoro"      # the first engine that can speak the WHOLE narration does; the rest are the backup
 DEFAULT_KOKORO_VOICE = "bm_fable"
 KOKORO_SPEED = 0.93
 PERSONA = ("A mature male storyteller with a deep, warm, resonant baritone voice and a calm, measured, slightly husky delivery, like a "
@@ -31,6 +31,8 @@ REF_TEXT = ("The road ran on through the hills, and for a long time nothing move
             "appeared, swaying slowly, and the old man knew that somebody was coming home.")
 PAUSE = {".": 0.55, "?": 0.6, "!": 0.5, "…": 0.65, ";": 0.4, ":": 0.4}
 STRETCH_MAX = 1.25
+HERE = os.path.dirname(os.path.abspath(__file__))
+VOICES = os.path.join(HERE, "assets", "voices")
 
 
 # ------------------------------------------------------------------------------------------------------------------ dsp
@@ -137,43 +139,119 @@ class Kokoro:
         return np.asarray(x, np.float32), sr
 
 
+def _json(path):
+    try:
+        return json.load(open(path))
+    except (OSError, ValueError):
+        return {}
+
+
+def _sha256(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def _fetch(url, tries=3):
+    """Bytes of a URL; None when it does not exist (404); other failures are retried, then raised."""
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            err = e
+        except Exception as e:                                            # noqa: BLE001
+            err = e
+        if k < tries - 1:
+            import time; time.sleep(2 * (k + 1))
+    raise err
+
+
+def _ref():
+    """-> (wav path, reference text, sha256) of the narrator's reference voice, or None. Order: $NARRATOR_REF (explicit file; the lab designs into
+    it), assets/voices/narrator_ref.wav, else assets/voices/narrator_ref.json = {url, sha256, text} (downloaded once, checksum-verified)."""
+    env = os.environ.get("NARRATOR_REF")
+    local = env or os.path.join(VOICES, "narrator_ref.wav")
+    txt = local[:-4] + ".txt"
+    if os.path.exists(local):
+        return local, (open(txt).read().strip() if os.path.exists(txt) else REF_TEXT), _sha256(local)
+    man = _json(os.path.join(VOICES, "narrator_ref.json"))
+    if man.get("url") and not env:
+        path = os.path.join(os.environ.get("TTS_CACHE") or tempfile.gettempdir(), "narrator_ref_" + man["sha256"][:12] + ".wav")
+        if not os.path.exists(path):
+            b = _fetch(man["url"])
+            if b is None or hashlib.sha256(b).hexdigest() != man["sha256"]:
+                raise RuntimeError(f"narrator reference voice {man['url']} is missing or does not match its checksum")
+            os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "wb").write(b)
+        return path, man.get("text", REF_TEXT), man["sha256"]
+    return None
+
+
 def _ref_path():
-    here = os.path.dirname(os.path.abspath(__file__))
-    return os.environ.get("NARRATOR_REF") or os.path.join(here, "assets", "voices", "narrator_ref.wav")
+    r = None if os.environ.get("NARRATOR_REF") else _ref()
+    return os.environ.get("NARRATOR_REF") or (r[0] if r else os.path.join(VOICES, "narrator_ref.wav"))
 
 
 class Qwen:
-    """Qwen3-TTS: design the narrator once from PERSONA (saved as assets/voices/narrator_ref.wav so the voice never changes between
-    videos), then clone it for every sentence."""
+    """Qwen3-TTS (Apache-2.0). The narrator is designed ONCE from PERSONA; that reference clip is pinned (assets/voices/narrator_ref.json) and cloned
+    for every sentence, so the voice never changes between videos. The id (and so every sentence's cache/bank key) comes from the reference's
+    checksum alone - a machine without a GPU can still look sentences up in the voice bank; the model is only loaded when a sentence must be spoken."""
     name = "qwen"
 
     def __init__(self, persona=None, **_):
+        self.persona, self.m, self.prompt, self.dev, self.dt = persona or os.environ.get("NARRATOR_PERSONA"), None, None, None, None
+        self.ref = _ref()
+
+    @staticmethod
+    def can_run():
+        try:
+            import torch, qwen_tts          # noqa: F401
+            return bool(torch.cuda.is_available() or os.environ.get("QWEN_CPU") == "1")
+        except Exception:                                                  # noqa: BLE001
+            return False
+
+    @property
+    def id(self):
+        if self.ref is None:
+            self._design()
+        return "qwen:" + self.ref[2][:10]
+
+    def _load(self, mid):
         import torch
         from qwen_tts import Qwen3TTSModel
+        if self.dev is None:
+            self.dev = "cuda" if torch.cuda.is_available() else "cpu"
+            cap = torch.cuda.get_device_capability()[0] if self.dev == "cuda" else 0
+            self.dt = torch.bfloat16 if cap >= 8 else torch.float32
+        return Qwen3TTSModel.from_pretrained(mid, device_map=self.dev, dtype=self.dt)
+
+    def _design(self):
+        if not (os.environ.get("NARRATOR_REF") or os.environ.get("NARRATOR_DESIGN") == "1"):
+            raise RuntimeError("no narrator reference voice (assets/voices/narrator_ref.json); set NARRATOR_DESIGN=1 to design a new one (this changes the voice)")
+        import torch
         import soundfile as sf
+        m = self._load(os.environ.get("QWEN_DESIGN", "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"))
+        w, sr = m.generate_voice_design(text=REF_TEXT, language="English", instruct=self.persona or PERSONA)
+        path = _ref_path()
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        sf.write(path, np.asarray(w[0], np.float32), sr); open(path[:-4] + ".txt", "w").write(REF_TEXT)
+        del m
+        if self.dev == "cuda":
+            torch.cuda.empty_cache()
+        self.ref = (path, REF_TEXT, _sha256(path))
+
+    def _init_model(self):
+        import soundfile as sf
+        _ = self.id
+        wav, sr = sf.read(self.ref[0], dtype="float32")
+        self.m = self._load(os.environ.get("QWEN_BASE", "Qwen/Qwen3-TTS-12Hz-1.7B-Base"))
+        self.prompt = self.m.create_voice_clone_prompt(ref_audio=(wav, sr), ref_text=self.ref[1])
+        import torch
         self.torch = torch
-        dev = "cuda" if torch.cuda.is_available() else "cpu"
-        cap = torch.cuda.get_device_capability()[0] if dev == "cuda" else 0
-        dt = torch.bfloat16 if cap >= 8 else torch.float32
-        load = lambda mid: Qwen3TTSModel.from_pretrained(mid, device_map=dev, dtype=dt)
-        ref = _ref_path()
-        if os.path.exists(ref):
-            wav, sr = sf.read(ref, dtype="float32")
-            txt = open(ref[:-4] + ".txt").read().strip() if os.path.exists(ref[:-4] + ".txt") else REF_TEXT
-        else:
-            m = load(os.environ.get("QWEN_DESIGN", "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"))
-            w, sr = m.generate_voice_design(text=REF_TEXT, language="English", instruct=persona or PERSONA)
-            wav, txt = np.asarray(w[0], np.float32), REF_TEXT
-            os.makedirs(os.path.dirname(ref), exist_ok=True)
-            sf.write(ref, wav, sr); open(ref[:-4] + ".txt", "w").write(txt)
-            del m
-            if dev == "cuda":
-                torch.cuda.empty_cache()
-        self.m = load(os.environ.get("QWEN_BASE", "Qwen/Qwen3-TTS-12Hz-1.7B-Base"))
-        self.prompt = self.m.create_voice_clone_prompt(ref_audio=(wav, sr), ref_text=txt)
-        self.id = "qwen:" + hashlib.sha1(np.asarray(wav, np.float32).tobytes()).hexdigest()[:10]
 
     def speak(self, text):
+        if self.m is None:
+            self._init_model()
         self.torch.manual_seed(int(hashlib.sha1(text.encode()).hexdigest()[:8], 16))
         w, sr = self.m.generate_voice_clone(text=text, language="English", voice_clone_prompt=self.prompt)
         return np.asarray(w[0], np.float32), sr
@@ -257,12 +335,30 @@ def _plausible(x, text):
     return None
 
 
+def _wav_bytes(b):
+    with wave.open(io.BytesIO(b)) as w:
+        if w.getsampwidth() != 2:
+            raise RuntimeError("voice bank files must be 16-bit PCM")
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+        if w.getnchannels() > 1:
+            x = x.reshape(-1, w.getnchannels()).mean(1)
+        return x, w.getframerate()
+
+
+def _norm(text):
+    return " ".join(text.split())
+
+
 class Narrator:
-    def __init__(self, engines=None, voice=None, cache=None):
+    """Speaks narration. Sentence audio comes from (in order) the local cache ($TTS_CACHE), the voice bank (directories/URLs in $TTS_BANK plus the
+    release URLs listed in assets/voices/bank.json - sentences a GPU job already spoke), and only then from the engine itself."""
+
+    def __init__(self, engines=None, voice=None, cache=None, bank=None):
         self.chain = [e.strip() for e in (engines or os.environ.get("NARRATOR_ENGINES", DEFAULT_ENGINES)).split(",") if e.strip()]
         self.voice = voice
         self.cache = cache or os.environ.get("TTS_CACHE")
-        self._eng, self.notes = {}, []
+        self.banks = list(bank or []) + [u for u in os.environ.get("TTS_BANK", "").split(",") if u.strip()] + list(_json(os.path.join(VOICES, "bank.json")).get("urls", []))
+        self._eng, self._mem, self.notes = {}, {}, []
         if self.cache:
             os.makedirs(self.cache, exist_ok=True)
 
@@ -274,28 +370,101 @@ class Narrator:
             self._eng[name] = cls(voice=self.voice) if name == "kokoro" else cls()
         return self._eng[name]
 
+    @staticmethod
+    def key(eng, text):
+        return hashlib.sha1(f"{eng.id}|{_norm(text)}".encode()).hexdigest()
+
+    def _lookup(self, key):
+        """Audio of a sentence that was spoken before (cache or voice bank), else None."""
+        if key in self._mem:
+            return self._mem[key]
+        path = os.path.join(self.cache, key + ".npy") if self.cache else None
+        x = np.load(path) if path and os.path.exists(path) else None
+        if x is None:
+            for src in self.banks:
+                try:
+                    if src.startswith(("http://", "https://")):
+                        b = _fetch(src.rstrip("/") + "/" + key + ".wav")
+                    else:
+                        f = os.path.join(src, key + ".wav")
+                        b = open(f, "rb").read() if os.path.exists(f) else None
+                    if b:
+                        w, sr = _wav_bytes(b)
+                        x = resample(w, sr)
+                        if path:
+                            np.save(path, x)
+                        break
+                except Exception as e:                                       # noqa: BLE001 - a bank that cannot be read is skipped, the next source is tried
+                    self.notes.append(f"voice bank {src}: {type(e).__name__}: {e}")
+        self._mem[key] = x
+        return x
+
+    def prepare(self, texts):
+        """Decide ONCE which engine speaks the WHOLE narration (never a mix of voices within one video): the first engine of the chain that either
+        has every sentence already (cache / voice bank) or can synthesize here. Records why earlier engines were skipped. Hard-fails if none can."""
+        sents = list(dict.fromkeys(s for t in texts if t and t.strip() for s in sentences(_norm(t))))
+        why = []
+        for name in self.chain:
+            try:
+                eng = self._engine(name)
+                missing = [s for s in sents if self._lookup(self.key(eng, s)) is None]
+                if not missing or getattr(type(eng), "can_run", lambda: True)():
+                    self.chain = [name]
+                    if why:
+                        msg = f"narrator: {'; '.join(why)} -> {name} speaks the whole narration"
+                        self.notes.append(msg); print("WARNING " + msg, file=sys.stderr)
+                    return name
+                why.append(f"{name}: {len(missing)} of {len(sents)} sentences are not in the voice bank and there is no GPU here")
+            except Exception as e:                                           # noqa: BLE001
+                why.append(f"{name}: {type(e).__name__}: {e}")
+        raise RuntimeError("narrator: no engine can speak the whole narration - " + " | ".join(why))
+
+    @property
+    def engine_id(self):
+        return self._engine(self.chain[0]).id
+
     def _sentence(self, text):
-        """Raw (unprocessed) audio of ONE sentence at SR: cache, else the first engine in the chain that gives a plausible result."""
+        """Raw (unprocessed) audio of ONE sentence at SR: cache/bank, else the first engine in the chain that gives a plausible result."""
+        text = _norm(text)
         errs = []
         for name in self.chain:
             try:
                 eng = self._engine(name)
-                key = hashlib.sha1(f"{eng.id}|{text}".encode()).hexdigest()
-                path = os.path.join(self.cache, key + ".npy") if self.cache else None
-                if path and os.path.exists(path):
-                    return np.load(path), eng.name
+                key = self.key(eng, text)
+                x = self._lookup(key)
+                if x is not None:
+                    return x, eng.name
                 x, sr = eng.speak(text)
                 x = trim(resample(x, sr))
                 bad = _plausible(x, text)
                 if bad:
                     raise RuntimeError(bad)
-                if path:
-                    np.save(path, x)
+                self._mem[key] = x
+                if self.cache:
+                    np.save(os.path.join(self.cache, key + ".npy"), x)
                 return x, eng.name
             except Exception as e:                                     # noqa: BLE001 - every reason is collected and reported
                 errs.append(f"{name}: {type(e).__name__}: {e}")
                 self.notes.append(f"sentence {text[:40]!r}: {errs[-1]}")
         raise RuntimeError("narrator: every engine failed - " + " | ".join(errs))
+
+    def export(self, texts, outdir):
+        """Speak every sentence of `texts` and write them as <key>.wav (16-bit, SR) + bank.json: a voice bank other machines can use."""
+        os.makedirs(outdir, exist_ok=True)
+        eng = self._engine(self.chain[0])
+        done = {}
+        for t in texts:
+            for s in sentences(_norm(t)) if t and t.strip() else []:
+                if s in done:
+                    continue
+                x, _ = self._sentence(s)
+                key = self.key(self._engine(self.chain[0]), s)
+                with wave.open(os.path.join(outdir, key + ".wav"), "wb") as w:
+                    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+                    w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+                done[s] = key
+        json.dump({"engine": eng.id, "sr": SR, "sentences": {k: s for s, k in done.items()}}, open(os.path.join(outdir, "bank.json"), "w"), indent=1)
+        return done
 
     def say(self, text):
         """One utterance (any number of sentences) -> processed mono float32 at SR, trimmed to the speech."""
