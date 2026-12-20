@@ -1423,7 +1423,7 @@
    "narration": "He remembers the saying,"
   },
   {
-   "dur": 2.54,
+   "dur": 2.56,
    "time": "day",
    "camera": {
     "target": {
@@ -1448,13 +1448,13 @@
      "clip": "Idle_Talking_Loop",
      "at": 0.0,
      "energy": 1.6,
-     "dur": 2.54
+     "dur": 2.56
     }
    ],
    "narration": "\"in the country of the blind,"
   },
   {
-   "dur": 4.86,
+   "dur": 4.89,
    "time": "day",
    "camera": {
     "target": {
@@ -1482,7 +1482,7 @@
      "char": "villagers_1",
      "clip": "Idle_Loop",
      "at": 0.582,
-     "dur": 4.278,
+     "dur": 4.308,
      "phase": 0.912,
      "speed": 0.996
     },
@@ -1490,7 +1490,7 @@
      "char": "villagers_2",
      "clip": "Idle_Loop",
      "at": 0.071,
-     "dur": 4.789,
+     "dur": 4.819,
      "phase": 0.095,
      "speed": 1.051
     },
@@ -1498,7 +1498,7 @@
      "char": "villagers_3",
      "clip": "Idle_Loop",
      "at": 0.493,
-     "dur": 4.367,
+     "dur": 4.397,
      "phase": 0.056,
      "speed": 0.951
     },
@@ -1506,7 +1506,7 @@
      "char": "villagers_4",
      "clip": "Idle_Loop",
      "at": 0.179,
-     "dur": 4.681,
+     "dur": 4.711,
      "phase": 0.641,
      "speed": 1.007
     },
@@ -1514,7 +1514,7 @@
      "char": "villagers_5",
      "clip": "Idle_Loop",
      "at": 0.432,
-     "dur": 4.428,
+     "dur": 4.458,
      "phase": 0.485,
      "speed": 0.97
     },
@@ -1522,7 +1522,7 @@
      "char": "villagers_6",
      "clip": "Idle_Loop",
      "at": 0.381,
-     "dur": 4.479,
+     "dur": 4.509,
      "phase": 0.077,
      "speed": 0.978
     },
@@ -1530,7 +1530,7 @@
      "char": "villagers_7",
      "clip": "Idle_Loop",
      "at": 0.735,
-     "dur": 4.125,
+     "dur": 4.155,
      "phase": 0.927,
      "speed": 1.02
     },
@@ -1538,7 +1538,7 @@
      "char": "villagers_8",
      "clip": "Idle_Loop",
      "at": 0.422,
-     "dur": 4.438,
+     "dur": 4.468,
      "phase": 0.179,
      "speed": 0.985
     },
@@ -1546,7 +1546,7 @@
      "char": "villagers_9",
      "clip": "Idle_Loop",
      "at": 0.252,
-     "dur": 4.608,
+     "dur": 4.638,
      "phase": 0.747,
      "speed": 0.988
     },
@@ -1554,7 +1554,7 @@
      "char": "villagers_10",
      "clip": "Idle_Loop",
      "at": 0.221,
-     "dur": 4.639,
+     "dur": 4.669,
      "phase": 0.723,
      "speed": 1.013
     },
@@ -1562,7 +1562,7 @@
      "char": "villagers_11",
      "clip": "Idle_Loop",
      "at": 0.171,
-     "dur": 4.689,
+     "dur": 4.719,
      "phase": 0.57,
      "speed": 1.059
     },
@@ -1570,7 +1570,7 @@
      "char": "villagers_12",
      "clip": "Idle_Loop",
      "at": 0.301,
-     "dur": 4.559,
+     "dur": 4.589,
      "phase": 0.182,
      "speed": 1.094
     },
@@ -1578,7 +1578,7 @@
      "char": "villagers_13",
      "clip": "Idle_Loop",
      "at": 0.056,
-     "dur": 4.804,
+     "dur": 4.834,
      "phase": 0.432,
      "speed": 1.006
     },
@@ -1586,7 +1586,7 @@
      "char": "villagers_14",
      "clip": "Idle_Loop",
      "at": 0.856,
-     "dur": 4.004,
+     "dur": 4.034,
      "phase": 0.146,
      "speed": 0.992
     },
@@ -1594,7 +1594,7 @@
      "char": "villagers_15",
      "clip": "Idle_Loop",
      "at": 0.543,
-     "dur": 4.317,
+     "dur": 4.347,
      "phase": 0.248,
      "speed": 0.974
     }
@@ -2450,22 +2450,18 @@
    "time": "sunrise",
    "camera": {
     "target": {
-     "point": [
-      0.0,
-      97.0,
-      92.413
-     ]
+     "char": "nunez"
     },
     "from": {
-     "az": 0.0,
-     "dist": 12.833,
-     "h": 11.165,
+     "az": -154.37,
+     "dist": 16.2,
+     "h": 10.8,
      "lens": 30
     },
     "to": {
-     "az": -26.0,
-     "dist": 12.833,
-     "h": 11.165,
+     "az": -180.37,
+     "dist": 16.2,
+     "h": 10.8,
      "lens": 30
     }
    },

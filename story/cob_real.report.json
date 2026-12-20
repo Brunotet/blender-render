@@ -1,7 +1,7 @@
 {
  "title": "The Blind Valley",
- "seconds": 118.93,
- "frames": 2854,
+ "seconds": 118.98,
+ "frames": 2856,
  "shots": 18,
  "characters": 20,
  "props": 25,
@@ -13,12 +13,14 @@
   "scene[6].beats[0].do[0]: the straight line is too steep; routed around it (4 legs, 179 m instead of 77 m)",
   "scene[6].beats[0].do[0]: the ground is too steep to walk; scrambling instead",
   "scene[6].beats[0].do[0]: the route is 179 m but the beat lasts 3 s; showing the first 4 m of it",
+  "scene[6].beats[0]: nunez is still 74 m from 'cliff_top' when the beat ends (too short for the journey); the camera stays with nunez",
   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
   "scene[5].beats[2].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
   "scene[6].beats[0].do[0]: the straight line is too steep; routed around it (4 legs, 179 m instead of 77 m)",
   "scene[6].beats[0].do[0]: the ground is too steep to walk; scrambling instead",
-  "scene[6].beats[0].do[0]: the route is 179 m but the beat lasts 3 s; showing the first 4 m of it"
+  "scene[6].beats[0].do[0]: the route is 179 m but the beat lasts 3 s; showing the first 4 m of it",
+  "scene[6].beats[0]: nunez is still 74 m from 'cliff_top' when the beat ends (too short for the journey); the camera stays with nunez"
  ],
  "narrator": {
   "engine": "kokoro",
