@@ -154,6 +154,15 @@ spa, _, acta = crowd_run({})
 check("the same story gives the same crowd every time", [(a["char"], a["clip"]) for a in acta] == [(a["char"], a["clip"]) for a in acts])
 
 
+sb_f = copy.deepcopy(sb0)
+sb_f["scenes"] = [sb0["scenes"][6]]
+sb_f["scenes"][0]["beats"] = sb_f["scenes"][0]["beats"][:1]
+spf = SC.compile_story(sb_f)
+spf = spf[0] if isinstance(spf, tuple) else spf
+cam0 = spf["shots"][0]["camera"]
+check("a journey too long for its beat: the camera stays with the traveller, not on the empty goal", cam0["target"].get("char") == "nunez", str(cam0["target"]))
+
+
 class _P:
     start, len = 0.0, 10.0
     def sample(self, t, loop): return {('pose.bones["b"].location', 0): t % 10.0}

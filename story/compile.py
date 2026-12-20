@@ -942,6 +942,29 @@ class Compiler:
         self.sun_over[k] = (float(az), round(elev, 1))
         return self.sun_over[k]
 
+    def follow_unreached(self, beat, focus, ctx):
+        """When the story points the camera at a place that a traveller is meant to reach in this beat, but the beat is too short for the journey,
+        the camera stays with the traveller: an empty slope is never what the story meant to show."""
+        if isinstance(focus, list) or focus in self.chars or focus in self.groups:
+            return focus
+        tp = self._name(focus) if isinstance(focus, str) else None
+        if tp is None:
+            return focus
+        for a in beat.get("do", []):
+            if a.get("to") is None:
+                continue
+            who = a.get("who")
+            for cid in (who if isinstance(who, list) else [who]):
+                if cid not in self.chars:
+                    continue
+                dest = self.loc(a["to"], ctx + ".to")
+                p = self.chars[cid]["pos"]
+                d = math.hypot(p[0] - tp[0], p[1] - tp[1])
+                if dest and math.hypot(dest[0] - tp[0], dest[1] - tp[1]) < 25.0 and d > 25.0:
+                    self.warn(f"{ctx}: {cid} is still {d:.0f} m from {focus!r} when the beat ends (too short for the journey); the camera stays with {cid}")
+                    return cid
+        return focus
+
     def camera_for(self, beat, bi, ctx, falls, tod, dur_hint):
         shot = beat.get("shot", "medium")
         if shot not in V.SHOTS:
@@ -953,6 +976,7 @@ class Compiler:
         if focus is None:
             acts = [a.get("who") for a in beat.get("do", [])]
             focus = acts[0] if acts and isinstance(acts[0], str) else (list(self.chars)[0])
+        focus = self.follow_unreached(beat, focus, ctx)
         target, tp, size, heading = None, None, V.HUMAN_H, 0.0
         if isinstance(focus, list):
             pts = [self._name(f) for f in focus if self._name(f)]
