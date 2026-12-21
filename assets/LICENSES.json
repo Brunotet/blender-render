@@ -311,6 +311,16 @@
    "path": "assets/ubc/MANIFEST.txt",
    "license": "Original",
    "source": "generated"
+  },
+  {
+   "path": "assets/voices/narrator_ref.json",
+   "license": "Original",
+   "source": "written for this repo (pins the narrator reference clip; voice designed with Qwen3-TTS, Apache-2.0)"
+  },
+  {
+   "path": "assets/voices/bank.json",
+   "license": "Original",
+   "source": "written for this repo (list of voice-bank release URLs)"
   }
  ]
 }
