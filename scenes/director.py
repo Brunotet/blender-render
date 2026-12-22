@@ -483,8 +483,9 @@ def build(bpy, fps):
         sc.camera = cams[0][0]
     from bpy_extras.object_utils import world_to_camera_view
 
-    def subject_pts(tg):
-        """World points that must fit in frame for this shot's target (None for free-point targets)."""
+    def subject_pts(tg, frame="full"):
+        """World points that must fit in frame for this shot's target (None for free-point targets). `frame`: full = head to feet, waist = head to hips,
+        bust = head to chest (a real close-up: the face fills the picture and the camera is not pulled back to fit the legs)."""
         if "prop" in tg:
             lo, hi = sanity.prop_bbox(made[tg["prop"]])
             return [mathutils.Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
@@ -493,6 +494,10 @@ def build(bpy, fps):
             return [ch["arm"].matrix_world @ ch["arm"].pose.bones[tg["bone"]].head]
         if "char" in tg and "organ" not in tg:
             ch = chars[tg["char"]]; a = ch["arm"]
+            if frame in ("bust", "waist"):
+                top = a.matrix_world @ a.pose.bones["DEF-head"].head + mathutils.Vector((0, 0, 0.22 * ch["root"].scale.z))      # crown of the head
+                low = a.matrix_world @ a.pose.bones["DEF-spine.003" if frame == "bust" else "DEF-hips"].head
+                return [top, low]
             return [a.matrix_world @ a.pose.bones[b].head for b in ("DEF-head", "DEF-foot.L", "DEF-foot.R")]
         return None
 
@@ -592,7 +597,7 @@ def build(bpy, fps):
             bad = []
             for fr in (f0, (f0 + f1) // 2, f1):
                 sc.frame_set(fr); bpy.context.view_layer.update()
-                pts = subject_pts(cam["target"])
+                pts = subject_pts(cam["target"], cam.get("frame", "full"))
                 if pts is None:
                     return []
                 for p in pts:

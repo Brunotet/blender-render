@@ -62,6 +62,10 @@ VERBS = {
 LOCO = {"Walk_Loop": 1.05, "Walk_Formal_Loop": 1.05, "Jog_Fwd_Loop": 4.9, "Sprint_Loop": 6.5, "Crouch_Fwd_Loop": 0.69,
         "Zombie_Walk_Fwd_Loop": 0.95, "Walk_Carry_Loop": 0.65, "Swim_Fwd_Loop": 1.0, "Push_Loop": 0.5}
 SPEED_RANGE = (0.6, 1.7)         # clip speed factor limits before the shot is simply made longer
+# journeys: a long walk is not fast-forwarded - the gait changes (walk -> jog) and what still does not fit the story's time budget is cut to the arrival
+PACE_UP = ("Walk_Loop", "Walk_Formal_Loop")                     # gaits that may be replaced by a faster natural one
+PACE_TIERS = (("Walk_Loop", 0.8, 1.3), ("Jog_Fwd_Loop", 0.85, 1.2))      # (clip, slowest, fastest speed factor that still looks natural)
+PACE_BUDGET_X, PACE_BUDGET_MIN, PACE_BUDGET_NONE, PACE_FREE = 2.0, 6.0, 14.0, 12.0   # a journey may take 2x the beat's time (at least 6 s; 14 s if the story gave none)
 
 # ---- colours (mannequin base colour). Named or hex. ----
 COLORS = {
@@ -127,18 +131,18 @@ FILL_ORDER = ["pine", "tree", "boulder", "bush", "grass", "flowers"]
 
 # ---- camera shots: distance/height are multiples of the subject size s (character height or area radius) ----
 # (dist, height, lens) at s=1; "move" = default camera motion over the shot.
-SHOTS = {
-    "close":        dict(d=1.7, h=0.95, lens=58, move="push"),
-    "medium":       dict(d=3.0, h=0.85, lens=45, move="push"),
-    "wide":         dict(d=6.5, h=1.0, lens=32, move="orbit"),
-    "full":         dict(d=4.6, h=0.8, lens=38, move="orbit"),
-    "low":          dict(d=3.4, h=0.15, lens=28, move="rise"),
-    "high":         dict(d=5.5, h=3.0, lens=34, move="orbit"),
+SHOTS = {                      # "frame": what must fit in the picture for a person (bust = head to chest, waist = head to hips); "aim" lifts the aim point (m)
+    "close":        dict(d=1.3, h=0.92, lens=55, move="push", frame="bust", aim=0.33),
+    "medium":       dict(d=1.75, h=0.85, lens=45, move="push", frame="waist", aim=0.15),
+    "wide":         dict(d=4.0, h=0.9, lens=32, move="orbit"),
+    "full":         dict(d=2.8, h=0.8, lens=38, move="orbit"),
+    "low":          dict(d=2.4, h=0.15, lens=28, move="rise"),
+    "high":         dict(d=4.0, h=2.2, lens=34, move="orbit"),
     "aerial":       dict(d=9.0, h=6.0, lens=30, move="orbit"),
     "establishing": dict(d=7.0, h=1.6, lens=26, move="pull"),
-    "follow":       dict(d=3.6, h=0.9, lens=38, move="static"),
-    "profile":      dict(d=4.0, h=0.8, lens=42, move="push"),
-    "over":         dict(d=2.6, h=0.95, lens=40, move="push"),
+    "follow":       dict(d=2.6, h=0.9, lens=38, move="static"),
+    "profile":      dict(d=1.8, h=0.85, lens=45, move="push", frame="waist", aim=0.15),
+    "over":         dict(d=1.5, h=0.95, lens=40, move="push", frame="waist", aim=0.15),
 }
 CAM_MOVES = ("push", "pull", "orbit", "rise", "static", "descend")
 HUMAN_H = 1.8            # mannequin height (m) at scale 1.0

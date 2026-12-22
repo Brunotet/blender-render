@@ -161,7 +161,11 @@ def remedy_tests():
         errs, rep = I.check(t, 24)
         assert errs == [], (clip, errs)
         spec, _ = I.compiler().compile_story(copy.deepcopy(t), None, 24)
-        acts = [x for x in spec["shots"][0]["actions"] if x.get("char") == a["who"]]
+        acts, t0 = [], 0.0          # beats may be cut into several camera pieces: read the character's actions on the global timeline
+        for sh in spec["shots"][:4]:
+            acts += [dict(x, at=t0 + x["at"]) for x in sh["actions"] if x.get("char") == a["who"]]
+            t0 += sh["dur"]
+        acts.sort(key=lambda x: x["at"])
         assert acts[0]["clip"] == "Walk_Loop" and acts[0]["move"]["to"], (clip, acts[:2])
         assert acts[1]["clip"] != "Walk_Loop" and abs(acts[1]["at"] - (acts[0]["at"] + acts[0]["dur"])) < 0.01, (clip, acts[:2])
     print("PASS a non-travelling clip with a destination walks there first, then acts in place")

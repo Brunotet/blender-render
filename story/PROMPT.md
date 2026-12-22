@@ -16,8 +16,7 @@ BEAT={"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q_
  "present":[ids on screen],"hide":[ids leaving],"narration":"this beat's own words (then the scene has none)",
  "do":[{"who":id|[ids],"action":VERB,"from":LOC,"to":LOC,"face":LOC,"secs":s,"speed":0.6-1.7,"energy":0-2.5}]}
 - The first cast member (or `"hero":true`) is the LEAD: only it makes sound effects (steps, hits) and gets camera punches on impacts. Choose a lead that suits the script;
-  for a magical/mythic lead use outfit `arcane` (glowing runes and eyes, energy aura, orbiting sparks) plus an `aura` colour. People are realistic 3D bodies in generated
-  clothes; vary crowds (several outfits, gender mixed). OUTFIT:
+  for a magical/mythic lead use outfit `arcane` (glowing runes and eyes, aura, sparks) plus an `aura` colour. Vary crowds (several outfits, gender mixed). OUTFIT:
   villager: plain tunic, trousers, belt and boots in earth tones (default for ordinary people)
   farmer: work shirt with long sleeves, trousers, belt, boots, gloves
   elder: long plain robe with a belt (old people, priests, healers)
@@ -35,13 +34,15 @@ BEAT={"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q_
 - Acting must be BIG: strong verbs, real actions for the lead in every beat (run climb stagger shout reach kneel fight), not just standing/walking. `energy` 1 = normal,
   1.6-2 = shouting/fighting/panic/triumph, 0.5 = calm/tired. Cut hard: every beat is a new angle on a new moment of the sentence, in sentence order.
 - Actions of one character in a beat run in sequence; different characters in parallel. Crowds move as a formation. A crowd addressed as a whole does NOT act as one body: for
-  reactions and gestures (crouch, kneel, flinch, gasp, touch, talk, shout) only the person nearest the lead reacts (talking: a few speak, the rest listen) and everyone else
-  keeps their own calm behaviour; walking/working/dancing is done by all, each with their own timing. To make the whole crowd do it together add `"sync":true`, or
-  `"react":N` for N people. Write who reacts by naming the member (`villagers_3`) when the story needs a particular person. Shots last as long as the voice needs; narrate only the script's words.
+  reactions and gestures (crouch, kneel, flinch, gasp, talk, shout) only the person nearest the lead reacts and everyone else keeps their own calm behaviour; walking/working/dancing
+  is done by all, each with their own timing. For the whole crowd together add `"sync":true`, or `"react":N` for N people; name a member (`villagers_3`) for a particular person.
+  Shots last as long as the voice needs; narrate only the script's words.
 - A character exists from its first appearance (acts, is focused or is in `present`) until a beat lists it in `hide`. No teleporting unless a beat gives `from` (a hard cut).
-  Walking is ~1-1.8 m/s: keep walks under ~10 m per beat, cut elsewhere. Steep cliffs are not walkable; use `fall` with `to` = landing place.
-- Night: just write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, close/medium for emotion,
-  low for power, follow for travel; never the same shot twice in a row; 2-4 beats per scene. Things at natural scale in sensible places.
+  Steep cliffs are not walkable; use `fall` with `to` = landing place.
+- Night: write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, low for power, follow for travel; never the same shot twice in a row; 2-4 beats per scene. Things at natural scale in sensible places.
+- People are the picture: `close` (head+shoulders, faces readable) or `medium` (waist up) for anyone speaking, reacting or acting; wide/full only to show a place, never two in a row.
+  Show one crowd member by id (`villagers_3`). Long beats are auto-cut into more angles and a `fall` into edge/fall/landing, so write each beat as ONE 2-3 s moment and name
+  destinations instead of long walks. Spread the narration over the beats: never silent for over ~3 s.
 
 ## LOC
 terrain anchor | character/group/thing id | "huts[2]" | [x,y] metres | {"at":LOC,"offset":[dx,dy]} | {"near":LOC,"dist":m,"az":compass deg, 0=north(+Y) 90=east}
