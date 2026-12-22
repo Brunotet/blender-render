@@ -48,7 +48,7 @@ pcs = ["He remembers the saying,", '"in the country of the blind,', 'the one-eye
 n_ = nar.Narrator()
 out = n_.pieces(pcs)
 full = n_.say(" ".join(pcs))
-check("every piece is non-empty and none is longer than the whole sentence", all(len(x) > SR * 0.4 for x in out) and all(len(x) < len(full) for x in out))
+check("no piece is longer than the whole sentence; a piece is either spoken or glued to the one before (empty)", all(len(x) > SR * 0.4 or (len(x) == 0 and k_ > 0) for k_, x in enumerate(out)) and all(len(x) < len(full) for x in out) and len(out[0]) > 0)
 check("pieces together cover the sentence (cuts lose nothing but pauses)", abs(sum(len(x) for x in out) - len(full)) < SR * 0.6, f"{sum(len(x) for x in out) / SR:.2f} vs {len(full) / SR:.2f}")
 w1 = n_.pieces(["He is wrong. They are blind."])
 w2 = n_.pieces(["He is wrong.", "They are blind."])
@@ -80,7 +80,7 @@ m_ok, e_ok = gate_case(clean)
 check("noise-floor gate passes the new ambience + music", not any("noise floor" in e for e in e_ok), f"{m_ok} {e_ok}")
 
 # ---- 4. whole audio stage on a short slice of the real shot list
-short = dict(spec, shots=spec["shots"][:3])
+short = dict(spec, shots=spec["shots"][:3], narrator={"engine": "debug"})
 sp = os.path.join(tmp, "s.json"); json.dump(short, open(sp, "w"))
 total = sum(s["dur"] for s in short["shots"])
 subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s=160x90:r=24:d={total}", "-pix_fmt", "yuv420p", os.path.join(tmp, "v.mp4")])
@@ -92,6 +92,16 @@ if r.returncode == 0:
     mm = j["history"][-1]["metrics"]
     check("final loudness -16 LUFS, peak below -1 dBFS, voice well above the bed", abs(mm["lufs"] + 16) < 1.5 and mm["true_peak"] < -1.0 and mm.get("voice_over_bed_db", 99) >= 14, str(mm))
     check("an SRT was written", os.path.exists(os.path.join(tmp, "o.srt")))
+
+# ---- 4b. a sentence split over a very long shot is never broken by a long silence; no piece is cut through a word
+long_spec = dict(narrator={"engine": "debug"}, shots=[
+    {"dur": 34.0, "narration": "He remembers the saying,"}, {"dur": 3.0, "narration": '"in the country of the blind,'},
+    {"dur": 5.0, "narration": 'the one-eyed man is king," and expects to rule them.'}, {"dur": 5.0}, {"dur": 4.0, "narration": "He is wrong."}, {"dur": 3.0}])
+dn = nar.Narrator(engines="debug", bank=[]); dn.banks = []
+v_, caps_, notes_ = audio.narrate(long_spec, sum(s_["dur"] for s_ in long_spec["shots"]), narrator=dn)
+gaps_ = [caps_[k + 1][0] - caps_[k][1] for k in range(len(caps_) - 2)]                      # captions 0..2 are one sentence; the last is a new sentence
+check("a sentence split over a 34 s shot is spoken in one go (no long silence inside it)", len(caps_) == 4 and all(g_ < audio.GLUE_GAP + 0.6 for g_ in gaps_), f"{[(round(a, 1), round(b, 1)) for a, b, _ in caps_]}")
+check("the next sentence still starts with its own shot", abs(caps_[3][0] - (34 + 3 + 5 + 5 + 0.15)) < 0.5, str(caps_[3]))
 
 
 # ---- 3. one voice per video: voice bank, engine choice, pinned narrator reference ---------------------------------------------------------

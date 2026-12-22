@@ -98,6 +98,9 @@ def narration_groups(spec):
     return [[items[k] for k in g] for g in nar.groups([it[1] for it in items])]
 
 
+GLUE_GAP = 1.2                                                                  # seconds a continuing piece may wait for its own shot before it is pulled in
+
+
 def narrate(spec, total, narrator=None):
     """-> (voice float32 [total*SR], captions [(start, end, text)], notes). Hard-fails if a piece cannot fit before the next one starts."""
     N = int(SR * total)
@@ -110,13 +113,21 @@ def narrate(spec, total, narrator=None):
     if narr is None:                                                            # the engine the compiler timed the shots with speaks them (no mixing of voices)
         narr = nar.Narrator(engines=(spec.get("narrator") or {}).get("engine"), voice=spec.get("voice"))
         narr.prepare([" ".join(q[1] for q in g) for g in narration_groups(spec)])
-    pieces_all = []
-    for g in narration_groups(spec):
+    runs = []                                                                   # one run = audio spoken in one go (a piece, plus the pieces glued to it where the voice does not pause)
+    for gi, g in enumerate(narration_groups(spec)):
+        first = True
         for (i, text, span), x in zip(g, narr.pieces([q[1] for q in g])):
-            pieces_all.append((i, text, span, x))
-    for k, (i, text, span, x) in enumerate(pieces_all):
+            if len(x) == 0 and not first and runs:
+                runs[-1]["frags"].append((i, text)); continue
+            runs.append(dict(i=i, x=x, frags=[(i, text)], cont=not first)); first = False
+    prev_end = None
+    for k, r in enumerate(runs):
+        i, x = r["i"], r["x"]
         t0 = starts[i] + 0.15
-        nxt = starts[pieces_all[k + 1][0]] - 0.1 if k + 1 < len(pieces_all) else total
+        if r["cont"] and prev_end is not None and t0 - prev_end > GLUE_GAP:      # never leave a long silence inside one sentence
+            narr.notes.append(f"shot {i}: sentence continues {t0 - prev_end:.0f}s before its shot - spoken right after the previous piece instead")
+            t0 = prev_end + 0.35
+        nxt = starts[runs[k + 1]["i"]] - 0.1 if k + 1 < len(runs) else total
         room = nxt - t0                                                         # may run on into following silent shots, never into the next line
         dur = len(x) / SR
         if dur > room:
@@ -129,10 +140,15 @@ def narrate(spec, total, narrator=None):
                 raise RuntimeError(f"narration shot {i}: still {dur:.2f}s after speed-up, room {room:.2f}s")
         s = int(t0 * SR)
         voice[s:s + len(x)] += x[:N - s]
-        sents = [q.strip() for q in re.split(r"(?<=[.!?])\s+", text) if q.strip()]
-        words = [max(len(q.split()), 1) for q in sents]; tw = sum(words); cur = t0
-        for q, w in zip(sents, words):
-            seg = dur * w / tw; caps.append((cur, cur + seg, q)); cur += seg
+        prev_end = t0 + dur
+        tc = sum(max(len(t), 1) for _, t in r["frags"]); cur = t0                 # captions: the run's time shared out by text length
+        for _, text in r["frags"]:
+            fdur = dur * max(len(text), 1) / tc
+            sents = [q.strip() for q in re.split(r"(?<=[.!?])\s+", text) if q.strip()]
+            words = [max(len(q.split()), 1) for q in sents]; tw = sum(words); c0 = cur
+            for q, w in zip(sents, words):
+                seg = fdur * w / tw; caps.append((c0, c0 + seg, q)); c0 += seg
+            cur += fdur
     narr.notes.append("engine " + narr.engine_id)
     return voice, caps, narr.notes
 

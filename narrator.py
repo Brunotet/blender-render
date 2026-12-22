@@ -19,6 +19,7 @@ import deps
 
 deps.need("scipy")
 from scipy import signal          # noqa: E402
+from scipy.ndimage import uniform_filter1d          # noqa: E402
 
 SR = 44100
 DEFAULT_ENGINES = "qwen,kokoro"      # the first engine that can speak the WHOLE narration does; the rest are the backup
@@ -31,6 +32,7 @@ REF_TEXT = ("The road ran on through the hills, and for a long time nothing move
             "appeared, swaying slowly, and the old man knew that somebody was coming home.")
 PAUSE = {".": 0.55, "?": 0.6, "!": 0.5, "…": 0.65, ";": 0.4, ":": 0.4}
 STRETCH_MAX = 1.25
+PAUSE_DB = -32.0                                   # a cut only goes where the 60 ms level is this far below the speech peak (a real pause)
 HERE = os.path.dirname(os.path.abspath(__file__))
 VOICES = os.path.join(HERE, "assets", "voices")
 
@@ -484,7 +486,9 @@ class Narrator:
 
     def pieces(self, texts):
         """`texts` = consecutive pieces of one flowing narration (the director split it over shots). Speaks the whole text naturally and
-        cuts it into len(texts) pieces at the quietest point near each split. Returns [float32 arrays], each trimmed to its speech."""
+        cuts it into pieces ONLY at real pauses (comma/sentence breaks) near each split. Where the voice does not pause at a split (it
+        flows through the comma), the piece is glued to the previous one: it comes back as an empty array and its words are inside the
+        previous piece's audio (never a cut through a word). Returns [float32 arrays], each trimmed to its speech."""
         texts = [t.strip() for t in texts]
         full_text = " ".join(t for t in texts if t)
         if not full_text:
@@ -498,27 +502,59 @@ class Narrator:
         for t in texts[:-1]:
             c += len(t) + 1 if t else 0
             bounds.append(c)
-        env = np.sqrt(signal.lfilter([0.02], [1, -0.98], np.square(full, dtype=np.float64)))
-        cuts = []
+        hop = max(int(0.01 * SR), 1)
+        x64 = full.astype(np.float64)
+        sm = np.sqrt(uniform_filter1d(x64 * x64, max(int(0.06 * SR), 1)) + 1e-12)     # 60 ms level: a stop consonant is smeared out, a real pause is not
+        sm_db = 20 * np.log10(sm + 1e-9)
+        sm_db -= np.percentile(sm_db, 95)
+        dd = sm_db[::hop]
+        live = np.where(sm_db > -35.0)[0]                              # the speech itself: a pause is only a pause between words, not the silence around them
+        s0, s1 = (int(live[0]), int(live[-1])) if len(live) else (0, len(full))
+        scores = []
+        cuts = []                                                      # sample index of the cut, or None = no pause there -> glue
         for b in bounds:
             j = int(np.searchsorted(s_chars, b, side="right") - 1)
             j = min(max(j, 0), len(sents) - 1)
             a0, a1 = offs[j]
             if abs(b - s_chars[j + 1]) <= 1 and j < len(sents) - 1:    # split at a sentence end: middle of the pause
-                cuts.append((a1 + offs[j + 1][0]) // 2); continue
+                cuts.append((a1 + offs[j + 1][0]) // 2); scores.append(-99.0); continue
             if abs(b - s_chars[j]) <= 1 and j > 0:                     # split at a sentence start
-                cuts.append((offs[j - 1][1] + a0) // 2); continue
+                cuts.append((offs[j - 1][1] + a0) // 2); scores.append(-99.0); continue
             frac = (b - s_chars[j]) / max(s_chars[j + 1] - s_chars[j] - 1, 1)
             p = a0 + int(frac * (a1 - a0))
-            lo, hi = max(a0 + int(0.2 * SR), p - int(0.18 * (a1 - a0))), min(a1 - int(0.2 * SR), p + int(0.18 * (a1 - a0)))
-            if hi <= lo:
-                cuts.append(p); continue
-            seg = env[lo:hi] * (1 + 1.5 * np.abs(np.arange(lo, hi) - p) / max(hi - lo, 1))
-            cuts.append(lo + int(np.argmin(seg)))
-        edges = [0] + cuts + [len(full)]
-        out = []
+            half = max(int(0.30 * (a1 - a0)), int(0.5 * SR))
+            lo, hi = max(a0 + int(0.15 * SR), s0 + int(0.25 * SR), p - half), min(a1 - int(0.15 * SR), s1 - int(0.25 * SR), p + half)
+            best = None
+            for qi in range(max(lo // hop, 0), min(hi // hop, len(dd) - 1) + 1):
+                v = dd[qi]
+                if v < PAUSE_DB and v <= dd[max(qi - 6, 0):qi + 7].min() + 1e-9:       # a local minimum deep enough to be a pause
+                    score = v + 14.0 * abs(qi * hop - p) / max(half, 1)
+                    if best is None or score < best[0]:
+                        best = (score, qi * hop)
+            if best is None:
+                cuts.append(None); scores.append(0.0); continue
+            q = best[1]; floor = sm_db[q] + 6.0                         # centre of the quiet stretch around the minimum
+            l = q
+            while l > lo and sm_db[l - 1] < floor: l -= 1
+            r = q
+            while r < hi and sm_db[r + 1] < floor: r += 1
+            cuts.append((l + r) // 2); scores.append(best[0])
+        for k in range(1, len(cuts)):                                    # one pause serves one split: the better-matching boundary keeps it, the other is glued
+            if cuts[k] is None:
+                continue
+            for m_ in range(k - 1, -1, -1):
+                if cuts[m_] is not None:
+                    if cuts[k] - cuts[m_] < int(0.3 * SR):
+                        if scores[k] < scores[m_]: cuts[m_] = None
+                        else: cuts[k] = None
+                    break
+                
+        out, start, run = [], 0, 0
+        edges = [0] + [c_ for c_ in cuts if c_ is not None] + [len(full)]
         for i, t in enumerate(texts):
-            seg = full[edges[i]:edges[i + 1]]
+            if i > 0 and cuts[i - 1] is None:                          # glued to the previous piece
+                out.append(np.zeros(0, np.float32)); continue
+            seg = full[edges[run]:edges[run + 1]]; run += 1
             out.append(fade(trim(seg, 0.03), 12) if t else np.zeros(0, np.float32))
         return out
 
