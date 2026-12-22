@@ -750,6 +750,9 @@ class Compiler:
                         act["energy"] = round(en, 2)
                     if "sfx" in a:
                         act["sfx"] = bool(a["sfx"])
+                if ch.get("_place") and not seq:                  # the cut after a long journey: appear at the arrival
+                    act["move"] = {"place": [round(ch["pos"][0], 3), round(ch["pos"][1], 3)], "to": [round(ch["pos"][0], 3), round(ch["pos"][1], 3)]}
+                    ch["_place"] = False
                 start = ch["pos"]
                 if "from" in a:
                     fp = self.loc(a["from"], actx + ".from")
@@ -849,10 +852,29 @@ class Compiler:
                             route = self._trim(start, route, cap)
                     dest = route[-1]
                     dist = self._plen(start, route)
+                    gait = (V.SPEED_RANGE[0], V.SPEED_RANGE[1])
+                    if dist > 0.01:
+                        if not climbing and clip in V.PACE_UP:               # a long walk is not fast-forwarded: take the gait that really covers the distance
+                            for alt, lo_s, hi_s in V.PACE_TIERS:
+                                if (want and dist / (V.LOCO[alt] * hi_s) <= float(want) * 1.25) or (not want and dist / V.LOCO[alt] <= V.PACE_FREE):
+                                    break
+                            else:
+                                alt, lo_s, hi_s = V.PACE_TIERS[-1]
+                            if alt != clip:
+                                self.warn(f"{actx}: {dist:.0f} m in {float(want) if want else dist / v0:.0f} s is too far for a {clip}; {alt} instead")
+                                clip = act["clip"] = alt; v0 = V.LOCO[alt]
+                            gait = (lo_s, hi_s)
+                        budget = max(V.PACE_BUDGET_X * float(want), V.PACE_BUDGET_MIN) if want else V.PACE_BUDGET_NONE
+                        if dist / (v0 * gait[1]) > budget:                    # longer than the story can afford: show the first part, then cut to the arrival
+                            cap = v0 * gait[1] * budget
+                            self.warn(f"{actx}: the journey is {dist:.0f} m; showing {cap:.0f} m ({budget:.0f} s), then cutting to the arrival")
+                            ch["_jump"] = tuple(dest)
+                            route = self._trim(start, route, cap)
+                            dest = route[-1]; dist = self._plen(start, route)
                     s = float(a.get("speed", 1.0)) * ch["vary"]
                     if want:
-                        s = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], dist / (v0 * float(want)))) if dist > 0.01 else 1.0
-                    s = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], s))
+                        s = dist / (v0 * float(want)) if dist > 0.01 else 1.0
+                    s = max(gait[0], min(gait[1], s))
                     start = self.emit_legs(seq, pts, cid, act, clip, v0, start, route, s)
                 else:                                              # stays on the spot
                     if a.get("face") or a.get("face_at"):
@@ -889,6 +911,13 @@ class Compiler:
                 ch["seen"] = True
                 if "dur" not in act:
                     act["dur"] = act.get("_min", 1.0)
+        for cid, ch in self.chars.items():                     # a journey was cut short: from the next beat on the traveller stands at the arrival
+            if ch.get("_place") and cid not in per:               # (no action of its own there: a still pose at the arrival, placed by the cut)
+                x, y = ch["pos"][:2]
+                per[cid] = [dict(char=cid, clip="Idle_Loop", at=0.0, dur=1.0, move={"place": [round(x, 3), round(y, 3)], "to": [round(x, 3), round(y, 3)]}, _open=True)]
+                ch["_place"] = False; ch["seen"] = True
+            if ch.get("_jump"):
+                ch["pos"] = ch.pop("_jump"); ch["_place"] = True
         for cid, seq in per.items():                           # every crowd member runs their own copy of a shared motion: own phase, own speed
             ch = self.chars[cid]
             if ch["group"] is None:
@@ -965,6 +994,62 @@ class Compiler:
                     return cid
         return focus
 
+    COVER_MIN, COVER_LEN = 3.2, 2.7          # a beat longer than COVER_MIN s is cut into pieces of about COVER_LEN s, each from a new angle
+    CLOSER = {"wide": ("medium", "close"), "full": ("medium", "close"), "follow": ("medium", "close"), "low": ("close", "medium"), "high": ("medium", "close"),
+              "medium": ("close", "profile"), "profile": ("close", "medium"), "over": ("close", "medium"), "close": ("medium", "profile")}
+    SIDES = ("3q_right", "3q_left", "front", "left", "right")
+
+    def _quiet_camera(self, beat, bi, ctx, tod):
+        """camera_for without leaving warnings/errors behind (used for the extra angles, which repeat what the main camera already reported)."""
+        nw, ne = len(self.warns), len(self.errs)
+        out = self.camera_for(beat, bi, ctx, [], tod, 4.0)
+        del self.warns[nw:], self.errs[ne:]
+        return out
+
+    def alt_cams(self, b, bi, ctx, falls, tod):
+        """Extra camera angles on the same moment (hard cuts: closer, from another side) for a person-focused beat; [] when the beat is a composed shot."""
+        if falls or any(k in b for k in ("look", "bone", "size", "toward", "nosplit")) or b.get("shot") in ("aerial", "establishing"):
+            return []
+        foc, cid = b.get("focus"), None
+        if isinstance(foc, list) and len(foc) == 1:
+            foc = foc[0]
+        if isinstance(foc, str) and foc in self.chars:
+            cid = foc
+        elif isinstance(foc, str) and foc in self.groups:         # a crowd: the cut goes to the person the lead is dealing with
+            ms = self.groups[foc]
+            hp = self.hero_point(b)
+            cid = min(ms, key=lambda m: math.hypot(self.chars[m]["pos"][0] - hp[0], self.chars[m]["pos"][1] - hp[1])) if hp else ms[0]
+        if cid is None:
+            return []
+        prev = b.get("side") or ("3q_right" if bi % 2 == 0 else "3q_left")
+        sides = [x for x in self.SIDES if x != prev]
+        out = []
+        for j, name in enumerate(self.CLOSER.get(b.get("shot", "medium"), ("medium", "close"))):
+            bj = {k: v for k, v in b.items() if k not in ("move", "aim", "do", "present", "narration", "hide")}
+            bj.update(shot=name, focus=cid, side=sides[(2 * j + bi) % len(sides)])
+            r = self._quiet_camera(bj, bi + j + 1, ctx, tod)
+            if r and r[0]:
+                out.append(r[0])
+        return out
+
+    def fall_plan(self, b, bi, ctx, falls, cam, tod):
+        """A fall is three cuts, not one long shot: the person at the edge (close), HARD CUT as they go over (the tracking fall shot), HARD CUT to the landing
+        (low, from the side). [(seconds from the beat start, camera)], or None when there is no room for the lead-in."""
+        f = max(falls, key=lambda q: q["dur"])
+        cid = f["char"]
+        if cid not in self.chars:
+            return None
+        plan = []
+        if f["at"] >= 0.8:
+            r = self._quiet_camera(dict(b, shot="medium", focus=cid, side="3q_right", move="push"), bi, ctx, tod)
+            if r and r[0]:
+                plan.append((0.0, r[0]))
+        plan.append((round(f["at"], 2) if plan else 0.0, cam))
+        r = self._quiet_camera(dict(b, shot="high", focus=cid, side="3q_left", move="descend"), bi + 1, ctx, tod)
+        if r and r[0]:
+            plan.append((round(f["at"] + f["dur"] - 0.3, 2), r[0]))
+        return plan if len(plan) > 1 else None
+
     def camera_for(self, beat, bi, ctx, falls, tod, dur_hint):
         shot = beat.get("shot", "medium")
         if shot not in V.SHOTS:
@@ -996,6 +1081,13 @@ class Compiler:
         elif focus in self.groups:
             ms = self.groups[focus]
             tp = self._name(focus)
+            hp = self.hero_point(beat)
+            if hp and len(ms) > 3 and "size" not in beat:           # a crowd is shown as the cluster around the person the lead deals with, not as a speck of 40 people
+                near = min(ms, key=lambda m: math.hypot(self.chars[m]["pos"][0] - hp[0], self.chars[m]["pos"][1] - hp[1]))
+                cl = [m for m in ms if math.hypot(self.chars[m]["pos"][0] - self.chars[near]["pos"][0], self.chars[m]["pos"][1] - self.chars[near]["pos"][1]) <= 6.0]
+                if len(cl) >= 2:
+                    tp = (sum(self.chars[m]["pos"][0] for m in cl) / len(cl), sum(self.chars[m]["pos"][1] for m in cl) / len(cl))
+                    ms = cl
             size = max(4.0, 2.2 * max(math.hypot(self.chars[m]["pos"][0] - tp[0], self.chars[m]["pos"][1] - tp[1]) for m in ms) + 1.5)
             lead = min(ms, key=lambda m: math.hypot(self.chars[m]["pos"][0] - tp[0], self.chars[m]["pos"][1] - tp[1]))
             target = {"point": [round(tp[0], 3), round(tp[1], 3), round(self.G(*tp) + 1.1, 3)]}
@@ -1043,7 +1135,8 @@ class Compiler:
                 h0_ = self.G(*tp) + 1.7
                 view = max(range(0, 360, 5), key=lambda a_: self.horizon(tp, a_, h0_))
         sun_az = self.sun_for(tod, tp if beat.get("look") in ("sun", "away_sun", "lit") else None, view)[0]
-        aim = float(beat.get("aim", 0.0))                           # metres to aim the camera above (+) or below (-) the subject's centre
+        framing = T.get("frame") if (target and "char" in target and "bone" not in target and not beat.get("look")) else None
+        aim = float(beat.get("aim", T.get("aim", 0.0) * size / V.HUMAN_H if framing else 0.0))   # metres to aim the camera above (+) or below (-) the subject's centre
         if beat.get("look") == "lit" and view is not None:
             az = -view                                              # camera looks along bearing `view` (offset = (sin az, -cos az) * dist)
             h = min(h, 0.6 * size)
@@ -1080,7 +1173,10 @@ class Compiler:
             fr.update(h=round(h + 0.7 * size, 3)); to.update(h=round(max(0.2, h * 0.6), 3))
         if shot == "fall":
             to = dict(fr, az=round(fr["az"] - 14, 2), dist=round(fr["dist"] * 1.15, 3))
-        return {"target": target, "from": fr, "to": to}, tp, size
+        cam = {"target": target, "from": fr, "to": to}
+        if framing and "aim" not in beat:
+            cam["frame"] = framing
+        return cam, tp, size
 
     # ------------------------------------------------------------------------------------------------ main
     def run(self):
@@ -1171,8 +1267,14 @@ class Compiler:
                 spd = (pdur[bi] if bi in pdur else self.speech(sp, b.get("voice", sc.get("voice", voice)))) if sp else 0.0
                 if sp and span == 1:
                     need = max(need, spd + 0.2 + 0.4 + (0.45 if bi < len(beats) - 1 else 0.85))
+                plan, alts = None, []
+                if cam and falls:
+                    need = max(need, max(f["at"] + f["dur"] for f in falls) + 1.5)         # room for the landing shot
+                    plan = self.fall_plan(b, bi, ctx, falls, cam, btod)
+                elif cam:
+                    alts = self.alt_cams(b, bi, ctx, falls, btod)
                 cur.append(dict(beat=b, per=per, cam=cam, dur=need, sp=sp, tod=btod, appear=appear, hide=hide_now, span=span if sp and span > 1 else 1,
-                                spd=spd, falls=falls))
+                                spd=spd, falls=falls, plan=plan, alts=alts))
             if span > 1 and cur and cur[0]["sp"]:                  # one long narration under several beats: total must cover it
                 tot = sum(c["dur"] for c in cur)
                 need = cur[0]["spd"] + 0.2 + 0.4 + 0.85
@@ -1182,36 +1284,57 @@ class Compiler:
             shots += cur
         return shots, None, spts
 
+    def cut_plan(self, s, dur):
+        """[(start second within the beat, camera)] - every entry is a hard cut. A fall has its own three-cut plan; any other long beat is covered from several angles."""
+        if s.get("plan"):
+            pl = [(t, c) for t, c in s["plan"] if t < dur - 0.6]
+            if len(pl) > 1 and all(pl[k + 1][0] - pl[k][0] >= 0.5 for k in range(len(pl) - 1)):
+                return pl
+        cams = [s["cam"]] + list(s.get("alts") or [])
+        n = 1 if dur < self.COVER_MIN else min(len(cams), max(2, int(round(dur / self.COVER_LEN))))
+        n = max(1, min(n, int(dur // 1.3)))
+        return [(round(dur * k / n, 2), cams[k]) for k in range(n)]
+
     def assemble(self, shots):
         t = 0.0
-        out_shots = []
+        out_shots, out_idx = [], []
         for i, s in enumerate(shots):
             dur = round(s["dur"], 2)
-            sh = {"dur": dur, "time": s["tod"], "camera": s["cam"], "actions": []}
-            so = self.sun_over.get(skyfx.resolve(s["tod"]))
-            if so:
-                sh["env"] = {"sun_az": so[0], "sun_elev": so[1]}
-            if s["sp"]:
-                sh["narration"] = s["sp"]
-                if s["span"] > 1:
-                    sh["narration_span"] = s["span"]
-                if s["beat"].get("voice"):
-                    sh["voice"] = s["beat"]["voice"]
-            if s["beat"].get("note"):
-                sh["note"] = s["beat"]["note"]
+            acts = []
             for cid, seq in s["per"].items():
                 for k, a in enumerate(seq):
                     a = dict(a)
                     openact = a.pop("_open", False); a.pop("_min", None)
-                    end = a["at"] + a["dur"]
                     if openact or k == len(seq) - 1 and a["clip"].endswith("_Loop") and "move" not in a:
                         a["dur"] = round(max(0.3, dur - a["at"]), 3)
                     if a["at"] >= dur - 0.05:
                         continue
                     if a["at"] + a["dur"] > dur:
                         a["dur"] = round(dur - a["at"], 3)
-                    sh["actions"].append(a)
-            out_shots.append(sh)
+                    acts.append(a)
+            plan = self.cut_plan(s, dur)
+            ends = [p[0] for p in plan[1:]] + [dur]
+            idx = []
+            for j, ((t0, cam), t1) in enumerate(zip(plan, ends)):
+                sh = {"dur": round(t1 - t0, 2), "time": s["tod"], "camera": cam, "actions": []}
+                so = self.sun_over.get(skyfx.resolve(s["tod"]))
+                if so:
+                    sh["env"] = {"sun_az": so[0], "sun_elev": so[1]}
+                if j == 0:
+                    if s["sp"]:
+                        sh["narration"] = s["sp"]
+                        if s["span"] > 1:
+                            sh["narration_span"] = s["span"]
+                        if s["beat"].get("voice"):
+                            sh["voice"] = s["beat"]["voice"]
+                    if s["beat"].get("note"):
+                        sh["note"] = s["beat"]["note"]
+                for a in acts:                                       # an action belongs to the piece it starts in; its length runs on across the cuts
+                    if t0 - 0.02 <= a["at"] < t1 - 0.02 or (j == len(plan) - 1 and a["at"] >= t0 - 0.02):
+                        sh["actions"].append(dict(a, at=round(max(0.0, a["at"] - t0), 3)))
+                out_idx.append(len(out_shots)); idx.append(len(out_shots))
+                out_shots.append(sh)
+            s["_out"] = idx
             t += dur
         # visibility: hidden until the first beat a character takes part in; "hide" beats hide again until they reappear
         vis, hidden = {cid: False for cid in self.chars}, {cid: [] for cid in self.chars}
@@ -1222,7 +1345,7 @@ class Compiler:
                 vis[m] = False
             for cid in self.chars:
                 if not vis[cid]:
-                    hidden[cid].append(i)
+                    hidden[cid] += s["_out"]
         chars = []
         for cid in self.order:
             c = self.chars[cid]

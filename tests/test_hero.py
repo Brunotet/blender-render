@@ -163,6 +163,44 @@ cam0 = spf["shots"][0]["camera"]
 check("a journey too long for its beat: the camera stays with the traveller, not on the empty goal", cam0["target"].get("char") == "nunez", str(cam0["target"]))
 
 
+# ---- 5. cinematic coverage: journeys, close-ups, cuts, falls ---------------------------------------------------------
+def story_of(beats, narration="He walks. He looks.", world="cliff_valley"):
+    b = copy.deepcopy(sb0)
+    b["scenes"] = [dict(time="day", narration=narration, beats=beats)]
+    return SC.compile_story(b)[0]
+
+
+far = story_of([dict(shot="wide", focus="nunez", secs=2.0, present=["nunez"],
+                     do=[dict(who="nunez", action="walk", **{"from": {"at": "valley_floor", "offset": [0, 40]}}, to={"at": "valley_floor", "offset": [0, -30]}, secs=2.0)])])
+fd = sum(x["dur"] for x in far["shots"])
+check("a 70 m walk in a 2 s beat is not fast-forwarded and does not take half a minute", fd <= 12.0 and not [a for sh in far["shots"] for a in sh["actions"] if a["clip"] == "Walk_Loop" and a.get("speed", 1) > 1.31], f"{fd:.1f}s")
+check("the long journey is a jog (a natural gait), then a cut to the arrival", any(a["clip"] == "Jog_Fwd_Loop" for sh in far["shots"] for a in sh["actions"]))
+near = story_of([dict(shot="medium", focus="nunez", secs=2.5, present=["nunez"],
+                      do=[dict(who="nunez", action="walk", **{"from": {"at": "valley_floor", "offset": [0, 0]}}, to={"at": "valley_floor", "offset": [0, 3]}, secs=2.5)])])
+check("a short walk stays a walk", [a["clip"] for sh in near["shots"] for a in sh["actions"]][:1] == ["Walk_Loop"])
+
+talk = story_of([dict(shot="wide", focus="nunez", secs=7.0, present=["nunez"], do=[dict(who="nunez", action="talk", secs=7.0)])], narration="He speaks to them.")
+sz = [(sh["camera"]["from"]["dist"], sh["camera"].get("frame")) for sh in talk["shots"]]
+check("a 7 s beat is cut into several angles (hard cuts)", len(talk["shots"]) >= 2, str(sz))
+check("the cuts get closer to the person: one has a bust frame", any(f == "bust" for _, f in sz), str(sz))
+check("the cuts do not shorten the beat", sum(sh["dur"] for sh in talk["shots"]) >= 6.95, str(sum(sh["dur"] for sh in talk["shots"])))
+check("only the first piece carries the narration", [bool(sh.get("narration")) for sh in talk["shots"]] == [True] + [False] * (len(talk["shots"]) - 1))
+check("cuts at different angles (not the same camera twice in a row)", all(talk["shots"][k]["camera"]["from"] != talk["shots"][k + 1]["camera"]["from"] for k in range(len(talk["shots"]) - 1)))
+check("every action starts inside its piece", all(0 <= a["at"] < sh["dur"] for sh in talk["shots"] for a in sh["actions"]))
+
+fall = story_of([dict(shot="wide", focus="nunez", secs=3.0, present=["nunez"],
+                      do=[dict(who="nunez", action="fall", **{"from": {"at": "cliff_top", "offset": [0, 0]}}, to={"at": "valley_floor", "offset": [0, 0]}, secs=3.0)])], narration="He falls.")
+kinds = [(sh["camera"]["from"]["dist"], sh["dur"]) for sh in fall["shots"]]
+check("a fall is cut into lead-in, the fall itself and the landing (hard cuts)", len(fall["shots"]) >= 3, str(kinds))
+check("the landing comes from a different, closer angle than the fall", fall["shots"][-1]["camera"]["from"]["dist"] < fall["shots"][-2]["camera"]["from"]["dist"] if len(fall["shots"]) >= 3 else False, str(kinds))
+import types
+for _m in ("bpy", "mathutils", "bpy_extras", "bpy_extras.object_utils"):
+    sys.modules.setdefault(_m, types.ModuleType(_m))
+import director, vocab as _V
+bad = [(nm, director.validate(sp_, list(_V.CLIP_LEN) + list(_V.LOCO))) for nm, sp_ in (("far", far), ("near", near), ("talk", talk), ("fall", fall))]
+check("the director accepts every cut shot list", not [b_ for b_ in bad if b_[1]], str(bad))
+
+
 class _P:
     start, len = 0.0, 10.0
     def sample(self, t, loop): return {('pose.bones["b"].location', 0): t % 10.0}
