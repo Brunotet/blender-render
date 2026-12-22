@@ -91,8 +91,8 @@ BEAT={{"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q
   Steep cliffs are not walkable; use `fall` with `to` = landing place.
 - Night: write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, low for power, follow for travel; never the same shot twice in a row; 2-4 beats per scene. Things at natural scale in sensible places.
 - People are the picture: `close` (head+shoulders, faces readable) or `medium` (waist up) for anyone speaking, reacting or acting; wide/full only to show a place, never two in a row.
-  Show one crowd member by id (`villagers_3`). Long beats are auto-cut into more angles and a `fall` into edge/fall/landing, so write each beat as ONE 2-3 s moment and name
-  destinations instead of long walks. Spread the narration over the beats: never silent for over ~3 s.
+  Show one crowd member by id (`villagers_3`). Long beats are auto-cut into more angles and a `fall` into edge/fall/landing, so write each beat as ONE 2-3 s moment (about one beat per 2-3 s of speech) and name
+  destinations instead of long walks. Never leave the voice silent for over ~3 s.
 
 ## LOC
 terrain anchor | character/group/thing id | "huts[2]" | [x,y] metres | {{"at":LOC,"offset":[dx,dy]}} | {{"near":LOC,"dist":m,"az":compass deg, 0=north(+Y) 90=east}}

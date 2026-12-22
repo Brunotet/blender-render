@@ -179,7 +179,8 @@ near = story_of([dict(shot="medium", focus="nunez", secs=2.5, present=["nunez"],
                       do=[dict(who="nunez", action="walk", **{"from": {"at": "valley_floor", "offset": [0, 0]}}, to={"at": "valley_floor", "offset": [0, 3]}, secs=2.5)])])
 check("a short walk stays a walk", [a["clip"] for sh in near["shots"] for a in sh["actions"]][:1] == ["Walk_Loop"])
 
-talk = story_of([dict(shot="wide", focus="nunez", secs=7.0, present=["nunez"], do=[dict(who="nunez", action="talk", secs=7.0)])], narration="He speaks to them.")
+LONG = "He speaks to them for a long time and tells them everything about the mountains, the snow and the sky that he has seen."
+talk = story_of([dict(shot="wide", focus="nunez", secs=7.0, present=["nunez"], do=[dict(who="nunez", action="talk", secs=7.0)])], narration=LONG)
 sz = [(sh["camera"]["from"]["dist"], sh["camera"].get("frame")) for sh in talk["shots"]]
 check("a 7 s beat is cut into several angles (hard cuts)", len(talk["shots"]) >= 2, str(sz))
 check("the cuts get closer to the person: one has a bust frame", any(f == "bust" for _, f in sz), str(sz))
@@ -187,6 +188,17 @@ check("the cuts do not shorten the beat", sum(sh["dur"] for sh in talk["shots"])
 check("only the first piece carries the narration", [bool(sh.get("narration")) for sh in talk["shots"]] == [True] + [False] * (len(talk["shots"]) - 1))
 check("cuts at different angles (not the same camera twice in a row)", all(talk["shots"][k]["camera"]["from"] != talk["shots"][k + 1]["camera"]["from"] for k in range(len(talk["shots"]) - 1)))
 check("every action starts inside its piece", all(0 <= a["at"] < sh["dur"] for sh in talk["shots"] for a in sh["actions"]))
+
+# dead air: a 7 s beat under a one-second sentence is squeezed, the voice never waits long for the picture
+brief = story_of([dict(shot="wide", focus="nunez", secs=7.0, present=["nunez"], do=[dict(who="nunez", action="talk", secs=7.0)])], narration="He speaks.")
+bd = sum(sh["dur"] for sh in brief["shots"])
+check("a 7 s beat under a one-second sentence is squeezed (no long silence)", bd <= 4.6, f"{bd:.1f}s")
+check("the squeezed talk keeps its own beat length at least the minimum", bd >= 1.6)
+multi = story_of([dict(shot="wide", focus="nunez", secs=6.0, present=["nunez"], do=[dict(who="nunez", action="talk", secs=6.0)]),
+                  dict(shot="close", focus="nunez", secs=6.0, do=[dict(who="nunez", action="gasp", secs=6.0)]),
+                  dict(shot="medium", focus="nunez", secs=6.0, do=[dict(who="nunez", action="talk", secs=6.0)])], narration="He speaks. He gasps. He stops.")
+md = sum(sh["dur"] for sh in multi["shots"])
+check("three 6 s beats under three short sentences take about as long as the voice", md <= 12.5, f"{md:.1f}s")
 
 fall = story_of([dict(shot="wide", focus="nunez", secs=3.0, present=["nunez"],
                       do=[dict(who="nunez", action="fall", **{"from": {"at": "cliff_top", "offset": [0, 0]}}, to={"at": "valley_floor", "offset": [0, 0]}, secs=3.0)])], narration="He falls.")

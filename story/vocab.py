@@ -65,7 +65,11 @@ SPEED_RANGE = (0.6, 1.7)         # clip speed factor limits before the shot is s
 # journeys: a long walk is not fast-forwarded - the gait changes (walk -> jog) and what still does not fit the story's time budget is cut to the arrival
 PACE_UP = ("Walk_Loop", "Walk_Formal_Loop")                     # gaits that may be replaced by a faster natural one
 PACE_TIERS = (("Walk_Loop", 0.8, 1.3), ("Jog_Fwd_Loop", 0.85, 1.2))      # (clip, slowest, fastest speed factor that still looks natural)
-PACE_BUDGET_X, PACE_BUDGET_MIN, PACE_BUDGET_NONE, PACE_FREE = 2.0, 6.0, 14.0, 12.0   # a journey may take 2x the beat's time (at least 6 s; 14 s if the story gave none)
+PACE_BUDGET_X, PACE_BUDGET_MIN, PACE_BUDGET_NONE, PACE_FREE = 2.0, 3.0, 14.0, 12.0   # a journey may take 2x the beat's time (at least 3 s; 14 s if the story gave none)
+# dead air: the voice must never wait long for the picture. In a narrated scene a beat is no longer than its own sentence plus DEAD_TAIL seconds; beats without a sentence last
+# SILENT_BEAT s; a beat is never squeezed below MIN_BEAT. One sentence under several beats gets spoken-time + SPAN_EXTRA, shared out between them.
+DEAD_TAIL, SILENT_BEAT, MIN_BEAT, SPAN_EXTRA, DEAD_WARN = 2.25, 2.0, 1.6, 2.9, 4.5
+TIGHT_KEEP = r"^(fall|tumble|plunge|slip|trip|collapse|climb|jump|leap)"    # actions whose own length is physics, never squeezed
 
 # ---- colours (mannequin base colour). Named or hex. ----
 COLORS = {

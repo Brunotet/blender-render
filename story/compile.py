@@ -865,6 +865,8 @@ class Compiler:
                                 clip = act["clip"] = alt; v0 = V.LOCO[alt]
                             gait = (lo_s, hi_s)
                         budget = max(V.PACE_BUDGET_X * float(want), V.PACE_BUDGET_MIN) if want else V.PACE_BUDGET_NONE
+                        if beat.get("_cap"):                                  # a narrated scene: the picture may not outlast the voice by much
+                            budget = min(budget, max(1.2, float(beat["_cap"]) - 0.35 - float(act.get("at", 0.0))))
                         if dist / (v0 * gait[1]) > budget:                    # longer than the story can afford: show the first part, then cut to the arrival
                             cap = v0 * gait[1] * budget
                             self.warn(f"{actx}: the journey is {dist:.0f} m; showing {cap:.0f} m ({budget:.0f} s), then cutting to the arrival")
@@ -1201,6 +1203,7 @@ class Compiler:
             self.warn("some things still overlap a walking route after 5 layout passes")
         if self.errs:
             raise StoryError(self.errs)
+        self.dead_air(shots)
         return self.assemble(shots)
 
     def run_scenes(self):
@@ -1239,10 +1242,13 @@ class Compiler:
                 for g in _nar.groups([pieces[i] for i in idx]):
                     for k, d in zip(g, self.tts_pieces([pieces[idx[k]] for k in g], sc.get("voice", voice))):
                         pdur[idx[k]] = d
+            caps = self.dead_air_caps(sc, beats, pieces, pdur, span, voice)
             cur = []
             for bi, b in enumerate(beats):
                 ctx = f"{sctx}.beats[{bi}]"
                 btod = b.get("time", tod)
+                if caps[bi] is not None:
+                    b = self.tighten(b, caps[bi])
                 per, pts, falls = self.plan_actions(b, len(shots), ctx, 0)
                 spts += pts
                 cam, tp, size = self.camera_for(b, len(shots), ctx, falls, btod, 4.0) or (None, None, None)
@@ -1283,6 +1289,41 @@ class Compiler:
                         c["dur"] *= need / tot
             shots += cur
         return shots, None, spts
+
+    def dead_air_caps(self, sc, beats, pieces, pdur, span, voice):
+        """Longest time each beat may take so the voice never waits long for the picture (None = no limit). Only scenes that are narrated are limited."""
+        if not any(pieces):
+            return [None] * len(beats)
+        spd = [((pdur[i] if i in pdur else self.speech(p, beats[i].get("voice", sc.get("voice", voice)))) if p else 0.0) for i, p in enumerate(pieces)]
+        if span > 1:                                           # one sentence under several beats: its spoken time (+ a little) is shared out between them
+            return [max(V.MIN_BEAT, (spd[0] + V.SPAN_EXTRA) / len(beats))] * len(beats)
+        return [spd[i] + 1.05 + (V.DEAD_TAIL - 1.05) if pieces[i] else V.SILENT_BEAT for i in range(len(beats))]
+
+    def tighten(self, b, cap):
+        """A copy of the beat whose length (and the length of its travelling / gesturing actions) is squeezed to `cap` seconds. Falls, slips, climbs keep their own time."""
+        secs = float(b.get("secs", 4.0))
+        if any(re.match(V.TIGHT_KEEP, str(d.get("action") or d.get("clip") or "").strip().lower()) or d.get("mode") == "fall" for d in (b.get("do") or [])):
+            return b
+        cap = max(V.MIN_BEAT, cap)
+        if secs <= cap + 0.05:
+            return dict(b, _cap=round(cap, 2))                 # (journeys in it are still cut to the arrival when they would run past the cap)
+        f = cap / secs
+        out = dict(b, secs=round(cap, 2), _cap=round(cap, 2))
+        out["do"] = [dict(d, secs=round(max(0.8, float(d["secs"]) * f), 2)) if d.get("secs") and not re.match(V.TIGHT_KEEP, str(d.get("action") or d.get("clip") or "").strip().lower())
+                     and d.get("mode") != "fall" else d for d in (b.get("do") or [])]
+        return out
+
+    def dead_air(self, shots):
+        """Warn about stretches where nobody speaks for too long (after the squeezing above there is nothing left to do automatically)."""
+        t, last_end, last = 0.0, None, None
+        for s in shots:
+            if s["sp"]:
+                if last_end is not None and t + 0.2 - last_end > V.DEAD_WARN:
+                    self.warn(f"dead air: {t + 0.2 - last_end:.1f} s of silence before \"{s['sp'][:40]}\" (after \"{last[:30]}\")")
+                last_end, last = t + 0.2 + s["spd"], s["sp"]
+            t += s["dur"]
+        if last_end is not None and t - last_end > V.DEAD_WARN + 1.0:
+            self.warn(f"dead air: {t - last_end:.1f} s of silence after the last line")
 
     def cut_plan(self, s, dur):
         """[(start second within the beat, camera)] - every entry is a hard cut. A fall has its own three-cut plan; any other long beat is covered from several angles."""
