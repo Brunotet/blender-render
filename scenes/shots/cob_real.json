@@ -1423,7 +1423,7 @@
    "narration": "He remembers the saying,"
   },
   {
-   "dur": 2.56,
+   "dur": 2.35,
    "time": "day",
    "camera": {
     "target": {
@@ -1448,13 +1448,13 @@
      "clip": "Idle_Talking_Loop",
      "at": 0.0,
      "energy": 1.6,
-     "dur": 2.56
+     "dur": 2.35
     }
    ],
    "narration": "\"in the country of the blind,"
   },
   {
-   "dur": 4.89,
+   "dur": 4.92,
    "time": "day",
    "camera": {
     "target": {
@@ -1482,7 +1482,7 @@
      "char": "villagers_1",
      "clip": "Idle_Loop",
      "at": 0.582,
-     "dur": 4.308,
+     "dur": 4.338,
      "phase": 0.912,
      "speed": 0.996
     },
@@ -1490,7 +1490,7 @@
      "char": "villagers_2",
      "clip": "Idle_Loop",
      "at": 0.071,
-     "dur": 4.819,
+     "dur": 4.849,
      "phase": 0.095,
      "speed": 1.051
     },
@@ -1498,7 +1498,7 @@
      "char": "villagers_3",
      "clip": "Idle_Loop",
      "at": 0.493,
-     "dur": 4.397,
+     "dur": 4.427,
      "phase": 0.056,
      "speed": 0.951
     },
@@ -1506,7 +1506,7 @@
      "char": "villagers_4",
      "clip": "Idle_Loop",
      "at": 0.179,
-     "dur": 4.711,
+     "dur": 4.741,
      "phase": 0.641,
      "speed": 1.007
     },
@@ -1514,7 +1514,7 @@
      "char": "villagers_5",
      "clip": "Idle_Loop",
      "at": 0.432,
-     "dur": 4.458,
+     "dur": 4.488,
      "phase": 0.485,
      "speed": 0.97
     },
@@ -1522,7 +1522,7 @@
      "char": "villagers_6",
      "clip": "Idle_Loop",
      "at": 0.381,
-     "dur": 4.509,
+     "dur": 4.539,
      "phase": 0.077,
      "speed": 0.978
     },
@@ -1530,7 +1530,7 @@
      "char": "villagers_7",
      "clip": "Idle_Loop",
      "at": 0.735,
-     "dur": 4.155,
+     "dur": 4.185,
      "phase": 0.927,
      "speed": 1.02
     },
@@ -1538,7 +1538,7 @@
      "char": "villagers_8",
      "clip": "Idle_Loop",
      "at": 0.422,
-     "dur": 4.468,
+     "dur": 4.498,
      "phase": 0.179,
      "speed": 0.985
     },
@@ -1546,7 +1546,7 @@
      "char": "villagers_9",
      "clip": "Idle_Loop",
      "at": 0.252,
-     "dur": 4.638,
+     "dur": 4.668,
      "phase": 0.747,
      "speed": 0.988
     },
@@ -1554,7 +1554,7 @@
      "char": "villagers_10",
      "clip": "Idle_Loop",
      "at": 0.221,
-     "dur": 4.669,
+     "dur": 4.699,
      "phase": 0.723,
      "speed": 1.013
     },
@@ -1562,7 +1562,7 @@
      "char": "villagers_11",
      "clip": "Idle_Loop",
      "at": 0.171,
-     "dur": 4.719,
+     "dur": 4.749,
      "phase": 0.57,
      "speed": 1.059
     },
@@ -1570,7 +1570,7 @@
      "char": "villagers_12",
      "clip": "Idle_Loop",
      "at": 0.301,
-     "dur": 4.589,
+     "dur": 4.619,
      "phase": 0.182,
      "speed": 1.094
     },
@@ -1578,7 +1578,7 @@
      "char": "villagers_13",
      "clip": "Idle_Loop",
      "at": 0.056,
-     "dur": 4.834,
+     "dur": 4.864,
      "phase": 0.432,
      "speed": 1.006
     },
@@ -1586,7 +1586,7 @@
      "char": "villagers_14",
      "clip": "Idle_Loop",
      "at": 0.856,
-     "dur": 4.034,
+     "dur": 4.064,
      "phase": 0.146,
      "speed": 0.992
     },
@@ -1594,7 +1594,7 @@
      "char": "villagers_15",
      "clip": "Idle_Loop",
      "at": 0.543,
-     "dur": 4.347,
+     "dur": 4.377,
      "phase": 0.248,
      "speed": 0.974
     }
@@ -1602,7 +1602,7 @@
    "narration": "the one-eyed man is king,\" and expects to rule them."
   },
   {
-   "dur": 2.59,
+   "dur": 2.44,
    "time": "day",
    "camera": {
     "target": {
@@ -1821,7 +1821,7 @@
    "narration": "They have no word for sight,"
   },
   {
-   "dur": 4.2,
+   "dur": 4.16,
    "time": "day",
    "camera": {
     "target": {
@@ -1849,7 +1849,7 @@
      "char": "doctors_1",
      "clip": "Idle_Loop",
      "at": 0.02,
-     "dur": 4.18,
+     "dur": 4.14,
      "phase": 0.862,
      "speed": 0.953
     },
@@ -1857,7 +1857,7 @@
      "char": "doctors_2",
      "clip": "Idle_Loop",
      "at": 0.885,
-     "dur": 3.315,
+     "dur": 3.275,
      "phase": 0.552,
      "speed": 1.004
     },
@@ -1865,7 +1865,7 @@
      "char": "doctors_3",
      "clip": "Idle_Loop",
      "at": 0.668,
-     "dur": 3.532,
+     "dur": 3.492,
      "phase": 0.516,
      "speed": 0.926
     }
@@ -2049,7 +2049,7 @@
    "narration": "They are better at living in the dark than he is,"
   },
   {
-   "dur": 3.76,
+   "dur": 3.47,
    "time": "day",
    "camera": {
     "target": {
@@ -2078,7 +2078,7 @@
      "char": "nunez",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 3.76
+     "dur": 3.47
     }
    ],
    "narration": "and they say his eyes are diseased."
@@ -2446,7 +2446,7 @@
    ]
   },
   {
-   "dur": 3.35,
+   "dur": 5.31,
    "time": "sunrise",
    "camera": {
     "target": {
@@ -2487,7 +2487,7 @@
    "narration": "The night before,"
   },
   {
-   "dur": 3.32,
+   "dur": 2.85,
    "time": "sunrise",
    "camera": {
     "target": {
@@ -2517,7 +2517,7 @@
      "char": "nunez",
      "clip": "Idle_Loop",
      "at": 1.0,
-     "dur": 2.32
+     "dur": 1.85
     }
    ],
    "narration": "he sees the sunrise on the mountains,"
@@ -2571,7 +2571,7 @@
  ],
  "title": "The Blind Valley",
  "narrator": {
-  "engine": "kokoro",
-  "id": "kokoro:bm_george:0.93"
+  "engine": "qwen",
+  "id": "qwen:755930c058"
  }
 }

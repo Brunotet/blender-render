@@ -1,7 +1,7 @@
 {
  "title": "The Blind Valley",
- "seconds": 118.98,
- "frames": 2856,
+ "seconds": 119.81,
+ "frames": 2875,
  "shots": 18,
  "characters": 20,
  "props": 25,
@@ -23,11 +23,9 @@
   "scene[6].beats[0]: nunez is still 74 m from 'cliff_top' when the beat ends (too short for the journey); the camera stays with nunez"
  ],
  "narrator": {
-  "engine": "kokoro",
-  "id": "kokoro:bm_george:0.93",
-  "notes": [
-   "narrator: qwen: 7 of 7 sentences are not in the voice bank and there is no GPU here -> kokoro speaks the whole narration"
-  ]
+  "engine": "qwen",
+  "id": "qwen:755930c058",
+  "notes": []
  },
  "ok": true
 }
