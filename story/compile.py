@@ -1047,7 +1047,7 @@ class Compiler:
             if r and r[0]:
                 plan.append((0.0, r[0]))
         plan.append((round(f["at"], 2) if plan else 0.0, cam))
-        r = self._quiet_camera(dict(b, shot="high", focus=cid, side="3q_left", move="descend"), bi + 1, ctx, tod)
+        r = self._quiet_camera(dict(b, shot="full", focus=cid, side="3q_left", move="descend"), bi + 1, ctx, tod)
         if r and r[0]:
             plan.append((round(f["at"] + f["dur"] - 0.3, 2), r[0]))
         return plan if len(plan) > 1 else None
@@ -1112,7 +1112,7 @@ class Compiler:
             d, h = T["d"] * size, T["h"] * size
         if falls and focus in ([f["char"] for f in falls] + [self.chars[f["char"]]["group"] for f in falls if self.chars[f["char"]]["group"]]):
             fz = max(f["dz"] for f in falls)
-            d, h, lens = max(8.0, min(15.0, 0.16 * fz)), max(2.0, min(6.0, 0.05 * fz)), 36   # tracks the faller closely; cliff + valley fill the background
+            d, h, lens = max(5.5, min(7.0, 0.08 * fz)), max(1.8, min(3.5, 0.04 * fz)), 36    # rides along with the faller (close enough to read the body), cliff + valley behind
             shot = "fall"
         # azimuth (director convention: camera offset = (sin az, -cos az) * dist; az == subject heading puts the camera in front of it)
         side = beat.get("side", "3q_right" if bi % 2 == 0 else "3q_left") if target and "char" in target else beat.get("side")

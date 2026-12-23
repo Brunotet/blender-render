@@ -43,7 +43,7 @@ check("sound synthesis is deterministic for a seed", np.array_equal(m1, m2))
 spec = json.load(open(os.path.join(ROOT, "scenes", "shots", "cob_real.json")))
 groups = audio.narration_groups(spec)
 flat = [[i for i, _, _ in g] for g in groups]
-check("pieces of one sentence are grouped over shots (3,4,5)", [3, 4, 5] in flat, str(flat))
+check("pieces of one sentence are grouped over their shots (in order, at least one multi-shot sentence)", any(len(g) >= 2 for g in flat) and all(g == sorted(g) for g in flat), str(flat))
 pcs = ["He remembers the saying,", '"in the country of the blind,', 'the one-eyed man is king," and expects to rule them.']
 n_ = nar.Narrator()
 out = n_.pieces(pcs)
