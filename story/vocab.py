@@ -136,8 +136,8 @@ FILL_ORDER = ["pine", "tree", "boulder", "bush", "grass", "flowers"]
 # ---- camera shots: distance/height are multiples of the subject size s (character height or area radius) ----
 # (dist, height, lens) at s=1; "move" = default camera motion over the shot.
 SHOTS = {                      # "frame": what must fit in the picture for a person (bust = head to chest, waist = head to hips); "aim" lifts the aim point (m)
-    "close":        dict(d=1.3, h=0.92, lens=55, move="push", frame="bust", aim=0.33),
-    "medium":       dict(d=1.75, h=0.85, lens=45, move="push", frame="waist", aim=0.15),
+    "close":        dict(d=1.5, h=0.92, lens=52, move="push", frame="bust", aim=0.33),
+    "medium":       dict(d=2.0, h=0.85, lens=44, move="push", frame="waist", aim=0.15),
     "wide":         dict(d=4.0, h=0.9, lens=32, move="orbit"),
     "full":         dict(d=2.8, h=0.8, lens=38, move="orbit"),
     "low":          dict(d=2.4, h=0.15, lens=28, move="rise"),

@@ -595,14 +595,17 @@ def build(bpy, fps):
 
         def fits():
             bad = []
-            for fr in (f0, (f0 + f1) // 2, f1):
+            tight = cam.get("frame", "full") in ("bust", "waist")           # a real close-up: more samples and room round the head (crouching / climbing poses move the head a lot)
+            frs = (f0, f0 + (f1 - f0) // 4, (f0 + f1) // 2, f0 + 3 * (f1 - f0) // 4, f1) if tight else (f0, (f0 + f1) // 2, f1)
+            lo_m, hi_m = (0.09, 0.91) if tight else (0.04, 0.96)
+            for fr in frs:
                 sc.frame_set(fr); bpy.context.view_layer.update()
                 pts = subject_pts(cam["target"], cam.get("frame", "full"))
                 if pts is None:
                     return []
                 for p in pts:
                     c = world_to_camera_view(sc, co, p)
-                    if not (0.04 <= c.x <= 0.96 and 0.04 <= c.y <= 0.96 and c.z > 0):
+                    if not (lo_m <= c.x <= hi_m and lo_m <= c.y <= hi_m and c.z > 0):
                         bad.append((fr, round(c.x, 2), round(c.y, 2)))
                 if T is not None and not (T.line_clear(tuple(co.matrix_world.translation), tuple(target_pos(cam["target"])), 0.1)
                                           and mesh_clear(co.matrix_world.translation, target_pos(cam["target"]), 1.0)):
