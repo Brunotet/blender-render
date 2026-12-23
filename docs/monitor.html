@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline monitor - blender-render</title>
+<style>
+:root { --bg:#0f1318; --card:#171d25; --line:#263040; --txt:#e6edf3; --dim:#8b98a8; --ok:#3fb950; --bad:#f85149; --run:#d29922; --blue:#58a6ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+header { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+h1 { font-size:18px; margin:0; } .dim { color:var(--dim); }
+main { padding:16px 20px 40px; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; min-width:0; }
+section.wide { grid-column:1/-1; }
+h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; }
+table { width:100%; border-collapse:collapse; } td,th { padding:5px 6px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--dim); font-weight:500; font-size:12px; } tr.click { cursor:pointer; } tr.click:hover { background:#1d2530; }
+.pill { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; font-weight:600; }
+.ok { background:#12301b; color:var(--ok); } .bad { background:#3b1618; color:var(--bad); } .run { background:#3a2c0a; color:var(--run); } .off { background:#222a35; color:var(--dim); }
+a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+.alert { padding:6px 10px; margin:4px 0; border-left:3px solid var(--bad); background:#241518; border-radius:4px; }
+.alert.warn { border-color:var(--run); background:#231d0d; }
+.none { color:var(--ok); }
+.steps { margin:6px 0 4px 8px; font-size:13px; } .steps div { padding:1px 0; }
+button { background:#222a35; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; }
+code { background:#222a35; padding:0 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pipeline monitor</h1>
+  <span class="dim" id="repo">Brunotet/blender-render</span>
+  <span class="dim" id="stamp">loading...</span>
+  <button id="refresh">Refresh now</button>
+  <span class="dim">auto-refresh every 2 min (GitHub allows 60 anonymous calls an hour)</span>
+</header>
+<main>
+  <section class="wide"><h2>Needs attention</h2><div id="alerts" class="dim">checking...</div></section>
+  <section><h2>Running now</h2><div id="running" class="dim">...</div></section>
+  <section><h2>Videos (releases)</h2><div id="videos" class="dim">...</div></section>
+  <section class="wide"><h2>Latest runs (click a row for its steps)</h2><div id="runs" class="dim">...</div></section>
+  <section class="wide"><h2>Storyboards: compile reports</h2><div id="stories" class="dim">...</div></section>
+</main>
+<script>
+const REPO = "Brunotet/blender-render", API = "https://api.github.com/repos/" + REPO, RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ago = t => { const s = (Date.now() - new Date(t)) / 1000; return s < 90 ? Math.round(s) + " s ago" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? (s / 3600).toFixed(1) + " h ago" : Math.round(s / 86400) + " d ago"; };
+const dur = (a, b) => { const s = Math.max(0, (new Date(b) - new Date(a)) / 1000); return s < 90 ? Math.round(s) + " s" : s < 5400 ? Math.round(s / 60) + " min" : (s / 3600).toFixed(1) + " h"; };
+const pill = (st, co) => st !== "completed" ? `<span class="pill run">${esc(st)}</span>` : co === "success" ? `<span class="pill ok">success</span>` : co === "skipped" || co === "cancelled" ? `<span class="pill off">${esc(co)}</span>` : `<span class="pill bad">${esc(co)}</span>`;
+async function j(url) { const r = await fetch(url); if (!r.ok) throw new Error(url.replace(API, "") + " -> HTTP " + r.status + (r.status === 403 ? " (rate limit; wait a few minutes)" : "")); return r.json(); }
+async function jraw(path) { const r = await fetch(RAW + path + "?t=" + Date.now()); if (!r.ok) throw new Error(path + " -> HTTP " + r.status); return r.json(); }
+
+async function load() {
+  const alerts = [];
+  try {
+    const runs = (await j(API + "/actions/runs?per_page=30")).workflow_runs;
+    const live = runs.filter(r => r.status !== "completed");
+    $("running").innerHTML = live.length ? "<table>" + live.map(r => `<tr class="click" data-run="${r.id}"><td>${esc(r.name)} #${r.run_number}</td><td>${pill(r.status)}</td><td class="dim">started ${ago(r.run_started_at)}</td></tr>`).join("") + "</table>" : "Nothing is running.";
+    $("runs").innerHTML = "<table><tr><th>Workflow</th><th>Run</th><th>Result</th><th>Started</th><th>Took</th><th>What</th><th></th></tr>" + runs.map(r =>
+      `<tr class="click" data-run="${r.id}"><td>${esc(r.name)}</td><td>#${r.run_number}</td><td>${pill(r.status, r.conclusion)}</td><td class="dim">${ago(r.run_started_at)}</td><td class="dim">${r.status === "completed" ? dur(r.run_started_at, r.updated_at) : "..."}</td><td class="dim">${esc((r.display_title || "").slice(0, 70))}</td><td><a href="${r.html_url}" target="_blank" rel="noopener">open</a></td></tr><tr class="steps-row" id="steps-${r.id}" style="display:none"><td colspan="7"></td></tr>`).join("") + "</table>";
+    runs.filter(r => r.conclusion === "failure").slice(0, 6).forEach(r => alerts.push(["bad", `${r.name} #${r.run_number} failed ${ago(r.updated_at)}: ${r.display_title || ""} <a href="${r.html_url}" target="_blank" rel="noopener">open</a>`]));
+  } catch (e) { alerts.push(["bad", "Cannot read runs: " + esc(e.message)]); $("runs").textContent = e.message; }
+
+  try {
+    const rel = await j(API + "/releases?per_page=12");
+    $("videos").innerHTML = "<table>" + rel.map(r => {
+      const mp4 = (r.assets || []).find(a => /\.mp4$/i.test(a.name));
+      return `<tr><td>${esc(r.tag_name)}</td><td class="dim">${ago(r.published_at)}</td><td>${mp4 ? `<a href="${mp4.browser_download_url}" target="_blank" rel="noopener">${esc(mp4.name)}</a> <span class="dim">${(mp4.size / 1048576).toFixed(0)} MB</span>` : `<span class="dim">${(r.assets || []).length} files</span>`}</td></tr>`;
+    }).join("") + "</table>";
+  } catch (e) { $("videos").textContent = e.message; }
+
+  try {
+    const files = (await j(API + "/contents/story")).filter(f => /\.report\.json$/.test(f.name));
+    const rows = [];
+    for (const f of files) {
+      try {
+        const r = await jraw("story/" + f.name), name = f.name.replace(".report.json", "");
+        const w = r.warnings || [], dead = w.filter(x => /dead air/i.test(x)), far = w.filter(x => /still .* m from|too short/i.test(x));
+        rows.push(`<tr><td>${esc(name)}</td><td>${r.ok ? '<span class="pill ok">compiled</span>' : '<span class="pill bad">failed</span>'}</td><td>${r.seconds ?? "?"} s</td><td>${r.shots ?? "?"} shots</td><td class="dim">${esc((r.narrator && r.narrator.id) || "")}</td><td>${w.length} notes${dead.length ? ` <span class="pill bad">${dead.length} dead air</span>` : ""}${far.length ? ` <span class="pill run">${far.length} too short</span>` : ""}</td></tr>`);
+        dead.forEach(x => alerts.push(["warn", esc(name) + ": " + esc(x)]));
+        if (r.ok === false) alerts.push(["bad", esc(name) + ": compile failed - see story/" + esc(name) + ".report.json"]);
+      } catch (e) { rows.push(`<tr><td>${esc(f.name)}</td><td colspan="5" class="dim">${esc(e.message)}</td></tr>`); }
+    }
+    $("stories").innerHTML = "<table><tr><th>Storyboard</th><th>Compile</th><th>Length</th><th>Shots</th><th>Voice</th><th>Notes</th></tr>" + rows.join("") + "</table>";
+  } catch (e) { $("stories").textContent = e.message; }
+
+  $("alerts").innerHTML = alerts.length ? alerts.map(([k, t]) => `<div class="alert ${k === "warn" ? "warn" : ""}">${t}</div>`).join("") : '<span class="none">Nothing needs attention.</span>';
+  $("stamp").textContent = "updated " + new Date().toLocaleTimeString();
+}
+
+async function steps(id) {
+  const row = $("steps-" + id); if (!row) return;
+  if (row.style.display !== "none") { row.style.display = "none"; return; }
+  row.style.display = ""; const td = row.firstElementChild; td.textContent = "loading...";
+  try {
+    const jobs = (await j(API + "/actions/runs/" + id + "/jobs?per_page=60")).jobs;
+    td.innerHTML = jobs.map(jb => `<div><b>${esc(jb.name)}</b> ${pill(jb.status, jb.conclusion)} <span class="dim">${jb.started_at ? dur(jb.started_at, jb.completed_at || new Date()) : ""}</span><div class="steps">${(jb.steps || []).filter(s => s.conclusion && s.conclusion !== "success" && s.conclusion !== "skipped" || s.status === "in_progress").map(s => `<div>${pill(s.status, s.conclusion)} ${esc(s.name)}</div>`).join("") || '<span class="dim">all steps fine so far</span>'}</div></div>`).join("");
+  } catch (e) { td.textContent = e.message; }
+}
+document.addEventListener("click", e => { const tr = e.target.closest("tr[data-run]"); if (tr && !e.target.closest("a")) steps(tr.dataset.run); });
+$("refresh").onclick = load;
+load(); setInterval(load, 120000);
+</script>
+</body>
+</html>
