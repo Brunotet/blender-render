@@ -213,6 +213,61 @@ bad = [(nm, director.validate(sp_, list(_V.CLIP_LEN) + list(_V.LOCO))) for nm, s
 check("the director accepts every cut shot list", not [b_ for b_ in bad if b_[1]], str(bad))
 
 
+# ---- 5b. body-state continuity: no standing up through the floor, no second fall from the ground, no pose that jumps ------------------
+def timeline(story, cid):
+    t, acts = 0.0, []
+    for sh in story["shots"]:
+        acts += [(t + a["at"], a) for a in sh["actions"] if a["char"] == cid]
+        t += sh["dur"]
+    return sorted(acts, key=lambda x: x[0])
+
+
+def mismatches(acts):
+    st, bad = None, []
+    for t, a in acts:
+        c = a["clip"]
+        fall = (a.get("move") or {}).get("mode") == "fall"
+        need, left = _V.BODY.get(c, ("UP", "UP"))
+        if c == "Death01" and a.get("skip"):
+            need, left = "LIE", "LIE"                                  # the held lying pose
+        if st is not None and st != need and not (fall and st == "SLIDE"):
+            bad.append((round(t, 2), c, st, need))
+        st = left
+    return bad
+
+
+FALL = dict(who="nunez", action="fall", to={"at": "valley_floor", "offset": [0, 0]})
+seqy = story_of([dict(shot="wide", focus="nunez", secs=3.0, present=["nunez"], do=[dict(who="nunez", action="slip", secs=0.8, **{"from": {"at": "cliff_top", "offset": [0, 0]}}), dict(FALL, secs=2.0)]),
+                 dict(shot="low", focus="nunez", secs=2.0, do=[dict(who="nunez", action="collapse", secs=2.0)]),
+                 dict(shot="medium", focus="nunez", secs=2.0, do=[dict(who="nunez", action="talk", secs=2.0)]),
+                 dict(shot="wide", focus="nunez", secs=3.0, do=[dict(who="nunez", action="walk", to={"at": "valley_floor", "offset": [0, 8]}, secs=3.0)])],
+                narration="He slips. He falls. He lies still. He gets up. He walks away.")
+tl = timeline(seqy, "nunez")
+names = [a["clip"] for _, a in tl]
+check("slip -> fall -> landing -> get up -> walk: every action starts from the body state the previous one left", not mismatches(tl), str(mismatches(tl)) + " " + str(names))
+check("the slip is a short moment of losing the footing right before the tumble", any(a["clip"] == "Slide_Start" and a["dur"] <= _V.SLIP_LEAD + 1e-6 for _, a in tl)
+      and [a["clip"] for _, a in tl][[i for i, (_, a) in enumerate(tl) if a["clip"] == "Slide_Start"][0] + 1] == "Jump_Loop", str(names))
+check("a long fall ends lying on the ground (hard landing)", "Hit_Knockback" in names, str(names))
+check("collapse after that landing is not a second fall (the lying body is held)", not [1 for _, a in tl if a["clip"] == "Death01" and not a.get("skip")] and any(a["clip"] == "Death01" and a.get("skip") for _, a in tl), str(names))
+check("he gets up (LayToIdle) before he walks or talks again", "LayToIdle" in names and names.index("LayToIdle") > names.index("Hit_Knockback") and
+      any(n in _V.LOCO or n.startswith("Idle_Talk") for n in names[names.index("LayToIdle") + 1:]), str(names))
+land = [t for t, a in tl if a["clip"] == "Hit_Knockback"][0]; ff = [(t, a) for t, a in tl if a["clip"] == "Jump_Loop"][0]
+check("the landing starts exactly when the fall ends", abs(land - (ff[0] + ff[1]["dur"])) < 0.05, f"{land} vs {ff[0] + ff[1]['dur']}")
+rest = story_of([dict(shot="wide", focus="nunez", secs=3.0, present=["nunez"], do=[dict(who="nunez", action="collapse", secs=2.0)]),
+                 dict(shot="medium", focus="nunez", secs=2.5, do=[dict(who="love", action="talk", secs=2.5)]),
+                 dict(shot="medium", focus="nunez", secs=2.5, do=[dict(who="nunez", action="wake", secs=2.5)])], narration="He faints. She speaks. He wakes.")
+rl = [a["clip"] for _, a in timeline(rest, "nunez")]
+check("somebody left lying stays lying through a beat of his own that has no action", rl[:3] == ["Death01", "Death01", "LayToIdle"] and not mismatches(timeline(rest, "nunez")), str(rl))
+sit = story_of([dict(shot="medium", focus="nunez", secs=3.0, present=["nunez"], do=[dict(who="nunez", action="walk", to={"at": "valley_floor", "offset": [0, 3]}, secs=1.5), dict(who="nunez", action="sit", secs=2.0)]),
+                dict(shot="medium", focus="nunez", secs=3.0, do=[dict(who="nunez", action="walk", to={"at": "valley_floor", "offset": [0, 7]}, secs=3.0)])], narration="He sits down. He leaves.")
+sl = [a["clip"] for _, a in timeline(sit, "nunez")]
+check("sitting down plays the sit-down and getting up plays the stand-up (no popping into a chair)", "Sitting_Enter" in sl and "Sitting_Exit" in sl and not mismatches(timeline(sit, "nunez")), str(sl))
+import lying
+check("lying lifts the root (no sinking), standing does not", lying.lift_at("Death01", 1.0) > 0.07 and lying.lift_at("Death01", 0.0) == 0.0 and lying.lift_at("LayToIdle", 1.0) == 0.0)
+check("the lift follows a held lying pose (skip)", lying.offset([(1.0, 3.0, "Death01", 1.0, 1.0, 2.4)], 2.0) > 0.07)
+check("the director accepts the lying shot lists", not director.validate(seqy, list(_V.CLIP_LEN) + list(_V.LOCO)))
+
+
 class _P:
     start, len = 0.0, 10.0
     def sample(self, t, loop): return {('pose.bones["b"].location', 0): t % 10.0}

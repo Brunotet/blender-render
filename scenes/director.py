@@ -89,7 +89,7 @@ def build(bpy, fps):
     sc.view_settings.view_transform = "Standard"
     if not os.path.exists(GLB):
         raise FileNotFoundError(f"character pack missing: {GLB}")
-    import clipbank, posebake, sanity, anatomy
+    import clipbank, posebake, sanity, anatomy, lying
 
     # ---- clip bank: UAL1 (base) + every extra pack, all renamed onto the DEF-* rig -----------------------------
     b0, a0_ = set(bpy.data.objects), set(bpy.data.actions)
@@ -222,6 +222,7 @@ def build(bpy, fps):
     t0 = 0.0
     bounds = set()
     moves = {cid: [] for cid in chars}
+    lies = {cid: [] for cid in chars}
     shot_f = []
     nofacing = []                                         # frames where facing-vs-travel means nothing: on-the-spot turns, knock-downs, lying
     cuts, _t = set(), 0.0                                  # first frame of every shot: the camera cuts there, so a pose change on that frame is hidden
@@ -249,7 +250,11 @@ def build(bpy, fps):
                 dur_f = cut_end - start_f
             xf_out = 0 if cut_end is not None else xf
             segs[a["char"]].append(dict(start=start_f, dur=dur_f, clip=clip, speed=a.get("speed", 1.0), phase=float(a.get("phase", 0.0)),
-                                        loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf, xf_in=xf_in, xf_out=xf_out, energy=en))
+                                        skip=float(a.get("skip", 0.0)), loop=a.get("loop", a["clip"].endswith("_Loop")), xf=xf, xf_in=xf_in,
+                                        xf_out=xf_out, energy=en))
+            if a["clip"] in lying.HIPS:                    # on the floor: the root is lifted by the body's thickness (see lying.py)
+                lies[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur_s, a["clip"], float(a.get("speed", 1.0)), float(a.get("skip", 0.0)),
+                                        float(getattr(clips_c[a["clip"]], "len", 0.0) or 1.0)))
             bounds.add(start_f); bounds.add(start_f + dur_f)
             if "move" in a:
                 moves[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur_s, a["move"]))
@@ -388,6 +393,11 @@ def build(bpy, fps):
                 z = max(G(x, y), G(x + 0.35 * fx, y + 0.35 * fy), G(x - 0.35 * fx, y - 0.35 * fy), G(x + 0.18 * lx, y + 0.18 * ly), G(x - 0.18 * lx, y - 0.18 * ly)) + lift
             else:
                 z = pz
+            lk = lying.offset(lies[cid], t) * ch["root"].scale.z          # lying/sliding/rolling: lift by the body's thickness, and follow the ground along its length
+            if lk > 0.0 and T is not None:
+                fx, fy = math.sin(yw), -math.cos(yw)
+                z = max(z, max(G(x + d_ * fx, y + d_ * fy) for d_ in (-0.9, -0.45, 0.45, 0.9)) + lift)
+            z += lk
             pitch = 0.0
             for (ta, tb, fx0, fy0, fx1, fy1, turns) in falls:
                 if ta <= t <= tb:

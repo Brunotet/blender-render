@@ -178,7 +178,7 @@ def compose(segs, n_frames, base, frames=None):
             if w <= 0:
                 continue
             c = s["clip"]
-            ph = s.get("phase", 0.0) * getattr(c, "len", 0.0) if s["loop"] else 0.0       # a crowd member starts its loop part-way through the cycle
+            ph = (s.get("phase", 0.0) if s["loop"] else s.get("skip", 0.0)) * getattr(c, "len", 0.0)   # a crowd member starts its loop part-way through the cycle; skip = a held pose starts at its last frame
             sp = c.sample(c.start + (f - s["start"]) * s["speed"] + ph, s["loop"])
             if s.get("energy", 0.0) > 0:
                 sp = exaggerate(sp, clip_ref(c), s["energy"])

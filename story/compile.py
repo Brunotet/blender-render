@@ -810,7 +810,10 @@ class Compiler:
                         continue
                     dest = self.clear_spot(dest, actx)
                     lip = self.lip(start, dest)
-                    if lip is not None and math.hypot(lip[0] - start[0], lip[1] - start[1]) > 0.8:      # nobody falls from the middle of a plateau: stagger to the edge first
+                    slip = seq.pop() if seq and seq[-1]["clip"] == "Slide_Start" else None          # "slips, then falls": the slip is the last moment before the tumble
+                    if slip is not None:
+                        act["at"] = slip["at"]
+                    if lip is not None and math.hypot(lip[0] - start[0], lip[1] - start[1]) > 0.3:      # nobody falls from the middle of a plateau: stagger to the edge first
                         da = math.hypot(lip[0] - start[0], lip[1] - start[1])
                         aclip = "Zombie_Walk_Fwd_Loop" if "Zombie_Walk_Fwd_Loop" in V.LOCO else "Walk_Loop"
                         sa = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], da / (V.LOCO[aclip] * 2.2)))
@@ -821,6 +824,11 @@ class Compiler:
                         act["at"] = round(act["at"] + dura, 3)
                         start = lip
                         ch["pos"] = tuple(lip)
+                    if slip is not None:
+                        slip.update(at=act["at"], dur=V.SLIP_LEAD)
+                        slip.pop("_open", None); slip.pop("_min", None); slip.pop("speed", None)
+                        seq.append(slip)
+                        act["at"] = round(act["at"] + V.SLIP_LEAD, 3)
                     dz = self.G(*start) - self.G(*dest)
                     if dz < 1.5:
                         self.warn(f"{actx}: fall height only {dz:.1f} m")
@@ -920,6 +928,7 @@ class Compiler:
                 ch["_place"] = False; ch["seen"] = True
             if ch.get("_jump"):
                 ch["pos"] = ch.pop("_jump"); ch["_place"] = True
+        self.body_pass(per, falls)
         for cid, seq in per.items():                           # every crowd member runs their own copy of a shared motion: own phase, own speed
             ch = self.chars[cid]
             if ch["group"] is None:
@@ -930,6 +939,73 @@ class Compiler:
                     if "speed" not in act and "move" not in act:
                         act["speed"] = round(ch["vary"], 3)
         return per, pts, falls
+
+    def body_pass(self, per, falls):
+        """Body-state continuity. Every character has a state (UP / LIE / SLIDE / SIT); an action may only start from the state its clip needs.
+        Lying and wanting to walk -> the character gets up first; a second 'collapse' while already lying is the same lying pose held; a fall ends in
+        a landing (hard = lying on the ground, soft = a crouch); somebody left lying or sitting stays that way through the beats where he does nothing else."""
+        for cid, seq in per.items():
+            ch = self.chars[cid]
+            st = ch.get("state", "UP")
+            out, shift, floor, nf = [], 0.0, 0.0, 0
+            mine = [f for f in falls if f["char"] == cid]
+            for act in seq:
+                act["at"] = round(act["at"] + shift, 3)
+                clip = act["clip"]
+                fall = (act.get("move") or {}).get("mode") == "fall"
+                need, left = V.BODY.get(clip, ("UP", "UP"))
+                if not ch.get("_acted"):                         # the first thing a character does defines where he starts: lying, sitting ...
+                    ch["_acted"] = True
+                    st = need if not (clip in V.LYING or fall) else "UP"
+                if act["at"] < floor:                            # the landing of a fall is played out before anything else starts
+                    shift += floor - act["at"]; act["at"] = round(floor, 3)
+                if clip == "LayToIdle" and st != "LIE":          # getting up from the ground when already standing: nothing to show (sliding: slide out of it)
+                    if st != "SLIDE":
+                        continue
+                    act.update(clip="Slide_Exit", dur=V.CLIP_LEN["Slide_Exit"]); act.pop("_open", None); act.pop("_min", None); clip = "Slide_Exit"; need, left = "SLIDE", "UP"
+                if clip in V.LYING and st in ("LIE", "SLIDE"):    # already on the floor: a second collapse is the same lying body, held
+                    mn = max(0.3, float(act.get("_min", 0.3)))
+                    hold = dict(act, clip="Death01", skip=1.0, _open=True, _min=mn, dur=mn)
+                    hold.pop("speed", None)
+                    out.append(hold)
+                    st = "LIE"
+                    continue
+                if st != need and not (fall and st == "SLIDE"):
+                    chain = []
+                    if st in V.GETUP and need in ("UP", "LIE"):
+                        chain = [V.GETUP[st]]
+                    elif st == "UP" and need == "SIT":
+                        chain = [V.SITDOWN]
+                    elif st == "UP" and need == "SLIDE":
+                        chain = [("Slide_Start", 1.0)]
+                    elif st in V.GETUP:                          # lying -> sitting, sitting -> lying ...: stand up, then lie/sit/slide down again
+                        chain = [V.GETUP[st], V.SITDOWN if need == "SIT" else ("Slide_Start", 1.0)]
+                    for tc, sp in chain:
+                        d = round(V.CLIP_LEN.get(tc, 1.0) / sp, 3)
+                        out.append(dict(char=cid, clip=tc, at=act["at"], dur=d, speed=sp))
+                        act["at"] = round(act["at"] + d, 3)
+                        shift += d
+                if fall and nf < len(mine):
+                    mine[nf]["at"] = round(act["at"], 3)
+                out.append(act)
+                st = left
+                if fall:
+                    hard = nf < len(mine) and mine[nf]["dz"] >= V.LAND_HARD
+                    nf += 1
+                    land_at = round(act["at"] + act["dur"], 3)
+                    if hard:
+                        out.append(dict(char=cid, clip="Hit_Knockback", at=land_at, dur=round(V.CLIP_LEN["Hit_Knockback"], 3), _open=True, _min=round(V.CLIP_LEN["Hit_Knockback"], 3)))
+                        st, floor = "LIE", land_at + V.CLIP_LEN["Hit_Knockback"]
+                    else:
+                        out.append(dict(char=cid, clip="Jump_Land", at=land_at, dur=V.CLIP_LEN["Jump_Land"]))
+                        st, floor = "UP", land_at + 0.7
+            seq[:] = out
+            ch["state"] = st
+        for cid, ch in self.chars.items():                        # still lying / sliding / sitting in a beat where the character has no action of his own
+            st = ch.get("state", "UP")
+            if cid not in per and st in V.KEEP and ch.get("seen"):
+                clip = V.KEEP[st]
+                per[cid] = [dict(char=cid, clip=clip, at=0.0, dur=1.0, _open=True, **({"skip": 1.0} if clip == "Death01" else {}))]
 
     def lip(self, a, b):
         """Where a fall along a->b really begins: the last point of the plateau before the terrain drops away."""

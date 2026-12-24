@@ -39,7 +39,7 @@ VERBS = {
     "sit": "Sitting_Idle_Loop", "sitting": "Sitting_Idle_Loop", "sit_talk": "Sitting_Talking_Loop", "sit_down": "Sitting_Enter",
     "stand_up": "Sitting_Exit", "rise": "Sitting_Exit",
     "fall": "Jump_Loop", "tumble": "Jump_Loop", "plunge": "Jump_Loop", "drop": "Jump_Loop", "jump": "Jump_Loop", "leap": "Jump_Loop",
-    "land": "Jump_Land", "slip": "Hit_Knockback", "trip": "Hit_Knockback", "knockback": "Hit_Knockback", "blown": "Hit_Knockback",
+    "land": "Jump_Land", "slip": "Slide_Start", "trip": "Hit_Knockback", "knockback": "Hit_Knockback", "blown": "Hit_Knockback",
     "flinch": "Hit_Chest", "gasp": "Hit_Chest", "startle": "Hit_Chest", "recoil": "Hit_Chest", "shock": "Hit_Chest",
     "dizzy": "Hit_Head", "pain": "Hit_Head", "ache": "Hit_Head",
     "lie": "Death01", "collapse": "Death01", "die": "Death01", "faint": "Death01", "unconscious": "Death01", "dead": "Death01",
@@ -170,9 +170,20 @@ CLIP_LEN = {"Chest_Open": 1.37, "ClimbUp_1m_RM": 0.67, "Consume": 1.33, "Crouch_
 # Group actions. A crowd that all crouch/flinch/gesture at the same moment looks like one body, so for these clips only the person(s) the lead is
 # facing play the action; everybody else stays in their own calm idle (below). `"sync": true` or `"react": "all"` on the action overrides it.
 # Anything else (walking, working, dancing, sitting ...) is done by the whole group, but every member gets their own start time, speed and phase.
-SOLO = {"Crouch_Idle_Loop", "Fixing_Kneeling", "Hit_Chest", "Hit_Head", "Hit_Knockback", "Zombie_Scratch", "Interact", "Chest_Open"}
+SOLO = {"Crouch_Idle_Loop", "Fixing_Kneeling", "Hit_Chest", "Hit_Head", "Hit_Knockback", "Slide_Start", "Zombie_Scratch", "Interact", "Chest_Open"}
 TALK = {"Idle_Talking_Loop", "Idle_Rail_Call", "Idle_No_Loop", "Yes", "Idle_TalkingPhone_Loop"}     # a few speak/gesture, the rest listen
 AMBIENT = (("Idle_Loop", 5), ("Idle_FoldArms_Loop", 2), ("Idle_Talking_Loop", 1))                    # background behaviour, weighted
 AMBIENT_LISTEN = (("Idle_Loop", 5), ("Idle_FoldArms_Loop", 2), ("Yes", 1))
 # one-shots that should HOLD their last pose (lying down, sitting) rather than snap back to idle
-HOLDS = {"Death01", "Sitting_Enter", "Jump_Land"}
+HOLDS = {"Death01", "Sitting_Enter", "Jump_Land", "Hit_Knockback", "Slide_Start"}
+# Body state: a body is UP (on its feet; crouching counts), LIE (on the floor), SLIDE (on its back, skidding) or SIT. A clip needs one state to start from
+# and leaves another; the compiler never lets an action start from the wrong one (no standing up through the floor, no second fall from the ground).
+BODY = {"Death01": ("UP", "LIE"), "Hit_Knockback": ("UP", "LIE"), "LayToIdle": ("LIE", "UP"), "Slide_Start": ("UP", "SLIDE"),
+        "Slide_Loop": ("SLIDE", "SLIDE"), "Slide_Exit": ("SLIDE", "UP"), "Sitting_Enter": ("UP", "SIT"), "Sitting_Idle_Loop": ("SIT", "SIT"),
+        "Sitting_Talking_Loop": ("SIT", "SIT"), "Sitting_Exit": ("SIT", "UP")}
+GETUP = {"LIE": ("LayToIdle", 1.4), "SLIDE": ("Slide_Exit", 1.0), "SIT": ("Sitting_Exit", 1.0)}      # state -> (clip that stands the body up, speed)
+SITDOWN = ("Sitting_Enter", 1.0)
+KEEP = {"LIE": "Death01", "SLIDE": "Slide_Loop", "SIT": "Sitting_Idle_Loop"}                       # state -> clip that holds it through beats where the character does nothing else
+LYING = {"Death01", "Hit_Knockback"}                       # clips that put a standing body on the floor
+LAND_HARD = 4.0          # a fall of at least this many metres ends lying on the ground (Hit_Knockback); a shorter one lands in a crouch (Jump_Land)
+SLIP_LEAD = 0.35         # a slip that ends in a fall shows only the legs going from under him; the tumble takes over
