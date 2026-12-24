@@ -78,7 +78,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 944313
   },
   {
    "id": "villagers_2",
@@ -118,7 +120,8 @@
     2,
     3,
     4
-   ]
+   ],
+   "quirk": 103884
   },
   {
    "id": "villagers_3",
@@ -158,7 +161,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 41744
   },
   {
    "id": "villagers_4",
@@ -198,7 +203,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 619097
   },
   {
    "id": "villagers_5",
@@ -238,7 +245,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 986706
   },
   {
    "id": "villagers_6",
@@ -278,7 +287,8 @@
     2,
     3,
     4
-   ]
+   ],
+   "quirk": 26553
   },
   {
    "id": "villagers_7",
@@ -318,7 +328,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 349520
   },
   {
    "id": "villagers_8",
@@ -358,7 +370,8 @@
     2,
     3,
     4
-   ]
+   ],
+   "quirk": 990232
   },
   {
    "id": "villagers_9",
@@ -398,7 +411,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_Talking_Loop",
+   "quirk": 656506
   },
   {
    "id": "villagers_10",
@@ -438,7 +453,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 932961
   },
   {
    "id": "villagers_11",
@@ -478,7 +495,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 367372
   },
   {
    "id": "villagers_12",
@@ -518,7 +537,9 @@
     2,
     3,
     4
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 808596
   },
   {
    "id": "villagers_13",
@@ -558,7 +579,8 @@
     2,
     3,
     4
-   ]
+   ],
+   "quirk": 782060
   },
   {
    "id": "villagers_14",
@@ -598,7 +620,8 @@
     2,
     3,
     4
-   ]
+   ],
+   "quirk": 52273
   },
   {
    "id": "villagers_15",
@@ -638,7 +661,8 @@
     2,
     3,
     4
-   ]
+   ],
+   "quirk": 455830
   },
   {
    "id": "doctors_1",
@@ -686,7 +710,9 @@
     10,
     11,
     12
-   ]
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 798028
   },
   {
    "id": "doctors_2",
@@ -734,7 +760,8 @@
     10,
     11,
     12
-   ]
+   ],
+   "quirk": 123220
   },
   {
    "id": "doctors_3",
@@ -782,7 +809,8 @@
     10,
     11,
     12
-   ]
+   ],
+   "quirk": 145250
   },
   {
    "id": "love",
@@ -836,13 +864,14 @@
     16,
     17,
     18,
+    23,
     24,
     25,
     26,
-    27,
-    28,
-    29
-   ]
+    27
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 442180
   }
  ],
  "props": [
@@ -878,56 +907,56 @@
    "id": "huts_2",
    "asset": {
     "kit": "city-kit-suburban",
-    "n": "building-type-u"
+    "n": "building-type-t"
    },
    "pos": [
-    -18.381,
-    2.029
+    -10.205,
+    31.587
    ],
-   "rot_z": 3.1,
-   "height": 3.475,
+   "rot_z": 281.0,
+   "height": 3.679,
    "max_w": 7.36
   },
   {
    "id": "huts_3",
    "asset": {
     "kit": "city-kit-suburban",
-    "n": "building-type-h"
+    "n": "building-type-j"
    },
    "pos": [
-    14.847,
-    34.885
+    18.342,
+    46.226
    ],
-   "rot_z": 184.8,
-   "height": 3.624,
+   "rot_z": 179.1,
+   "height": 3.558,
    "max_w": 7.36
   },
   {
    "id": "huts_4",
    "asset": {
     "kit": "city-kit-suburban",
-    "n": "building-type-b"
+    "n": "building-type-u"
    },
    "pos": [
-    -14.716,
-    18.574
+    13.608,
+    18.504
    ],
-   "rot_z": 280.8,
-   "height": 3.759,
+   "rot_z": 278.3,
+   "height": 3.656,
    "max_w": 7.36
   },
   {
    "id": "pines_0",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineRoundA"
+    "n": "tree_pineTallA"
    },
    "pos": [
-    -11.811,
-    -23.937
+    -33.83,
+    5.206
    ],
-   "rot_z": 225.7,
-   "height": 9.107,
+   "rot_z": 173.4,
+   "height": 9.403,
    "max_w": 3.22,
    "soft": true
   },
@@ -935,14 +964,14 @@
    "id": "pines_1",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineTallA"
+    "n": "tree_pineRoundA"
    },
    "pos": [
-    22.405,
-    -24.057
+    33.302,
+    13.526
    ],
-   "rot_z": 181.4,
-   "height": 8.387,
+   "rot_z": 95.1,
+   "height": 9.622,
    "max_w": 3.22,
    "soft": true
   },
@@ -950,14 +979,14 @@
    "id": "pines_2",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_cone"
+    "n": "tree_pineDefaultA"
    },
    "pos": [
-    17.709,
-    22.706
+    -25.89,
+    -5.279
    ],
-   "rot_z": 55.9,
-   "height": 8.924,
+   "rot_z": 195.6,
+   "height": 9.034,
    "max_w": 3.22,
    "soft": true
   },
@@ -965,14 +994,14 @@
    "id": "pines_3",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineRoundB"
+    "n": "tree_pineRoundD"
    },
    "pos": [
-    28.041,
-    -25.594
+    -12.941,
+    16.461
    ],
-   "rot_z": 7.0,
-   "height": 9.245,
+   "rot_z": 56.9,
+   "height": 9.64,
    "max_w": 3.22,
    "soft": true
   },
@@ -980,14 +1009,14 @@
    "id": "pines_4",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineTallA"
+    "n": "tree_pineTallC"
    },
    "pos": [
-    1.413,
-    -30.537
+    -6.943,
+    -14.27
    ],
-   "rot_z": 355.8,
-   "height": 9.223,
+   "rot_z": 326.8,
+   "height": 9.583,
    "max_w": 3.22,
    "soft": true
   },
@@ -995,11 +1024,26 @@
    "id": "pines_5",
    "asset": {
     "kit": "nature-kit",
+    "n": "tree_pineRoundD"
+   },
+   "pos": [
+    4.365,
+    -15.176
+   ],
+   "rot_z": 197.5,
+   "height": 9.407,
+   "max_w": 3.22,
+   "soft": true
+  },
+  {
+   "id": "pines_6",
+   "asset": {
+    "kit": "nature-kit",
     "n": "tree_pineDefaultA"
    },
    "pos": [
-    14.735,
-    6.958
+    28.143,
+    6.539
    ],
    "rot_z": 331.2,
    "height": 9.059,
@@ -1007,7 +1051,7 @@
    "soft": true
   },
   {
-   "id": "pines_6",
+   "id": "pines_7",
    "asset": {
     "kit": "nature-kit",
     "n": "tree_cone"
@@ -1022,7 +1066,7 @@
    "soft": true
   },
   {
-   "id": "pines_7",
+   "id": "pines_8",
    "asset": {
     "kit": "nature-kit",
     "n": "tree_pineDefaultA"
@@ -1037,7 +1081,7 @@
    "soft": true
   },
   {
-   "id": "pines_8",
+   "id": "pines_9",
    "asset": {
     "kit": "nature-kit",
     "n": "tree_cone_dark"
@@ -1052,7 +1096,7 @@
    "soft": true
   },
   {
-   "id": "pines_9",
+   "id": "pines_10",
    "asset": {
     "kit": "nature-kit",
     "n": "tree_pineTallA"
@@ -1067,32 +1111,17 @@
    "soft": true
   },
   {
-   "id": "pines_10",
+   "id": "pines_11",
    "asset": {
     "kit": "nature-kit",
     "n": "tree_pineTallD"
    },
    "pos": [
-    -22.943,
-    -5.122
+    15.243,
+    -11.284
    ],
-   "rot_z": 119.8,
-   "height": 9.192,
-   "max_w": 3.22,
-   "soft": true
-  },
-  {
-   "id": "pines_11",
-   "asset": {
-    "kit": "nature-kit",
-    "n": "tree_cone"
-   },
-   "pos": [
-    22.521,
-    -20.257
-   ],
-   "rot_z": 342.3,
-   "height": 9.651,
+   "rot_z": 132.0,
+   "height": 9.005,
    "max_w": 3.22,
    "soft": true
   },
@@ -1100,14 +1129,14 @@
    "id": "pines_12",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineTallB"
+    "n": "tree_pineTallC"
    },
    "pos": [
-    -30.294,
-    17.358
+    -8.368,
+    -32.839
    ],
-   "rot_z": 183.1,
-   "height": 8.537,
+   "rot_z": 219.2,
+   "height": 8.744,
    "max_w": 3.22,
    "soft": true
   },
@@ -1115,14 +1144,14 @@
    "id": "pines_13",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineRoundA"
+    "n": "tree_pineRoundD"
    },
    "pos": [
-    25.591,
-    19.902
+    26.325,
+    -10.722
    ],
-   "rot_z": 113.7,
-   "height": 8.573,
+   "rot_z": 100.3,
+   "height": 8.701,
    "max_w": 3.22,
    "soft": true
   },
@@ -1130,14 +1159,14 @@
    "id": "pines_14",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineTallB"
+    "n": "tree_pineTallD"
    },
    "pos": [
-    25.292,
-    -14.324
+    11.73,
+    -15.001
    ],
-   "rot_z": 66.7,
-   "height": 9.288,
+   "rot_z": 280.9,
+   "height": 8.547,
    "max_w": 3.22,
    "soft": true
   },
@@ -1145,14 +1174,14 @@
    "id": "pines_15",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineTallA"
+    "n": "tree_cone_dark"
    },
    "pos": [
-    -23.193,
-    31.341
+    -36.327,
+    -11.873
    ],
-   "rot_z": 202.9,
-   "height": 9.123,
+   "rot_z": 185.7,
+   "height": 8.56,
    "max_w": 3.22,
    "soft": true
   },
@@ -1160,14 +1189,14 @@
    "id": "pines_16",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineDefaultB"
+    "n": "tree_pineRoundD"
    },
    "pos": [
-    -24.303,
-    7.923
+    -29.455,
+    15.707
    ],
-   "rot_z": 128.2,
-   "height": 8.709,
+   "rot_z": 68.3,
+   "height": 8.384,
    "max_w": 3.22,
    "soft": true
   },
@@ -1175,14 +1204,14 @@
    "id": "pines_17",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineDefaultA"
+    "n": "tree_pineRoundD"
    },
    "pos": [
-    27.199,
-    1.081
+    31.207,
+    -17.622
    ],
-   "rot_z": 220.0,
-   "height": 9.548,
+   "rot_z": 87.7,
+   "height": 8.82,
    "max_w": 3.22,
    "soft": true
   },
@@ -1190,14 +1219,14 @@
    "id": "pines_18",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineDefaultB"
+    "n": "tree_pineRoundB"
    },
    "pos": [
-    -1.639,
-    -23.967
+    24.958,
+    21.896
    ],
-   "rot_z": 167.9,
-   "height": 8.905,
+   "rot_z": 183.9,
+   "height": 8.649,
    "max_w": 3.22,
    "soft": true
   },
@@ -1205,14 +1234,14 @@
    "id": "pines_19",
    "asset": {
     "kit": "nature-kit",
-    "n": "tree_pineRoundA"
+    "n": "tree_pineRoundB"
    },
    "pos": [
-    -12.61,
-    -9.636
+    15.408,
+    -35.165
    ],
-   "rot_z": 348.2,
-   "height": 9.618,
+   "rot_z": 239.8,
+   "height": 8.431,
    "max_w": 3.22,
    "soft": true
   }
@@ -1256,9 +1285,9 @@
   },
   {
    "pos": [
-    -18.381,
-    2.029,
-    1.558
+    -10.205,
+    31.587,
+    1.468
    ],
    "color": [
     1.0,
@@ -1274,9 +1303,9 @@
   },
   {
    "pos": [
-    14.847,
-    34.885,
-    1.459
+    18.342,
+    46.226,
+    1.735
    ],
    "color": [
     1.0,
@@ -1292,9 +1321,9 @@
   },
   {
    "pos": [
-    -14.716,
-    18.574,
-    1.21
+    13.608,
+    18.504,
+    1.038
    ],
    "color": [
     1.0,
@@ -1324,7 +1353,7 @@
      "lens": 30
     },
     "to": {
-     "az": 26.0,
+     "az": 58.0,
      "dist": 16.2,
      "h": 10.8,
      "lens": 30
@@ -1353,7 +1382,7 @@
    "narration_span": 3
   },
   {
-   "dur": 0.8,
+   "dur": 1.67,
    "time": "day",
    "camera": {
     "target": {
@@ -1366,30 +1395,43 @@
     },
     "from": {
      "az": -38.0,
-     "dist": 3.15,
+     "dist": 4.752,
      "h": 1.53,
-     "lens": 45
+     "lens": 41.8
     },
     "to": {
      "az": -38.0,
-     "dist": 2.457,
+     "dist": 3.6,
      "h": 1.53,
-     "lens": 46.8
+     "lens": 44
     },
     "frame": "waist"
    },
    "actions": [
     {
      "char": "nunez",
-     "clip": "Hit_Knockback",
+     "clip": "Zombie_Walk_Fwd_Loop",
      "at": 0.0,
+     "dur": 1.316,
+     "speed": 0.6,
+     "move": {
+      "to": [
+       0.0,
+       91.75
+      ]
+     }
+    },
+    {
+     "char": "nunez",
+     "clip": "Slide_Start",
+     "at": 1.316,
      "energy": 1.8,
-     "dur": 0.8
+     "dur": 0.35
     }
    ]
   },
   {
-   "dur": 4.44,
+   "dur": 4.43,
    "time": "day",
    "camera": {
     "target": {
@@ -1397,14 +1439,14 @@
     },
     "from": {
      "az": -90.0,
-     "dist": 14.585,
-     "h": 4.558,
+     "dist": 7.0,
+     "h": 3.5,
      "lens": 36
     },
     "to": {
      "az": -104.0,
-     "dist": 16.773,
-     "h": 4.558,
+     "dist": 8.05,
+     "h": 3.5,
      "lens": 36
     }
    },
@@ -1413,7 +1455,7 @@
      "char": "nunez",
      "clip": "Jump_Loop",
      "at": 0.0,
-     "dur": 4.742,
+     "dur": 4.735,
      "move": {
       "to": [
        0.0,
@@ -1434,18 +1476,25 @@
     },
     "from": {
      "az": 38.0,
-     "dist": 7.2,
-     "h": 5.22,
-     "lens": 34
+     "dist": 5.04,
+     "h": 3.24,
+     "lens": 38
     },
     "to": {
      "az": 38.0,
-     "dist": 7.2,
-     "h": 2.376,
-     "lens": 34
+     "dist": 5.04,
+     "h": 0.72,
+     "lens": 38
     }
    },
-   "actions": []
+   "actions": [
+    {
+     "char": "nunez",
+     "clip": "Hit_Knockback",
+     "at": 0.301,
+     "dur": 1.499
+    }
+   ]
   },
   {
    "dur": 2.75,
@@ -1467,9 +1516,9 @@
     },
     "to": {
      "az": -150.0,
-     "dist": 4.752,
-     "h": 1.53,
-     "lens": 28
+     "dist": 2.678,
+     "h": 0.27,
+     "lens": 30.2
     }
    },
    "actions": [
@@ -1487,12 +1536,13 @@
        0.0
       ]
      },
-     "dur": 2.75
+     "dur": 2.75,
+     "skip": 1.0
     }
    ]
   },
   {
-   "dur": 3.17,
+   "dur": 2.92,
    "time": "day",
    "camera": {
     "target": {
@@ -1505,8 +1555,8 @@
      "lens": 32
     },
     "to": {
-     "az": 64.0,
-     "dist": 7.2,
+     "az": 50.0,
+     "dist": 5.04,
      "h": 1.62,
      "lens": 32
     }
@@ -1514,14 +1564,21 @@
    "actions": [
     {
      "char": "nunez",
-     "clip": "Jog_Fwd_Loop",
+     "clip": "LayToIdle",
      "at": 0.0,
-     "dur": 6.0,
+     "dur": 1.093,
+     "speed": 1.4
+    },
+    {
+     "char": "nunez",
+     "clip": "Jog_Fwd_Loop",
+     "at": 1.093,
+     "dur": 4.4,
      "speed": 1.2,
      "move": {
       "to": [
        0.0,
-       34.72
+       44.128
       ]
      }
     }
@@ -1529,7 +1586,7 @@
    "narration": "He remembers the saying,"
   },
   {
-   "dur": 3.18,
+   "dur": 2.92,
    "time": "day",
    "camera": {
     "target": {
@@ -1541,16 +1598,16 @@
      ]
     },
     "from": {
-     "az": -38.0,
-     "dist": 3.15,
+     "az": -90.0,
+     "dist": 3.6,
      "h": 1.53,
-     "lens": 45
+     "lens": 44
     },
     "to": {
-     "az": -38.0,
-     "dist": 2.457,
+     "az": -48.0,
+     "dist": 3.6,
      "h": 1.53,
-     "lens": 46.8
+     "lens": 44
     },
     "frame": "waist"
    },
@@ -1570,15 +1627,15 @@
     },
     "from": {
      "az": -0.0,
-     "dist": 2.34,
+     "dist": 3.564,
      "h": 1.656,
-     "lens": 55
+     "lens": 49.4
     },
     "to": {
      "az": -0.0,
-     "dist": 1.825,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 57.2
+     "lens": 52
     },
     "frame": "bust"
    },
@@ -1616,15 +1673,15 @@
     },
     "from": {
      "az": -56.81,
-     "dist": 9.276,
-     "h": 2.338,
-     "lens": 45
+     "dist": 9.07,
+     "h": 2.286,
+     "lens": 44
     },
     "to": {
      "az": -56.81,
-     "dist": 7.236,
-     "h": 2.338,
-     "lens": 46.8
+     "dist": 5.624,
+     "h": 2.286,
+     "lens": 47.5
     }
    },
    "actions": [
@@ -1764,16 +1821,16 @@
      ]
     },
     "from": {
-     "az": 141.08,
-     "dist": 2.464,
+     "az": 179.08,
+     "dist": 2.843,
      "h": 1.744,
-     "lens": 55
+     "lens": 40.6
     },
     "to": {
-     "az": 141.08,
-     "dist": 1.922,
+     "az": 179.08,
+     "dist": 2.843,
      "h": 1.744,
-     "lens": 57.2
+     "lens": 52
     },
     "frame": "bust"
    },
@@ -1793,15 +1850,15 @@
     },
     "from": {
      "az": -0.0,
-     "dist": 2.34,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 55
+     "lens": 40.6
     },
     "to": {
      "az": -0.0,
-     "dist": 1.825,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 57.2
+     "lens": 52
     },
     "frame": "bust"
    },
@@ -1829,15 +1886,15 @@
     },
     "from": {
      "az": 39.53,
-     "dist": 9.278,
-     "h": 2.338,
-     "lens": 45
+     "dist": 9.072,
+     "h": 2.286,
+     "lens": 44
     },
     "to": {
      "az": 39.53,
-     "dist": 7.237,
-     "h": 2.338,
-     "lens": 46.8
+     "dist": 14.514,
+     "h": 2.286,
+     "lens": 44
     }
    },
    "actions": [
@@ -2017,16 +2074,16 @@
      ]
     },
     "from": {
-     "az": -27.03,
-     "dist": 2.464,
+     "az": -79.03,
+     "dist": 3.753,
      "h": 1.744,
-     "lens": 55
+     "lens": 49.4
     },
     "to": {
-     "az": -27.03,
-     "dist": 1.922,
+     "az": -79.03,
+     "dist": 2.843,
      "h": 1.744,
-     "lens": 57.2
+     "lens": 52
     },
     "frame": "bust"
    },
@@ -2045,15 +2102,15 @@
     },
     "from": {
      "az": -18.69,
-     "dist": 13.613,
-     "h": 3.545,
-     "lens": 55
+     "dist": 12.87,
+     "h": 3.351,
+     "lens": 52
     },
     "to": {
      "az": -18.69,
-     "dist": 10.618,
-     "h": 3.545,
-     "lens": 57.2
+     "dist": 7.979,
+     "h": 3.351,
+     "lens": 56.2
     }
    },
    "actions": [
@@ -2097,16 +2154,16 @@
      ]
     },
     "from": {
-     "az": 7.13,
-     "dist": 3.238,
+     "az": -68.87,
+     "dist": 4.885,
      "h": 1.573,
-     "lens": 45
+     "lens": 41.8
     },
     "to": {
-     "az": 7.13,
-     "dist": 2.526,
+     "az": -68.87,
+     "dist": 3.701,
      "h": 1.573,
-     "lens": 46.8
+     "lens": 44
     },
     "frame": "waist"
    },
@@ -2130,9 +2187,9 @@
      "lens": 28
     },
     "to": {
-     "az": -50.47,
-     "dist": 6.35,
-     "h": 5.693,
+     "az": -90.47,
+     "dist": 4.041,
+     "h": 0.97,
      "lens": 28
     }
    },
@@ -2301,16 +2358,16 @@
      ]
     },
     "from": {
-     "az": -27.03,
-     "dist": 2.464,
+     "az": 48.97,
+     "dist": 2.843,
      "h": 1.744,
-     "lens": 55
+     "lens": 40.6
     },
     "to": {
-     "az": -27.03,
-     "dist": 1.922,
+     "az": 48.97,
+     "dist": 2.843,
      "h": 1.744,
-     "lens": 57.2
+     "lens": 52
     },
     "frame": "bust"
    },
@@ -2330,15 +2387,15 @@
     },
     "from": {
      "az": 90.0,
-     "dist": 3.15,
+     "dist": 4.5,
      "h": 1.53,
-     "lens": 45
+     "lens": 44
     },
     "to": {
-     "az": 90.0,
-     "dist": 2.457,
+     "az": 130.0,
+     "dist": 3.6,
      "h": 1.53,
-     "lens": 46.8
+     "lens": 44
     }
    },
    "actions": [
@@ -2364,23 +2421,23 @@
      ]
     },
     "from": {
-     "az": 38.0,
-     "dist": 2.34,
+     "az": -0.0,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 55
+     "lens": 52
     },
     "to": {
-     "az": 38.0,
-     "dist": 1.825,
+     "az": -42.0,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 57.2
+     "lens": 52
     },
     "frame": "bust"
    },
    "actions": []
   },
   {
-   "dur": 2.85,
+   "dur": 2.13,
    "time": "day",
    "camera": {
     "target": {
@@ -2393,8 +2450,8 @@
      "lens": 32
     },
     "to": {
-     "az": -18.23,
-     "dist": 7.2,
+     "az": -32.23,
+     "dist": 5.04,
      "h": 1.62,
      "lens": 32
     }
@@ -2404,34 +2461,36 @@
      "char": "love",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 2.85
+     "dur": 2.13,
+     "phase": 0.989,
+     "speed": 0.936
     }
    ],
    "narration": "To marry the woman he loves, he must let the doctors remove them.",
    "narration_span": 4
   },
   {
-   "dur": 1.65,
+   "dur": 2.93,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      0.352,
-      18.93,
-      1.012
+      -0.265,
+      19.493,
+      1.037
      ]
     },
     "from": {
-     "az": -220.66,
-     "dist": 21.784,
-     "h": 5.49,
-     "lens": 45
+     "az": -220.78,
+     "dist": 18.917,
+     "h": 4.767,
+     "lens": 44
     },
     "to": {
-     "az": -220.66,
-     "dist": 16.992,
-     "h": 5.49,
-     "lens": 46.8
+     "az": -162.78,
+     "dist": 18.917,
+     "h": 4.767,
+     "lens": 44
     }
    },
    "actions": [
@@ -2439,12 +2498,12 @@
      "char": "doctors_1",
      "clip": "Jog_Fwd_Loop",
      "at": 0.02,
-     "dur": 2.446,
-     "speed": 0.85,
+     "dur": 1.78,
+     "speed": 0.951,
      "move": {
       "to": [
-       -5.4,
-       22.0
+       -4.023,
+       20.697
       ]
      },
      "phase": 0.862
@@ -2456,12 +2515,12 @@
      "dur": 0.885,
      "move": {
       "place": [
-       7.467,
-       12.667
+       7.008,
+       13.101
       ],
       "to": [
-       7.467,
-       12.667
+       7.008,
+       13.101
       ]
      },
      "phase": 0.552
@@ -2470,12 +2529,12 @@
      "char": "doctors_2",
      "clip": "Jog_Fwd_Loop",
      "at": 0.885,
-     "dur": 2.064,
+     "dur": 1.694,
      "speed": 0.85,
      "move": {
       "to": [
-       0.947,
-       18.267
+       1.664,
+       17.709
       ]
      },
      "phase": 0.552
@@ -2487,12 +2546,12 @@
      "dur": 0.668,
      "move": {
       "place": [
-       11.818,
-       11.578
+       11.12,
+       12.198
       ],
       "to": [
-       11.818,
-       11.578
+       11.12,
+       12.198
       ]
      },
      "phase": 0.516
@@ -2501,12 +2560,12 @@
      "char": "doctors_3",
      "clip": "Jog_Fwd_Loop",
      "at": 0.668,
-     "dur": 1.925,
+     "dur": 1.694,
      "speed": 0.85,
      "move": {
       "to": [
-       5.508,
-       16.524
+       5.584,
+       16.574
       ]
      },
      "phase": 0.516
@@ -2514,55 +2573,27 @@
    ]
   },
   {
-   "dur": 1.65,
-   "time": "day",
-   "camera": {
-    "target": {
-     "char": "doctors_2",
-     "offset": [
-      0.0,
-      0.0,
-      0.332
-     ]
-    },
-    "from": {
-     "az": -92.66,
-     "dist": 2.354,
-     "h": 1.666,
-     "lens": 55
-    },
-    "to": {
-     "az": -92.66,
-     "dist": 1.836,
-     "h": 1.666,
-     "lens": 57.2
-    },
-    "frame": "bust"
-   },
-   "actions": []
-  },
-  {
-   "dur": 2.37,
+   "dur": 2.06,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      -3.315,
-      22.169,
-      0.627
+      -3.28,
+      22.139,
+      0.629
      ]
     },
     "from": {
-     "az": -41.37,
-     "dist": 33.684,
-     "h": 8.771,
-     "lens": 55
+     "az": -41.05,
+     "dist": 27.392,
+     "h": 7.133,
+     "lens": 52
     },
     "to": {
-     "az": -41.37,
-     "dist": 26.273,
-     "h": 8.771,
-     "lens": 57.2
+     "az": -81.05,
+     "dist": 19.174,
+     "h": 7.133,
+     "lens": 52
     }
    },
    "actions": [
@@ -2570,19 +2601,25 @@
      "char": "doctors_1",
      "clip": "Walk_Loop",
      "at": 0.02,
-     "dur": 2.395,
+     "dur": 1.9,
      "speed": 0.953,
      "move": {
       "place": [
-       -8.752,
-       25.07
+       -8.135,
+       24.507
       ],
       "to": [
-       -10.283,
-       26.911
+       -9.295,
+       26.012
       ]
      },
      "phase": 0.862
+    },
+    {
+     "char": "doctors_1",
+     "clip": "Interact",
+     "at": 1.92,
+     "dur": 0.97
     },
     {
      "char": "doctors_2",
@@ -2591,12 +2628,12 @@
      "dur": 0.885,
      "move": {
       "place": [
-       -0.777,
-       19.7
+       -1.224,
+       20.132
       ],
       "to": [
-       -0.777,
-       19.7
+       -1.224,
+       20.132
       ]
      },
      "phase": 0.552
@@ -2605,12 +2642,16 @@
      "char": "doctors_2",
      "clip": "Walk_Loop",
      "at": 0.885,
-     "dur": 2.305,
+     "dur": 1.891,
      "speed": 1.004,
      "move": {
+      "place": [
+       0.212,
+       18.962
+      ],
       "to": [
-       -2.601,
-       21.306
+       -2.728,
+       21.441
       ]
      },
      "phase": 0.552
@@ -2622,12 +2663,12 @@
      "dur": 0.668,
      "move": {
       "place": [
-       4.967,
-       16.944
+       3.935,
+       17.86
       ],
       "to": [
-       4.967,
-       16.944
+       3.935,
+       17.86
       ]
      },
      "phase": 0.516
@@ -2636,12 +2677,16 @@
      "char": "doctors_3",
      "clip": "Walk_Loop",
      "at": 0.668,
-     "dur": 2.503,
+     "dur": 2.129,
      "speed": 0.926,
      "move": {
+      "place": [
+       4.391,
+       17.517
+      ],
       "to": [
-       2.94,
-       18.291
+       2.184,
+       18.963
       ]
      },
      "phase": 0.516
@@ -2649,7 +2694,7 @@
    ]
   },
   {
-   "dur": 2.37,
+   "dur": 2.06,
    "time": "day",
    "camera": {
     "target": {
@@ -2661,62 +2706,56 @@
      ]
     },
     "from": {
-     "az": -123.61,
-     "dist": 3.197,
+     "az": -84.19,
+     "dist": 4.567,
      "h": 1.553,
-     "lens": 45
+     "lens": 44
     },
     "to": {
-     "az": -123.61,
-     "dist": 2.494,
+     "az": -44.19,
+     "dist": 3.654,
      "h": 1.553,
-     "lens": 46.8
+     "lens": 44
     },
     "frame": "waist"
    },
    "actions": [
     {
-     "char": "doctors_1",
-     "clip": "Interact",
-     "at": 0.045,
-     "dur": 1.2
-    },
-    {
      "char": "doctors_2",
      "clip": "Interact",
-     "at": 0.82,
-     "dur": 1.2
+     "at": 0.716,
+     "dur": 0.97
     },
     {
      "char": "doctors_3",
      "clip": "Interact",
-     "at": 0.801,
-     "dur": 1.2
+     "at": 0.737,
+     "dur": 0.97
     }
    ]
   },
   {
-   "dur": 2.6,
+   "dur": 3.02,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      -5.069,
-      24.05,
-      1.035
+      1.672,
+      32.776,
+      0.845
      ]
     },
     "from": {
-     "az": -226.51,
-     "dist": 26.264,
-     "h": 6.619,
-     "lens": 45
+     "az": 66.81,
+     "dist": 18.801,
+     "h": 4.738,
+     "lens": 44
     },
     "to": {
-     "az": -226.51,
-     "dist": 20.486,
-     "h": 6.619,
-     "lens": 46.8
+     "az": 106.81,
+     "dist": 13.16,
+     "h": 4.738,
+     "lens": 44
     }
    },
    "actions": [
@@ -2724,12 +2763,12 @@
      "char": "doctors_1",
      "clip": "Walk_Carry_Loop",
      "at": 0.02,
-     "dur": 2.5,
-     "speed": 1.611,
+     "dur": 1.78,
+     "speed": 1.347,
      "move": {
       "to": [
-       -11.411,
-       28.927
+       -8.213,
+       27.208
       ]
      },
      "phase": 0.862
@@ -2741,12 +2780,12 @@
      "dur": 0.885,
      "move": {
       "place": [
-       -1.91,
-       20.465
+       -2.809,
+       20.904
       ],
       "to": [
-       -1.91,
-       20.465
+       -2.809,
+       20.904
       ]
      },
      "phase": 0.552
@@ -2755,12 +2794,12 @@
      "char": "doctors_2",
      "clip": "Walk_Carry_Loop",
      "at": 0.885,
-     "dur": 3.621,
-     "speed": 1.7,
+     "dur": 1.78,
+     "speed": 1.146,
      "move": {
       "to": [
-       -4.664,
-       23.367
+       -2.287,
+       22.123
       ]
      },
      "phase": 0.552
@@ -2772,12 +2811,12 @@
      "dur": 0.668,
      "move": {
       "place": [
-       4.318,
-       16.762
+       1.956,
+       18.198
       ],
       "to": [
-       4.318,
-       16.762
+       1.956,
+       18.198
       ]
      },
      "phase": 0.516
@@ -2786,45 +2825,17 @@
      "char": "doctors_3",
      "clip": "Walk_Carry_Loop",
      "at": 0.668,
-     "dur": 4.193,
-     "speed": 1.7,
+     "dur": 1.78,
+     "speed": 1.146,
      "move": {
       "to": [
-       0.869,
-       19.856
+       2.363,
+       19.46
       ]
      },
      "phase": 0.516
     }
    ]
-  },
-  {
-   "dur": 2.61,
-   "time": "day",
-   "camera": {
-    "target": {
-     "char": "doctors_3",
-     "offset": [
-      0.0,
-      0.0,
-      0.335
-     ]
-    },
-    "from": {
-     "az": -41.88,
-     "dist": 2.375,
-     "h": 1.681,
-     "lens": 55
-    },
-    "to": {
-     "az": -41.88,
-     "dist": 1.853,
-     "h": 1.681,
-     "lens": 57.2
-    },
-    "frame": "bust"
-   },
-   "actions": []
   },
   {
    "dur": 5.31,
@@ -2840,7 +2851,7 @@
      "lens": 30
     },
     "to": {
-     "az": -180.37,
+     "az": -212.37,
      "dist": 16.2,
      "h": 10.8,
      "lens": 30
@@ -2863,12 +2874,63 @@
        23.173
       ]
      }
+    },
+    {
+     "char": "doctors_1",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 5.31,
+     "move": {
+      "place": [
+       -2.678,
+       36.421
+      ],
+      "to": [
+       -2.678,
+       36.421
+      ]
+     },
+     "phase": 0.862
+    },
+    {
+     "char": "doctors_2",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 5.31,
+     "move": {
+      "place": [
+       1.999,
+       32.127
+      ],
+      "to": [
+       1.999,
+       32.127
+      ]
+     },
+     "phase": 0.552
+    },
+    {
+     "char": "doctors_3",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 5.31,
+     "move": {
+      "place": [
+       5.693,
+       29.781
+      ],
+      "to": [
+       5.693,
+       29.781
+      ]
+     },
+     "phase": 0.516
     }
    ],
    "narration": "The night before,"
   },
   {
-   "dur": 2.85,
+   "dur": 2.6,
    "time": "sunrise",
    "camera": {
     "target": {
@@ -2881,15 +2943,15 @@
     },
     "from": {
      "az": -244.37,
-     "dist": 3.15,
+     "dist": 3.6,
      "h": 1.53,
-     "lens": 45
+     "lens": 44
     },
     "to": {
-     "az": -244.37,
-     "dist": 2.457,
+     "az": -202.37,
+     "dist": 3.6,
      "h": 1.53,
-     "lens": 46.8
+     "lens": 44
     },
     "frame": "waist"
    },
@@ -2898,19 +2960,19 @@
      "char": "nunez",
      "clip": "Hit_Chest",
      "at": 0.0,
-     "dur": 1.0
+     "dur": 0.9
     },
     {
      "char": "nunez",
      "clip": "Idle_Loop",
-     "at": 1.0,
-     "dur": 1.85
+     "at": 0.9,
+     "dur": 1.7
     }
    ],
    "narration": "he sees the sunrise on the mountains,"
   },
   {
-   "dur": 3.17,
+   "dur": 2.98,
    "time": "sunrise",
    "camera": {
     "target": {
@@ -2928,9 +2990,9 @@
      "lens": 28
     },
     "to": {
-     "az": 270.0,
-     "dist": 4.752,
-     "h": 1.53,
+     "az": 230.0,
+     "dist": 3.024,
+     "h": 0.27,
      "lens": 28
     }
    },
@@ -2939,7 +3001,7 @@
      "char": "nunez",
      "clip": "Crouch_Fwd_Loop",
      "at": 0.0,
-     "dur": 6.0,
+     "dur": 5.6,
      "speed": 1.7,
      "move": {
       "place": [
@@ -2948,7 +3010,7 @@
       ],
       "to": [
        0.0,
-       104.038
+       103.569
       ]
      }
     }
@@ -2956,7 +3018,7 @@
    "narration": "and he climbs out."
   },
   {
-   "dur": 3.18,
+   "dur": 2.97,
    "time": "sunrise",
    "camera": {
     "target": {
@@ -2968,16 +3030,16 @@
      ]
     },
     "from": {
-     "az": 180.0,
-     "dist": 2.34,
+     "az": 218.0,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 55
+     "lens": 40.6
     },
     "to": {
-     "az": 180.0,
-     "dist": 1.825,
+     "az": 218.0,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 57.2
+     "lens": 52
     },
     "frame": "bust"
    },
