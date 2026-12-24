@@ -1,6 +1,6 @@
 """Offline tests (no bpy): hero-only sound effects locked to real motion events, pose exaggeration, character catalogue.
     python tests/test_hero.py"""
-import json, math, os, random, sys
+import math, json, os, random, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -266,6 +266,45 @@ import lying
 check("lying lifts the root (no sinking), standing does not", lying.lift_at("Death01", 1.0) > 0.07 and lying.lift_at("Death01", 0.0) == 0.0 and lying.lift_at("LayToIdle", 1.0) == 0.0)
 check("the lift follows a held lying pose (skip)", lying.offset([(1.0, 3.0, "Death01", 1.0, 1.0, 2.4)], 2.0) > 0.07)
 check("the director accepts the lying shot lists", not director.validate(seqy, list(_V.CLIP_LEN) + list(_V.LOCO)))
+
+
+# ---- 5c. everybody is different: own resting pose, own walk, own posture; the camera does not repeat itself ----------------------------------
+q1, q2 = posebake.make_quirk(101), posebake.make_quirk(202)
+PB = {('pose.bones["DEF-head"].rotation_quaternion', 0): 1.0, ('pose.bones["DEF-head"].rotation_quaternion', 1): 0.0, ('pose.bones["DEF-head"].rotation_quaternion', 2): 0.0,
+      ('pose.bones["DEF-head"].rotation_quaternion', 3): 0.0, ('pose.bones["DEF-upper_arm.L"].rotation_quaternion', 0): 1.0, ('pose.bones["DEF-upper_arm.L"].rotation_quaternion', 1): 0.0,
+      ('pose.bones["DEF-upper_arm.L"].rotation_quaternion', 2): 0.0, ('pose.bones["DEF-upper_arm.L"].rotation_quaternion', 3): 0.0, ('pose.bones["DEF-hips"].location', 2): 0.9}
+a1, a2 = q1(PB), q2(PB)
+check("two characters get different postures", a1 != a2 and a1 != PB)
+check("a quirk never turns a bone by more than 8 degrees", all(2 * math.acos(min(1.0, abs(v[('pose.bones["%s"].rotation_quaternion' % b, 0)]))) <= math.radians(8.0) + 1e-6 for v in (a1, a2) for b in ("DEF-head", "DEF-upper_arm.L")))
+check("the same seed gives the same posture", posebake.make_quirk(101)(PB) == a1)
+check("the lead has no quirk", posebake.make_quirk(0) is None and posebake.make_quirk(None) is None)
+check("the hips (and everything that is not a rotation of a listed bone) are untouched", a1[('pose.bones["DEF-hips"].location', 2)] == 0.9)
+crowd = story_of([dict(shot="wide", focus="villagers", secs=3.0, present=["nunez", "villagers"], do=[dict(who="villagers", action="walk", to={"at": "villagers", "offset": [0, 3]}, secs=4.0)])])
+ents = [c for c in crowd["characters"] if c["id"].startswith("villagers_")]
+check("a crowd has different resting poses / postures", len({c.get("idle", "Idle_Loop") for c in ents}) > 1 and len({c.get("quirk") for c in ents}) == len(ents), str([(c.get("idle"), c.get("quirk")) for c in ents]))
+walks = {a["clip"] for sh in crowd["shots"] for a in sh["actions"] if a["char"].startswith("villagers_") and a["clip"].startswith("Walk")}
+check("the crowd does not all walk the same way", len(walks) > 1, str(walks))
+check("the lead keeps the plain idle and walk", not [c for c in crowd["characters"] if c.get("hero") and (c.get("idle") or c.get("quirk"))])
+def moves_of(st):
+    ks = []
+    for sh in st["shots"]:
+        fr_, to_ = sh["camera"]["from"], sh["camera"]["to"]
+        ks.append("orbit" if abs(to_["az"] - fr_["az"]) > 20 else "push" if to_["dist"] < fr_["dist"] - 0.05 else "pull" if to_["dist"] > fr_["dist"] + 0.05
+                  else "zoom" if to_["lens"] != fr_["lens"] else "static")
+    return ks
+
+
+tri = story_of([dict(shot="medium", focus="nunez", secs=2.5, present=["nunez"], do=[dict(who="nunez", action="talk", secs=2.5)]) for _ in range(4)], narration="He talks. He talks. He talks. He talks.")
+kinds = moves_of(tri)
+check("neighbouring cuts do not use the same camera move", all(kinds[k] != kinds[k + 1] for k in range(len(kinds) - 1)), str(kinds))
+check("four talking cuts use at least three different moves", len(set(kinds)) >= 3, str(kinds))
+orb = story_of([dict(shot="wide", focus="nunez", secs=2.5, move="orbit", present=["nunez"], do=[dict(who="nunez", action="talk", secs=2.5)])], narration="He talks.")
+big = max(abs(sh["camera"]["to"]["az"] - sh["camera"]["from"]["az"]) for sh in orb["shots"])
+check("an orbit sweeps 35 degrees or more (exaggerated, not a drift)", big >= 35, f"{big}")
+push = story_of([dict(shot="wide", focus="nunez", secs=2.5, move="push", present=["nunez"], do=[dict(who="nunez", action="talk", secs=2.5)])], narration="He talks.")
+c0 = push["shots"][0]["camera"]
+check("a push on a wide shot closes in by a third or more", c0["to"]["dist"] <= 0.7 * c0["from"]["dist"], str((c0["from"]["dist"], c0["to"]["dist"])))
+check("the director accepts the new moves", not director.validate(tri, list(_V.CLIP_LEN) + list(_V.LOCO)) and not director.validate(crowd, list(_V.CLIP_LEN) + list(_V.LOCO)))
 
 
 class _P:

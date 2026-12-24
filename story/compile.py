@@ -692,6 +692,20 @@ class Compiler:
         roles.update({m: "echo" for m in order[lead_n:lead_n + echo_n]})
         return roles
 
+    def persona(self, cid):
+        """Own resting pose / walk / tempo / posture seed of a character (stable for a seed). The lead keeps the plain idle and walk; everybody else differs."""
+        ch = self.chars[cid]
+        if "_persona" not in ch:
+            r = random.Random(f"{self.rng_seed}:{cid}:persona")
+            if ch.get("hero"):
+                ch["_persona"] = dict(idle="Idle_Loop", gait="Walk_Loop", quirk=0)
+            else:
+                ch["_persona"] = dict(idle=r.choices([c for c, _ in V.PERSONA_IDLE], [w for _, w in V.PERSONA_IDLE])[0],
+                                      gait=r.choices([c for c, _ in V.PERSONA_WALK], [w for _, w in V.PERSONA_WALK])[0], quirk=r.randrange(1, 10 ** 6))
+                if ch["group"] is None:                          # crowd members already have their own tempo/phase; named supporting characters get one too
+                    ch["vary"] = round(r.uniform(0.92, 1.08), 3); ch["phase"] = r.random()
+        return ch["_persona"]
+
     def ambient_clip(self, cid, ctx, listen):
         """A calm background behaviour for a crowd member that does not take part in the action, chosen per person (stable for a given seed)."""
         r = random.Random(f"{self.rng_seed}:{cid}:{ctx}")
@@ -722,6 +736,9 @@ class Compiler:
             for ci, cid in enumerate(who):
                 ch = self.chars[cid]
                 a, clip = a0, base_clip
+                pe = self.persona(cid)
+                if clip == "Walk_Loop":
+                    clip = pe["gait"]                              # an own way of walking (the lead always walks plainly)
                 extra = 0.0
                 if roles is not None and ch["group"] in gnames:
                     role = roles.get(cid)
@@ -868,7 +885,7 @@ class Compiler:
                                     break
                             else:
                                 alt, lo_s, hi_s = V.PACE_TIERS[-1]
-                            if alt != clip:
+                            if alt != clip and not (alt == "Walk_Loop" and clip == "Walk_Formal_Loop"):       # (a formal walk is a walk: the character's own gait stays)
                                 self.warn(f"{actx}: {dist:.0f} m in {float(want) if want else dist / v0:.0f} s is too far for a {clip}; {alt} instead")
                                 clip = act["clip"] = alt; v0 = V.LOCO[alt]
                             gait = (lo_s, hi_s)
@@ -931,7 +948,7 @@ class Compiler:
         self.body_pass(per, falls)
         for cid, seq in per.items():                           # every crowd member runs their own copy of a shared motion: own phase, own speed
             ch = self.chars[cid]
-            if ch["group"] is None:
+            if ch["group"] is None and (ch.get("hero") or "_persona" not in ch):
                 continue
             for act in seq:
                 if act["clip"].endswith("_Loop"):
@@ -1232,7 +1249,9 @@ class Compiler:
                 target["point"][2] = round(target["point"][2] + aim, 3)
         if beat.get("look") == "away_sun":
             az = -sun_az + 180
-        mv = beat.get("move", T["move"])
+        pool = V.MOVE_POOL.get(shot) or (T["move"],)
+        mv = beat.get("move") or pool[bi % len(pool)]
+        tight = framing in ("bust", "waist")                      # a real close-up keeps its nominal distance at one end; the other end is wider (the move must stay in frame)
         if mv not in V.CAM_MOVES:
             self.err(f"{ctx}: camera move {mv!r} unknown ({V.CAM_MOVES})")
             mv = "static"
@@ -1240,15 +1259,23 @@ class Compiler:
         to = dict(fr)
         sign = 1 if bi % 2 == 0 else -1
         if mv == "push":
-            to.update(dist=round(d * 0.78, 3), lens=round(lens * 1.04, 1))
+            if tight:
+                fr.update(dist=round(d * 1.32, 3), lens=round(lens * 0.95, 1))
+            else:
+                to.update(dist=round(d * 0.62, 3), lens=round(lens * 1.08, 1))
         elif mv == "pull":
-            to.update(dist=round(d * 1.3, 3))
+            to.update(dist=round(d * (1.45 if tight else 1.6), 3))
         elif mv == "orbit":
-            to.update(az=round(az + 26 * sign, 2))
+            to.update(az=round(az + (42 if tight else 58) * sign, 2))
+        elif mv == "arc":
+            fr.update(dist=round(d * (1.25 if tight else 1.0), 3))
+            to.update(az=round(az + 40 * sign, 2), dist=round(d * (1.0 if tight else 0.7), 3))
+        elif mv == "zoom":
+            fr.update(lens=round(lens * 0.78, 1))
         elif mv == "rise":
-            to.update(h=round(h + 0.7 * size, 3), dist=round(d * 1.1, 3))
+            to.update(h=round(h + 1.0 * size, 3), dist=round(d * 1.15, 3))
         elif mv == "descend":
-            fr.update(h=round(h + 0.7 * size, 3)); to.update(h=round(max(0.2, h * 0.6), 3))
+            fr.update(h=round(h + 1.0 * size, 3)); to.update(h=round(max(0.2, h * 0.5), 3))
         if shot == "fall":
             to = dict(fr, az=round(fr["az"] - 14, 2), dist=round(fr["dist"] * 1.15, 3))
         cam = {"target": target, "from": fr, "to": to}
@@ -1327,7 +1354,7 @@ class Compiler:
                     b = self.tighten(b, caps[bi])
                 per, pts, falls = self.plan_actions(b, len(shots), ctx, 0)
                 spts += pts
-                cam, tp, size = self.camera_for(b, len(shots), ctx, falls, btod, 4.0) or (None, None, None)
+                cam, tp, size = self.camera_for(b, len(shots) + bi, ctx, falls, btod, 4.0) or (None, None, None)
                 subj.append(tp)
                 # who is in this beat (becomes visible from here on)
                 appear = set(per)
@@ -1352,9 +1379,9 @@ class Compiler:
                 plan, alts = None, []
                 if cam and falls:
                     need = max(need, max(f["at"] + f["dur"] for f in falls) + 1.5)         # room for the landing shot
-                    plan = self.fall_plan(b, bi, ctx, falls, cam, btod)
+                    plan = self.fall_plan(b, len(shots) + bi, ctx, falls, cam, btod)
                 elif cam:
-                    alts = self.alt_cams(b, bi, ctx, falls, btod)
+                    alts = self.alt_cams(b, len(shots) + bi, ctx, falls, btod)
                 cur.append(dict(beat=b, per=per, cam=cam, dur=need, sp=sp, tod=btod, appear=appear, hide=hide_now, span=span if sp and span > 1 else 1,
                                 spd=spd, falls=falls, plan=plan, alts=alts))
             if span > 1 and cur and cur[0]["sp"]:                  # one long narration under several beats: total must cover it
@@ -1480,6 +1507,11 @@ class Compiler:
                 ent["anatomy"] = True
             if c.get("hero"):
                 ent["hero"] = True
+            pe = self.persona(cid)
+            if pe["idle"] != "Idle_Loop":
+                ent["idle"] = pe["idle"]
+            if pe["quirk"]:
+                ent["quirk"] = pe["quirk"]
             chars.append(ent)
         spec = {"fps": self.fps, "voice": self.sb.get("voice", "bm_george"), "terrain": self.terrain_spec, "characters": chars,
                 "props": self.props, "lights": self.lights, "shots": out_shots}
