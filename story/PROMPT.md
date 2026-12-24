@@ -15,8 +15,7 @@ BEAT={"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q_
  "look":"sun"|"away_sun","aim":m above(+)/below(-) subject centre (-0.7 for someone lying down),"size":visible width m,"secs":min seconds,"time":TIME,
  "present":[ids on screen],"hide":[ids leaving],"narration":"this beat's own words (then the scene has none)",
  "do":[{"who":id|[ids],"action":VERB,"from":LOC,"to":LOC,"face":LOC,"secs":s,"speed":0.6-1.7,"energy":0-2.5}]}
-- The first cast member (or `"hero":true`) is the LEAD: only it makes sound effects (steps, hits) and gets camera punches on impacts. Choose a lead that suits the script;
-  for a magical/mythic lead use outfit `arcane` (glowing runes and eyes, aura, sparks) plus an `aura` colour. Vary crowds (several outfits, gender mixed). OUTFIT:
+- The first cast member (or `"hero":true`) is the LEAD: only it makes sound effects (steps, hits) and gets camera punches on impacts. For a magical/mythic lead use outfit `arcane` (glowing runes and eyes, aura, sparks) plus an `aura` colour. Vary crowds (several outfits, gender mixed). OUTFIT:
   villager: plain tunic, trousers, belt and boots in earth tones (default for ordinary people)
   farmer: work shirt with long sleeves, trousers, belt, boots, gloves
   elder: long plain robe with a belt (old people, priests, healers)
@@ -35,13 +34,13 @@ BEAT={"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q_
   1.6-2 = shouting/fighting/panic/triumph, 0.5 = calm/tired. Cut hard: every beat is a new angle on a new moment of the sentence, in sentence order.
 - Actions of one character in a beat run in sequence; different characters in parallel. Crowds move as a formation. A crowd addressed as a whole does NOT act as one body: for
   reactions and gestures (crouch, kneel, flinch, gasp, talk, shout) only the person nearest the lead reacts and everyone else keeps their own calm behaviour; walking/working/dancing
-  is done by all, each with their own timing. For the whole crowd together add `"sync":true`, or `"react":N` for N people; name a member (`villagers_3`) for a particular person.
+  is done by all, each with their own timing. Whole crowd together: `"sync":true`; `"react":N` for N people; a member id (`villagers_3`) for one person.
   Shots last as long as the voice needs; narrate only the script's words.
 - A character exists from its first appearance (acts, is focused or is in `present`) until a beat lists it in `hide`. No teleporting unless a beat gives `from` (a hard cut).
-  Steep cliffs are not walkable; use `fall` with `to` = landing place.
-- Night: write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, low for power, follow for travel; never the same shot twice in a row; 2-4 beats per scene. Things at natural scale in sensible places.
+  Steep cliffs are not walkable: `fall` with `to` = landing place. A fall needs a visible CAUSE: beat n he runs/climbs/reaches and `slip`s, beat n+1 `fall`. Landing, lying and getting up are automatic: no `collapse` after a fall.
+- Night: write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, low for power, follow for travel; never the same shot twice in a row; 2-4 beats per scene.
 - People are the picture: `close` (head+shoulders, faces readable) or `medium` (waist up) for anyone speaking, reacting or acting; wide/full only to show a place, never two in a row.
-  Show one crowd member by id (`villagers_3`). Long beats are auto-cut into more angles and a `fall` into edge/fall/landing, so write each beat as ONE 2-3 s moment (about one beat per 2-3 s of speech) and name
+  Long beats are auto-cut into more angles and a `fall` into edge/fall/landing, so write each beat as ONE 2-3 s moment (about one beat per 2-3 s of speech) and name
   destinations instead of long walks. Never leave the voice silent for over ~3 s.
 
 ## LOC
@@ -65,7 +64,7 @@ black blue brown cream green grey maroon navy olive orange pink purple red rust 
 
 ## VERBS for `action` (each selects an animation; every character can do all)
 accept ache advance agree aim amble announce approach argue ascend block blown boast breathe call carry cast celebrate chase chest chop climb collapse crawl creep crouch dance dash dead deny die disagree dizzy doubt drink drive drop duck duel eat enter escape examine explain faint fall feel fight fix flee flinch float fold follow fumble gasp gesture get_up go grab grope guard harvest heal hide hike hit hurry idle inspect jog judge jump kneel knock knockback land lantern lean leap leave lie lift limp listen look march no nod open operate pace pain pause phone pick plant plead plunge ponder pray press pull punch push reach recoil recover refuse reject repair rest ride rise roll run rush say scramble scratch search shield shock shoot shout shove shuffle sit sit_down sit_talk sitting skeptical slash slide slip sneak speak spell sprint stagger stand stand_up stare startle strike stroll stumble swim sword talk tell think throw tiptoe torch touch treat trek trip tumble unconscious use wait wake walk wander watch water wonder yes
-Exact clip names, only when no verb fits: Jump_Start Pistol_Aim_Down Pistol_Aim_Up Pistol_Idle_Loop Pistol_Reload Punch_Enter Spell_Simple_Enter Spell_Simple_Exit Idle_Shield_Break Melee_Hook Melee_Hook_Rec NinjaJump_Idle_Loop NinjaJump_Land NinjaJump_Start Shield_OneShot Slide_Exit Slide_Start Sword_Regular_A_Rec Sword_Regular_B Sword_Regular_B_Rec Sword_Regular_C Zombie_Idle_Loop
+Exact clip names, only when no verb fits: Jump_Start Pistol_Aim_Down Pistol_Aim_Up Pistol_Idle_Loop Pistol_Reload Punch_Enter Spell_Simple_Enter Spell_Simple_Exit Idle_Shield_Break Melee_Hook Melee_Hook_Rec NinjaJump_Idle_Loop NinjaJump_Land NinjaJump_Start Shield_OneShot Slide_Exit Sword_Regular_A_Rec Sword_Regular_B Sword_Regular_B_Rec Sword_Regular_C Zombie_Idle_Loop
 
 ## CONCEPT for `what` (height; synonyms the compiler also accepts; unknown words fail)
 pine (9m): conifer evergreen fir forest spruce tree trees woods

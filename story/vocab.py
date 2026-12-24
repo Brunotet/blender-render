@@ -148,7 +148,12 @@ SHOTS = {                      # "frame": what must fit in the picture for a per
     "profile":      dict(d=1.8, h=0.85, lens=45, move="push", frame="waist", aim=0.15),
     "over":         dict(d=1.5, h=0.95, lens=40, move="push", frame="waist", aim=0.15),
 }
-CAM_MOVES = ("push", "pull", "orbit", "rise", "static", "descend")
+CAM_MOVES = ("push", "pull", "orbit", "rise", "static", "descend", "arc", "zoom")
+# When the story names no move, every cut gets another one from its shot type's pool (never the same move twice in a row on the same kind of shot).
+# arc = circle round the subject while closing in; zoom = the lens punches in without the camera moving.
+MOVE_POOL = {"close": ("push", "arc", "zoom", "orbit"), "medium": ("orbit", "push", "arc", "pull"), "profile": ("arc", "push", "orbit"), "over": ("push", "arc", "orbit"),
+             "wide": ("pull", "orbit", "rise", "arc"), "full": ("orbit", "arc", "pull", "descend"), "low": ("rise", "arc", "push", "orbit"),
+             "high": ("descend", "orbit", "pull"), "aerial": ("orbit", "descend", "pull"), "establishing": ("pull", "rise", "orbit"), "follow": ("static", "arc")}
 HUMAN_H = 1.8            # mannequin height (m) at scale 1.0
 GRAVITY = 9.81
 
@@ -174,6 +179,9 @@ SOLO = {"Crouch_Idle_Loop", "Fixing_Kneeling", "Hit_Chest", "Hit_Head", "Hit_Kno
 TALK = {"Idle_Talking_Loop", "Idle_Rail_Call", "Idle_No_Loop", "Yes", "Idle_TalkingPhone_Loop"}     # a few speak/gesture, the rest listen
 AMBIENT = (("Idle_Loop", 5), ("Idle_FoldArms_Loop", 2), ("Idle_Talking_Loop", 1))                    # background behaviour, weighted
 AMBIENT_LISTEN = (("Idle_Loop", 5), ("Idle_FoldArms_Loop", 2), ("Yes", 1))
+# Who a character is: everybody who is not the lead gets an own resting pose (the idle he stands in whenever he has nothing to do), an own walk, an own tempo.
+PERSONA_IDLE = (("Idle_Loop", 4), ("Idle_FoldArms_Loop", 3), ("Idle_Talking_Loop", 1))
+PERSONA_WALK = (("Walk_Loop", 3), ("Walk_Formal_Loop", 2))
 # one-shots that should HOLD their last pose (lying down, sitting) rather than snap back to idle
 HOLDS = {"Death01", "Sitting_Enter", "Jump_Land", "Hit_Knockback", "Slide_Start"}
 # Body state: a body is UP (on its feet; crouching counts), LIE (on the floor), SLIDE (on its back, skidding) or SIT. A clip needs one state to start from

@@ -39,6 +39,8 @@ def validate(spec, clips):
             errs.append(f"character {c.get('id')}: model must be male|female")
         if not (0.3 <= c.get("scale", 1.0) <= 1.6):
             errs.append(f"character {c.get('id')}: scale {c.get('scale')} outside 0.3..1.6")
+        if c.get("idle", "Idle_Loop") not in clips:
+            errs.append(f"character {c.get('id')}: idle clip {c.get('idle')!r} is not in the library")
     if not spec.get("shots"):
         errs.append("shots: empty")
     for i, sh in enumerate(spec.get("shots", [])):
@@ -268,9 +270,10 @@ def build(bpy, fps):
                 need.update(range(fa_, fb_ + 1))
     for cid, ch in chars.items():
         h = zlib.crc32(cid.encode())                        # everyone not in the lead breathes at their own pace and phase (a crowd must not sway as one)
-        idle = dict(clip=clips_c["Idle_Loop"], speed=1.0) if ch["cfg"].get("hero") else \
-            dict(clip=clips_c["Idle_Loop"], speed=0.92 + 0.16 * ((h >> 8) % 1000) / 1000.0, phase=(h % 1000) / 1000.0)
-        poses = posebake.compose(sorted(segs[cid], key=lambda s: s["start"]), n_frames, idle, need)
+        ic = clips_c[ch["cfg"].get("idle", "Idle_Loop")]         # everybody who is not the lead rests in an own pose (compile.persona)
+        idle = dict(clip=ic, speed=1.0) if ch["cfg"].get("hero") else \
+            dict(clip=ic, speed=0.92 + 0.16 * ((h >> 8) % 1000) / 1000.0, phase=(h % 1000) / 1000.0)
+        poses = posebake.compose(sorted(segs[cid], key=lambda s: s["start"]), n_frames, idle, need, quirk=posebake.make_quirk(ch["cfg"].get("quirk")))
         posebake.bake(bpy, ch["arm"], poses, f"baked_{cid}")
     sc["clip_boundaries"] = sorted(bounds)
     for cid, ch in chars.items():                           # characters that are not in the story yet / any more are not rendered

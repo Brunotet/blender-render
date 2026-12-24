@@ -161,7 +161,46 @@ def exaggerate(sample, ref, energy):
                     out[(p, i)] = ref[(p, i)] + (sample[(p, i)] - ref[(p, i)]) * g
     return out
 
-def compose(segs, n_frames, base, frames=None):
+# ---- posture quirks: every extra stands a little differently (head tilt, shoulders, arms, stance). A small constant rotation per bone, taken from the
+# character's own seed, is added to the resting pose only (walking, gestures and falls play unchanged and take over from it with the usual crossfade).
+QUIRK = [(r"DEF-spine", 3.0), (r"DEF-neck", 4.0), (r"DEF-head", 6.0), (r"DEF-shoulder", 3.5), (r"DEF-upper_arm", 6.0), (r"DEF-forearm", 4.0), (r"DEF-thigh", 2.5)]
+QUIRK_MAX = math.radians(8.0)          # no bone is ever turned further than this by a quirk
+
+def make_quirk(seed):
+    """-> function(pose) adding the character's own posture offsets; None for the lead (seed 0/None)."""
+    if not seed:
+        return None
+    import random
+    cache = {}
+    def off(path):
+        o = cache.get(path)
+        if o is None:
+            m = re.match(r'pose\.bones\["([^"]+)"\]\.rotation_quaternion$', path)
+            o = False
+            if m:
+                for rx, deg in QUIRK:
+                    if re.match(rx, m.group(1)):
+                        r = random.Random(f"{seed}:{m.group(1)}")
+                        ax = [r.uniform(-1, 1) for _ in range(3)]
+                        n = math.sqrt(sum(x * x for x in ax)) or 1.0
+                        ang = min(QUIRK_MAX, math.radians(deg) * r.uniform(-1, 1))
+                        o = [math.cos(ang / 2)] + [x / n * math.sin(ang / 2) for x in ax]
+                        break
+            cache[path] = o
+        return o
+    def apply(pose):
+        out = dict(pose)
+        for (p, i) in pose:
+            if i == 0:
+                o = off(p)
+                if o and all((p, k) in pose for k in range(4)):
+                    q = _qmul([pose[(p, k)] for k in range(4)], o)
+                    for k in range(4):
+                        out[(p, k)] = q[k]
+        return out
+    return apply
+
+def compose(segs, n_frames, base, frames=None, quirk=None):
     """segs: list of dict(start, dur, clip(Clip), speed, loop, xf[, xf_in, xf_out]) ordered by start; base: dict(clip, speed).
     Returns [pose dict per frame 1..n_frames]; with `frames` (set) only those frames are evaluated, others are None."""
     poses = []
@@ -170,6 +209,8 @@ def compose(segs, n_frames, base, frames=None):
             poses.append(None)
             continue
         pose = base["clip"].sample(base["clip"].start + (f - 1) * base["speed"] + base.get("phase", 0.0) * getattr(base["clip"], "len", 0.0), True)
+        if quirk is not None:
+            pose = quirk(pose)
         for s in segs:
             xi, xo = s.get("xf_in", s["xf"]), s.get("xf_out", s["xf"])      # 0 = a camera cut: switch on exactly this frame, no blend
             w_in = (1.0 if f >= s["start"] else 0.0) if xi <= 0 else smooth((f - (s["start"] - xi / 2.0)) / xi)

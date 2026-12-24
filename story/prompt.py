@@ -76,8 +76,7 @@ BEAT={{"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q
  "look":"sun"|"away_sun","aim":m above(+)/below(-) subject centre (-0.7 for someone lying down),"size":visible width m,"secs":min seconds,"time":TIME,
  "present":[ids on screen],"hide":[ids leaving],"narration":"this beat's own words (then the scene has none)",
  "do":[{{"who":id|[ids],"action":VERB,"from":LOC,"to":LOC,"face":LOC,"secs":s,"speed":0.6-1.7,"energy":0-2.5}}]}}
-- The first cast member (or `"hero":true`) is the LEAD: only it makes sound effects (steps, hits) and gets camera punches on impacts. Choose a lead that suits the script;
-  for a magical/mythic lead use outfit `arcane` (glowing runes and eyes, aura, sparks) plus an `aura` colour. Vary crowds (several outfits, gender mixed). OUTFIT:
+- The first cast member (or `"hero":true`) is the LEAD: only it makes sound effects (steps, hits) and gets camera punches on impacts. For a magical/mythic lead use outfit `arcane` (glowing runes and eyes, aura, sparks) plus an `aura` colour. Vary crowds (several outfits, gender mixed). OUTFIT:
 {outfit_lines}
   HAIR male: {" ".join(cast.HAIR_FOR["male"])}; female: {" ".join(cast.HAIR_FOR["female"])}. HAIRCOLOR: {" ".join(sorted(cast.HAIR_COLORS))}. SKIN: {" ".join(cast.SKINS)}.
   AURA: {" ".join(cast.AURA_COLORS)}. All optional; unset values are varied automatically.
@@ -85,13 +84,13 @@ BEAT={{"shot":SHOT,"focus":id|[ids]|LOC,"side":front|back|left|right|3q_right|3q
   1.6-2 = shouting/fighting/panic/triumph, 0.5 = calm/tired. Cut hard: every beat is a new angle on a new moment of the sentence, in sentence order.
 - Actions of one character in a beat run in sequence; different characters in parallel. Crowds move as a formation. A crowd addressed as a whole does NOT act as one body: for
   reactions and gestures (crouch, kneel, flinch, gasp, talk, shout) only the person nearest the lead reacts and everyone else keeps their own calm behaviour; walking/working/dancing
-  is done by all, each with their own timing. For the whole crowd together add `"sync":true`, or `"react":N` for N people; name a member (`villagers_3`) for a particular person.
+  is done by all, each with their own timing. Whole crowd together: `"sync":true`; `"react":N` for N people; a member id (`villagers_3`) for one person.
   Shots last as long as the voice needs; narrate only the script's words.
 - A character exists from its first appearance (acts, is focused or is in `present`) until a beat lists it in `hide`. No teleporting unless a beat gives `from` (a hard cut).
-  Steep cliffs are not walkable; use `fall` with `to` = landing place.
-- Night: write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, low for power, follow for travel; never the same shot twice in a row; 2-4 beats per scene. Things at natural scale in sensible places.
+  Steep cliffs are not walkable: `fall` with `to` = landing place. A fall needs a visible CAUSE: beat n he runs/climbs/reaches and `slip`s, beat n+1 `fall`. Landing, lying and getting up are automatic: no `collapse` after a fall.
+- Night: write time `night` (the compiler keeps it readable). Make each scene show its sentence: place first (wide/establishing/aerial) when new, low for power, follow for travel; never the same shot twice in a row; 2-4 beats per scene.
 - People are the picture: `close` (head+shoulders, faces readable) or `medium` (waist up) for anyone speaking, reacting or acting; wide/full only to show a place, never two in a row.
-  Show one crowd member by id (`villagers_3`). Long beats are auto-cut into more angles and a `fall` into edge/fall/landing, so write each beat as ONE 2-3 s moment (about one beat per 2-3 s of speech) and name
+  Long beats are auto-cut into more angles and a `fall` into edge/fall/landing, so write each beat as ONE 2-3 s moment (about one beat per 2-3 s of speech) and name
   destinations instead of long walks. Never leave the voice silent for over ~3 s.
 
 ## LOC
