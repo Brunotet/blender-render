@@ -1379,7 +1379,8 @@
     }
    ],
    "narration": "A mountaineer named Nu\u00f1ez falls down a cliff into a hidden valley where every person has been blind for generations.",
-   "narration_span": 3
+   "narration_span": 3,
+   "narration_delay": 2.4
   },
   {
    "dur": 1.67,
@@ -1661,180 +1662,687 @@
    "narration": "\"in the country of the blind,"
   },
   {
-   "dur": 2.46,
+   "dur": 2.85,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      1.248,
-      13.076,
-      1.597
+      0.274,
+      12.687,
+      1.688
      ]
     },
     "from": {
-     "az": -56.81,
-     "dist": 9.07,
-     "h": 2.286,
+     "az": -93.38,
+     "dist": 14.82,
+     "h": 3.735,
      "lens": 44
     },
     "to": {
-     "az": -56.81,
-     "dist": 5.624,
-     "h": 2.286,
+     "az": -93.38,
+     "dist": 9.188,
+     "h": 3.735,
      "lens": 47.5
     }
    },
    "actions": [
     {
-     "char": "villagers_1",
+     "char": "villagers_10",
+     "clip": "Walk_Loop",
+     "at": 0.221,
+     "dur": 2.414,
+     "speed": 1.013,
+     "move": {
+      "to": [
+       -2.628,
+       10.724
+      ]
+     },
+     "phase": 0.723
+    },
+    {
+     "char": "villagers_2",
      "clip": "Idle_Loop",
-     "at": 0.582,
-     "dur": 4.338,
-     "phase": 0.912,
-     "speed": 0.996
+     "at": 0.0,
+     "dur": 0.071,
+     "move": {
+      "place": [
+       -2.078,
+       11.813
+      ],
+      "to": [
+       -2.078,
+       11.813
+      ]
+     },
+     "phase": 0.095
     },
     {
      "char": "villagers_2",
      "clip": "Idle_Loop",
      "at": 0.071,
-     "dur": 4.849,
+     "move": {
+      "to": [
+       -2.078,
+       11.813
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.095
+    },
+    {
+     "char": "villagers_2",
+     "clip": "Idle_Loop",
+     "at": 0.202,
+     "dur": 5.508,
      "phase": 0.095,
      "speed": 1.051
     },
     {
-     "char": "villagers_3",
+     "char": "villagers_15",
      "clip": "Idle_Loop",
-     "at": 0.493,
-     "dur": 4.427,
-     "phase": 0.056,
-     "speed": 0.951
-    },
-    {
-     "char": "villagers_4",
-     "clip": "Idle_Loop",
-     "at": 0.179,
-     "dur": 4.741,
-     "phase": 0.641,
-     "speed": 1.007
-    },
-    {
-     "char": "villagers_5",
-     "clip": "Idle_Loop",
-     "at": 0.432,
-     "dur": 4.488,
-     "phase": 0.485,
-     "speed": 0.97
-    },
-    {
-     "char": "villagers_6",
-     "clip": "Idle_Loop",
-     "at": 0.381,
-     "dur": 4.539,
-     "phase": 0.077,
-     "speed": 0.978
-    },
-    {
-     "char": "villagers_7",
-     "clip": "Idle_Loop",
-     "at": 0.735,
-     "dur": 4.185,
-     "phase": 0.927,
-     "speed": 1.02
-    },
-    {
-     "char": "villagers_8",
-     "clip": "Idle_Loop",
-     "at": 0.422,
-     "dur": 4.498,
-     "phase": 0.179,
-     "speed": 0.985
-    },
-    {
-     "char": "villagers_9",
-     "clip": "Idle_Loop",
-     "at": 0.252,
-     "dur": 4.668,
-     "phase": 0.747,
-     "speed": 0.988
-    },
-    {
-     "char": "villagers_10",
-     "clip": "Idle_Loop",
-     "at": 0.221,
-     "dur": 4.699,
-     "phase": 0.723,
-     "speed": 1.013
-    },
-    {
-     "char": "villagers_11",
-     "clip": "Idle_Loop",
-     "at": 0.171,
-     "dur": 4.749,
-     "phase": 0.57,
-     "speed": 1.059
-    },
-    {
-     "char": "villagers_12",
-     "clip": "Idle_Loop",
-     "at": 0.301,
-     "dur": 4.619,
-     "phase": 0.182,
-     "speed": 1.094
-    },
-    {
-     "char": "villagers_13",
-     "clip": "Idle_Loop",
-     "at": 0.056,
-     "dur": 4.864,
-     "phase": 0.432,
-     "speed": 1.006
-    },
-    {
-     "char": "villagers_14",
-     "clip": "Idle_Loop",
-     "at": 0.856,
-     "dur": 4.064,
-     "phase": 0.146,
-     "speed": 0.992
+     "at": 0.0,
+     "dur": 0.543,
+     "move": {
+      "place": [
+       -1.052,
+       12.309
+      ],
+      "to": [
+       -1.052,
+       12.309
+      ]
+     },
+     "phase": 0.248
     },
     {
      "char": "villagers_15",
      "clip": "Idle_Loop",
      "at": 0.543,
-     "dur": 4.377,
+     "move": {
+      "to": [
+       -1.052,
+       12.309
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.248
+    },
+    {
+     "char": "villagers_15",
+     "clip": "Idle_Loop",
+     "at": 1.146,
+     "dur": 4.564,
      "phase": 0.248,
      "speed": 0.974
+    },
+    {
+     "char": "villagers_1",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.582,
+     "move": {
+      "place": [
+       0.151,
+       12.558
+      ],
+      "to": [
+       0.151,
+       12.558
+      ]
+     },
+     "phase": 0.912
+    },
+    {
+     "char": "villagers_1",
+     "clip": "Idle_Loop",
+     "at": 0.582,
+     "move": {
+      "to": [
+       0.151,
+       12.558
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.912
+    },
+    {
+     "char": "villagers_1",
+     "clip": "Idle_Loop",
+     "at": 1.224,
+     "dur": 4.486,
+     "phase": 0.912,
+     "speed": 0.996
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.422,
+     "move": {
+      "place": [
+       1.204,
+       12.303
+      ],
+      "to": [
+       1.204,
+       12.303
+      ]
+     },
+     "phase": 0.179
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Idle_Loop",
+     "at": 0.422,
+     "move": {
+      "to": [
+       1.204,
+       12.303
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.179
+    },
+    {
+     "char": "villagers_8",
+     "clip": "Idle_Loop",
+     "at": 0.904,
+     "dur": 4.806,
+     "phase": 0.179,
+     "speed": 0.985
+    },
+    {
+     "char": "villagers_14",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.856,
+     "move": {
+      "place": [
+       1.907,
+       12.205
+      ],
+      "to": [
+       1.907,
+       12.205
+      ]
+     },
+     "phase": 0.146
+    },
+    {
+     "char": "villagers_14",
+     "clip": "Idle_Loop",
+     "at": 0.856,
+     "move": {
+      "to": [
+       1.907,
+       12.205
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.146
+    },
+    {
+     "char": "villagers_14",
+     "clip": "Idle_Loop",
+     "at": 1.772,
+     "dur": 3.938,
+     "phase": 0.146,
+     "speed": 0.992
+    },
+    {
+     "char": "villagers_13",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.056,
+     "move": {
+      "place": [
+       2.391,
+       10.749
+      ],
+      "to": [
+       2.391,
+       10.749
+      ]
+     },
+     "phase": 0.432
+    },
+    {
+     "char": "villagers_13",
+     "clip": "Idle_Loop",
+     "at": 0.056,
+     "move": {
+      "to": [
+       2.391,
+       10.749
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.432
+    },
+    {
+     "char": "villagers_13",
+     "clip": "Idle_Loop",
+     "at": 0.172,
+     "dur": 5.538,
+     "phase": 0.432,
+     "speed": 1.006
+    },
+    {
+     "char": "villagers_11",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.171,
+     "move": {
+      "place": [
+       -3.75,
+       11.619
+      ],
+      "to": [
+       -3.75,
+       11.619
+      ]
+     },
+     "phase": 0.57
+    },
+    {
+     "char": "villagers_11",
+     "clip": "Idle_Loop",
+     "at": 0.171,
+     "move": {
+      "to": [
+       -3.75,
+       11.619
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.57
+    },
+    {
+     "char": "villagers_11",
+     "clip": "Idle_Loop",
+     "at": 0.402,
+     "dur": 5.308,
+     "phase": 0.57,
+     "speed": 1.059
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.252,
+     "move": {
+      "place": [
+       -2.808,
+       13.21
+      ],
+      "to": [
+       -2.808,
+       13.21
+      ]
+     },
+     "phase": 0.747
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Idle_Loop",
+     "at": 0.252,
+     "move": {
+      "to": [
+       -2.808,
+       13.21
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.747
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Idle_Loop",
+     "at": 0.564,
+     "dur": 5.146,
+     "phase": 0.747,
+     "speed": 0.988
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.735,
+     "move": {
+      "place": [
+       -2.066,
+       13.925
+      ],
+      "to": [
+       -2.066,
+       13.925
+      ]
+     },
+     "phase": 0.927
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Idle_Loop",
+     "at": 0.735,
+     "move": {
+      "to": [
+       -2.066,
+       13.925
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.927
+    },
+    {
+     "char": "villagers_7",
+     "clip": "Idle_Loop",
+     "at": 1.53,
+     "dur": 4.18,
+     "phase": 0.927,
+     "speed": 1.02
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.432,
+     "move": {
+      "place": [
+       -0.298,
+       14.047
+      ],
+      "to": [
+       -0.298,
+       14.047
+      ]
+     },
+     "phase": 0.485
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Idle_Loop",
+     "at": 0.432,
+     "move": {
+      "to": [
+       -0.298,
+       14.047
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.485
+    },
+    {
+     "char": "villagers_5",
+     "clip": "Idle_Loop",
+     "at": 0.924,
+     "dur": 4.786,
+     "phase": 0.485,
+     "speed": 0.97
+    },
+    {
+     "char": "villagers_12",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.301,
+     "move": {
+      "place": [
+       1.19,
+       13.919
+      ],
+      "to": [
+       1.19,
+       13.919
+      ]
+     },
+     "phase": 0.182
+    },
+    {
+     "char": "villagers_12",
+     "clip": "Idle_Loop",
+     "at": 0.301,
+     "move": {
+      "to": [
+       1.19,
+       13.919
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.182
+    },
+    {
+     "char": "villagers_12",
+     "clip": "Idle_Loop",
+     "at": 0.662,
+     "dur": 5.048,
+     "phase": 0.182,
+     "speed": 1.094
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.179,
+     "move": {
+      "place": [
+       3.335,
+       12.612
+      ],
+      "to": [
+       3.335,
+       12.612
+      ]
+     },
+     "phase": 0.641
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Idle_Loop",
+     "at": 0.179,
+     "move": {
+      "to": [
+       3.335,
+       12.612
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.641
+    },
+    {
+     "char": "villagers_4",
+     "clip": "Idle_Loop",
+     "at": 0.418,
+     "dur": 5.292,
+     "phase": 0.641,
+     "speed": 1.007
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.493,
+     "move": {
+      "place": [
+       4.345,
+       11.216
+      ],
+      "to": [
+       4.345,
+       11.216
+      ]
+     },
+     "phase": 0.056
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Idle_Loop",
+     "at": 0.493,
+     "move": {
+      "to": [
+       4.345,
+       11.216
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.056
+    },
+    {
+     "char": "villagers_3",
+     "clip": "Idle_Loop",
+     "at": 1.046,
+     "dur": 4.664,
+     "phase": 0.056,
+     "speed": 0.951
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.381,
+     "move": {
+      "place": [
+       0.241,
+       16.025
+      ],
+      "to": [
+       0.241,
+       16.025
+      ]
+     },
+     "phase": 0.077
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Idle_Loop",
+     "at": 0.381,
+     "move": {
+      "to": [
+       0.241,
+       16.025
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.077
+    },
+    {
+     "char": "villagers_6",
+     "clip": "Idle_Loop",
+     "at": 0.822,
+     "dur": 4.888,
+     "phase": 0.077,
+     "speed": 0.978
+    },
+    {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       10.0
+      ],
+      "face_at": [
+       0.006,
+       12.616
+      ]
+     },
+     "dur": 5.71
     }
    ],
    "narration": "the one-eyed man is king,\" and expects to rule them."
   },
   {
-   "dur": 2.46,
+   "dur": 2.86,
    "time": "day",
    "camera": {
     "target": {
-     "char": "villagers_10",
+     "char": "villagers_13",
      "offset": [
       0.0,
       0.0,
-      0.347
+      0.339
      ]
     },
     "from": {
-     "az": 179.08,
-     "dist": 2.843,
-     "h": 1.744,
+     "az": -34.61,
+     "dist": 2.773,
+     "h": 1.701,
      "lens": 40.6
     },
     "to": {
-     "az": 179.08,
-     "dist": 2.843,
-     "h": 1.744,
+     "az": -34.61,
+     "dist": 2.773,
+     "h": 1.701,
      "lens": 52
     },
     "frame": "bust"
    },
-   "actions": []
+   "actions": [
+    {
+     "char": "villagers_10",
+     "clip": "Idle_Loop",
+     "at": 0.006,
+     "dur": 2.854,
+     "phase": 0.723,
+     "speed": 1.013
+    }
+   ]
   },
   {
    "dur": 2.44,
@@ -1849,13 +2357,13 @@
      ]
     },
     "from": {
-     "az": -0.0,
+     "az": 179.87,
      "dist": 2.7,
      "h": 1.656,
      "lens": 40.6
     },
     "to": {
-     "az": -0.0,
+     "az": 179.87,
      "dist": 2.7,
      "h": 1.656,
      "lens": 52
@@ -1874,39 +2382,55 @@
    "narration": "He is wrong."
   },
   {
-   "dur": 2.17,
+   "dur": 2.43,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      1.248,
-      13.076,
-      1.397
+      0.274,
+      12.687,
+      1.488
      ]
     },
     "from": {
-     "az": 39.53,
-     "dist": 9.072,
-     "h": 2.286,
+     "az": 86.62,
+     "dist": 14.82,
+     "h": 3.735,
      "lens": 44
     },
     "to": {
-     "az": 39.53,
-     "dist": 14.514,
-     "h": 2.286,
+     "az": 86.62,
+     "dist": 23.712,
+     "h": 3.735,
      "lens": 44
     }
    },
    "actions": [
     {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       10.0
+      ],
+      "face_at": [
+       -0.015,
+       11.809
+      ]
+     },
+     "dur": 4.86
+    },
+    {
      "char": "villagers_1",
      "clip": "Idle_Talking_Loop",
-     "at": 1.256,
+     "at": 1.24,
      "energy": 1.2,
      "move": {
       "to": [
-       -6.334,
-       13.008
+       0.151,
+       12.558
       ],
       "face_at": [
        0.0,
@@ -1918,35 +2442,23 @@
     },
     {
      "char": "villagers_2",
-     "clip": "Idle_Talking_Loop",
-     "at": 1.103,
-     "energy": 1.2,
-     "move": {
-      "to": [
-       2.277,
-       11.879
-      ],
-      "face_at": [
-       0.0,
-       10.0
-      ]
-     },
-     "dur": 2.5,
-     "phase": 0.095
+     "clip": "Yes",
+     "at": 0.071,
+     "dur": 2.5
     },
     {
      "char": "villagers_3",
      "clip": "Idle_Loop",
      "at": 0.493,
-     "dur": 3.847,
+     "dur": 4.367,
      "phase": 0.056,
      "speed": 0.951
     },
     {
      "char": "villagers_4",
-     "clip": "Idle_Loop",
+     "clip": "Idle_FoldArms_Loop",
      "at": 0.179,
-     "dur": 4.161,
+     "dur": 4.681,
      "phase": 0.641,
      "speed": 1.007
     },
@@ -1954,7 +2466,7 @@
      "char": "villagers_5",
      "clip": "Idle_FoldArms_Loop",
      "at": 0.432,
-     "dur": 3.908,
+     "dur": 4.428,
      "phase": 0.485,
      "speed": 0.97
     },
@@ -1962,43 +2474,27 @@
      "char": "villagers_6",
      "clip": "Idle_Loop",
      "at": 0.381,
-     "dur": 3.959,
+     "dur": 4.479,
      "phase": 0.077,
      "speed": 0.978
     },
     {
      "char": "villagers_7",
-     "clip": "Idle_FoldArms_Loop",
+     "clip": "Idle_Loop",
      "at": 0.735,
-     "dur": 3.605,
+     "dur": 4.125,
      "phase": 0.927,
      "speed": 1.02
     },
     {
      "char": "villagers_8",
-     "clip": "Idle_Loop",
-     "at": 0.422,
-     "dur": 3.918,
-     "phase": 0.179,
-     "speed": 0.985
-    },
-    {
-     "char": "villagers_9",
-     "clip": "Idle_FoldArms_Loop",
-     "at": 0.252,
-     "dur": 4.088,
-     "phase": 0.747,
-     "speed": 0.988
-    },
-    {
-     "char": "villagers_10",
      "clip": "Idle_Talking_Loop",
-     "at": 0.221,
+     "at": 1.446,
      "energy": 1.2,
      "move": {
       "to": [
-       -0.381,
-       11.965
+       1.204,
+       12.303
       ],
       "face_at": [
        0.0,
@@ -2006,13 +2502,29 @@
       ]
      },
      "dur": 2.5,
-     "phase": 0.723
+     "phase": 0.179
+    },
+    {
+     "char": "villagers_9",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.252,
+     "dur": 4.608,
+     "phase": 0.747,
+     "speed": 0.988
+    },
+    {
+     "char": "villagers_10",
+     "clip": "Idle_Loop",
+     "at": 0.221,
+     "dur": 4.639,
+     "phase": 0.723,
+     "speed": 1.013
     },
     {
      "char": "villagers_11",
-     "clip": "Idle_Loop",
+     "clip": "Idle_FoldArms_Loop",
      "at": 0.171,
-     "dur": 4.169,
+     "dur": 4.689,
      "phase": 0.57,
      "speed": 1.059
     },
@@ -2020,35 +2532,45 @@
      "char": "villagers_12",
      "clip": "Idle_FoldArms_Loop",
      "at": 0.301,
-     "dur": 4.039,
+     "dur": 4.559,
      "phase": 0.182,
      "speed": 1.094
     },
     {
      "char": "villagers_13",
-     "clip": "Idle_Loop",
+     "clip": "Idle_Talking_Loop",
      "at": 0.056,
-     "dur": 4.284,
-     "phase": 0.432,
-     "speed": 1.006
+     "energy": 1.2,
+     "move": {
+      "to": [
+       2.391,
+       10.749
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 2.5,
+     "phase": 0.432
     },
     {
      "char": "villagers_14",
      "clip": "Idle_Loop",
      "at": 0.856,
-     "dur": 3.484,
+     "dur": 4.004,
      "phase": 0.146,
      "speed": 0.992
     },
     {
      "char": "villagers_15",
      "clip": "Idle_Talking_Loop",
-     "at": 1.493,
+     "at": 2.013,
      "energy": 1.2,
      "move": {
       "to": [
-       1.847,
-       15.385
+       -1.052,
+       12.309
       ],
       "face_at": [
        0.0,
@@ -2062,27 +2584,27 @@
    "narration": "They have no word for sight,"
   },
   {
-   "dur": 2.17,
+   "dur": 2.43,
    "time": "day",
    "camera": {
     "target": {
-     "char": "villagers_10",
+     "char": "villagers_13",
      "offset": [
       0.0,
       0.0,
-      0.347
+      0.339
      ]
     },
     "from": {
-     "az": -79.03,
-     "dist": 3.753,
-     "h": 1.744,
+     "az": -162.61,
+     "dist": 3.66,
+     "h": 1.701,
      "lens": 49.4
     },
     "to": {
-     "az": -79.03,
-     "dist": 2.843,
-     "h": 1.744,
+     "az": -162.61,
+     "dist": 2.773,
+     "h": 1.701,
      "lens": 52
     },
     "frame": "bust"
@@ -2090,26 +2612,26 @@
    "actions": []
   },
   {
-   "dur": 2.08,
+   "dur": 2.09,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      5.0,
-      15.0,
-      1.001
+      1.429,
+      11.301,
+      1.513
      ]
     },
     "from": {
-     "az": -18.69,
-     "dist": 12.87,
-     "h": 3.351,
+     "az": -139.94,
+     "dist": 9.84,
+     "h": 2.562,
      "lens": 52
     },
     "to": {
-     "az": -18.69,
-     "dist": 7.979,
-     "h": 3.351,
+     "az": -139.94,
+     "dist": 6.101,
+     "h": 2.562,
      "lens": 56.2
     }
    },
@@ -2118,51 +2640,156 @@
      "char": "doctors_1",
      "clip": "Idle_Loop",
      "at": 0.02,
-     "dur": 4.14,
+     "move": {
+      "place": [
+       -0.293,
+       12.56
+      ],
+      "to": [
+       -0.293,
+       12.56
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.862
+    },
+    {
+     "char": "doctors_1",
+     "clip": "Idle_Loop",
+     "at": 0.1,
+     "dur": 4.08,
      "phase": 0.862,
      "speed": 0.953
     },
     {
      "char": "doctors_2",
      "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.885,
+     "move": {
+      "place": [
+       2.075,
+       11.745
+      ],
+      "to": [
+       2.075,
+       11.745
+      ]
+     },
+     "phase": 0.552
+    },
+    {
+     "char": "doctors_2",
+     "clip": "Idle_Loop",
      "at": 0.885,
-     "dur": 3.275,
+     "move": {
+      "to": [
+       2.075,
+       11.745
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.552
+    },
+    {
+     "char": "doctors_2",
+     "clip": "Idle_Loop",
+     "at": 1.83,
+     "dur": 2.35,
      "phase": 0.552,
      "speed": 1.004
     },
     {
      "char": "doctors_3",
      "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.668,
+     "move": {
+      "place": [
+       2.506,
+       9.599
+      ],
+      "to": [
+       2.506,
+       9.599
+      ]
+     },
+     "phase": 0.516
+    },
+    {
+     "char": "doctors_3",
+     "clip": "Idle_Loop",
      "at": 0.668,
-     "dur": 3.492,
+     "move": {
+      "to": [
+       2.506,
+       9.599
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.516
+    },
+    {
+     "char": "doctors_3",
+     "clip": "Idle_Loop",
+     "at": 1.396,
+     "dur": 2.784,
      "phase": 0.516,
      "speed": 0.926
+    },
+    {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       10.0
+      ],
+      "face_at": [
+       1.429,
+       11.301
+      ]
+     },
+     "dur": 4.18
     }
    ],
    "narration": "and they think his talk of seeing is madness."
   },
   {
-   "dur": 2.08,
+   "dur": 2.09,
    "time": "day",
    "camera": {
     "target": {
-     "char": "doctors_1",
+     "char": "doctors_3",
      "offset": [
       0.0,
       0.0,
-      0.154
+      0.152
      ]
     },
     "from": {
-     "az": -68.87,
-     "dist": 4.885,
-     "h": 1.573,
+     "az": -137.09,
+     "dist": 4.823,
+     "h": 1.553,
      "lens": 41.8
     },
     "to": {
-     "az": -68.87,
-     "dist": 3.701,
-     "h": 1.573,
+     "az": -137.09,
+     "dist": 3.654,
+     "h": 1.553,
      "lens": 44
     },
     "frame": "waist"
@@ -2170,39 +2797,55 @@
    "actions": []
   },
   {
-   "dur": 2.64,
+   "dur": 2.76,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      1.248,
-      13.076,
-      1.697
+      0.274,
+      12.687,
+      1.788
      ]
     },
     "from": {
-     "az": -50.47,
-     "dist": 5.773,
-     "h": 0.97,
+     "az": -3.38,
+     "dist": 9.431,
+     "h": 1.584,
      "lens": 28
     },
     "to": {
-     "az": -90.47,
-     "dist": 4.041,
-     "h": 0.97,
+     "az": -43.38,
+     "dist": 6.602,
+     "h": 1.584,
      "lens": 28
     }
    },
    "actions": [
     {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       10.0
+      ],
+      "face_at": [
+       -0.015,
+       11.809
+      ]
+     },
+     "dur": 5.52
+    },
+    {
      "char": "villagers_1",
      "clip": "Idle_Rail_Call",
-     "at": 1.171,
+     "at": 2.369,
      "energy": 1.8,
      "move": {
       "to": [
-       -6.334,
-       13.008
+       0.151,
+       12.558
       ],
       "face_at": [
        0.0,
@@ -2213,48 +2856,41 @@
     },
     {
      "char": "villagers_2",
-     "clip": "Idle_Rail_Call",
-     "at": 0.916,
-     "energy": 1.8,
-     "move": {
-      "to": [
-       2.277,
-       11.879
-      ],
-      "face_at": [
-       0.0,
-       10.0
-      ]
-     },
-     "dur": 2.8
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.071,
+     "dur": 5.449,
+     "phase": 0.095,
+     "speed": 1.051
     },
     {
      "char": "villagers_3",
-     "clip": "Idle_FoldArms_Loop",
+     "clip": "Idle_Loop",
      "at": 0.493,
-     "dur": 4.787,
+     "dur": 5.027,
      "phase": 0.056,
      "speed": 0.951
     },
     {
      "char": "villagers_4",
-     "clip": "Idle_FoldArms_Loop",
+     "clip": "Idle_Loop",
      "at": 0.179,
-     "dur": 5.101,
+     "dur": 5.341,
      "phase": 0.641,
      "speed": 1.007
     },
     {
      "char": "villagers_5",
-     "clip": "Yes",
+     "clip": "Idle_Loop",
      "at": 0.432,
-     "dur": 2.8
+     "dur": 5.088,
+     "phase": 0.485,
+     "speed": 0.97
     },
     {
      "char": "villagers_6",
      "clip": "Idle_Loop",
      "at": 0.381,
-     "dur": 4.899,
+     "dur": 5.139,
      "phase": 0.077,
      "speed": 0.978
     },
@@ -2266,25 +2902,13 @@
     },
     {
      "char": "villagers_8",
-     "clip": "Yes",
-     "at": 0.422,
-     "dur": 2.8
-    },
-    {
-     "char": "villagers_9",
-     "clip": "Yes",
-     "at": 0.252,
-     "dur": 2.8
-    },
-    {
-     "char": "villagers_10",
      "clip": "Idle_Rail_Call",
-     "at": 0.221,
+     "at": 0.958,
      "energy": 1.8,
      "move": {
       "to": [
-       -0.381,
-       11.965
+       1.204,
+       12.303
       ],
       "face_at": [
        0.0,
@@ -2294,10 +2918,26 @@
      "dur": 2.8
     },
     {
-     "char": "villagers_11",
+     "char": "villagers_9",
      "clip": "Idle_FoldArms_Loop",
+     "at": 0.252,
+     "dur": 5.268,
+     "phase": 0.747,
+     "speed": 0.988
+    },
+    {
+     "char": "villagers_10",
+     "clip": "Idle_Loop",
+     "at": 0.221,
+     "dur": 5.299,
+     "phase": 0.723,
+     "speed": 1.013
+    },
+    {
+     "char": "villagers_11",
+     "clip": "Idle_Loop",
      "at": 0.171,
-     "dur": 5.109,
+     "dur": 5.349,
      "phase": 0.57,
      "speed": 1.059
     },
@@ -2305,35 +2945,42 @@
      "char": "villagers_12",
      "clip": "Idle_Loop",
      "at": 0.301,
-     "dur": 4.979,
+     "dur": 5.219,
      "phase": 0.182,
      "speed": 1.094
     },
     {
      "char": "villagers_13",
-     "clip": "Idle_Loop",
+     "clip": "Idle_Rail_Call",
      "at": 0.056,
-     "dur": 5.224,
-     "phase": 0.432,
-     "speed": 1.006
+     "energy": 1.8,
+     "move": {
+      "to": [
+       2.391,
+       10.749
+      ],
+      "face_at": [
+       0.0,
+       10.0
+      ]
+     },
+     "dur": 2.8
     },
     {
      "char": "villagers_14",
-     "clip": "Idle_FoldArms_Loop",
+     "clip": "Yes",
      "at": 0.856,
-     "dur": 4.424,
-     "phase": 0.146,
-     "speed": 0.992
+     "dur": 2.8
     },
     {
      "char": "villagers_15",
      "clip": "Idle_Rail_Call",
-     "at": 2.13,
+     "at": 1.797,
      "energy": 1.8,
      "move": {
       "to": [
-       1.847,
-       15.385
+       -1.052,
+       12.309
       ],
       "face_at": [
        0.0,
@@ -2346,27 +2993,27 @@
    "narration": "They are better at living in the dark than he is,"
   },
   {
-   "dur": 2.64,
+   "dur": 2.76,
    "time": "day",
    "camera": {
     "target": {
-     "char": "villagers_10",
+     "char": "villagers_13",
      "offset": [
       0.0,
       0.0,
-      0.347
+      0.339
      ]
     },
     "from": {
-     "az": 48.97,
-     "dist": 2.843,
-     "h": 1.744,
+     "az": -34.61,
+     "dist": 2.773,
+     "h": 1.701,
      "lens": 40.6
     },
     "to": {
-     "az": 48.97,
-     "dist": 2.843,
-     "h": 1.744,
+     "az": -34.61,
+     "dist": 2.773,
+     "h": 1.701,
      "lens": 52
     },
     "frame": "bust"
@@ -2386,13 +3033,13 @@
      ]
     },
     "from": {
-     "az": 90.0,
+     "az": -89.52,
      "dist": 4.5,
      "h": 1.53,
      "lens": 44
     },
     "to": {
-     "az": 130.0,
+     "az": -49.52,
      "dist": 3.6,
      "h": 1.53,
      "lens": 44
@@ -2421,13 +3068,13 @@
      ]
     },
     "from": {
-     "az": -0.0,
+     "az": -179.52,
      "dist": 2.7,
      "h": 1.656,
      "lens": 52
     },
     "to": {
-     "az": -42.0,
+     "az": -221.52,
      "dist": 2.7,
      "h": 1.656,
      "lens": 52
@@ -2444,13 +3091,13 @@
      "char": "love"
     },
     "from": {
-     "az": 7.77,
+     "az": 14.05,
      "dist": 7.2,
      "h": 1.62,
      "lens": 32
     },
     "to": {
-     "az": -32.23,
+     "az": -25.95,
      "dist": 5.04,
      "h": 1.62,
      "lens": 32
@@ -2458,12 +3105,41 @@
    },
    "actions": [
     {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "place": [
+       -2.563,
+       20.254
+      ],
+      "to": [
+       -2.563,
+       20.254
+      ],
+      "face_at": [
+       -3.0,
+       22.0
+      ]
+     },
+     "dur": 2.13
+    },
+    {
      "char": "love",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "dur": 2.13,
-     "phase": 0.989,
-     "speed": 0.936
+     "move": {
+      "to": [
+       -3.0,
+       22.0
+      ],
+      "face_at": [
+       -2.563,
+       20.254
+      ]
+     },
+     "dur": 1.78,
+     "phase": 0.989
     }
    ],
    "narration": "To marry the woman he loves, he must let the doctors remove them.",
@@ -2475,25 +3151,41 @@
    "camera": {
     "target": {
      "point": [
-      -0.265,
-      19.493,
-      1.037
+      -0.037,
+      19.969,
+      1.054
      ]
     },
     "from": {
-     "az": -220.78,
-     "dist": 18.917,
-     "h": 4.767,
+     "az": -235.51,
+     "dist": 20.288,
+     "h": 5.113,
      "lens": 44
     },
     "to": {
-     "az": -162.78,
-     "dist": 18.917,
-     "h": 4.767,
+     "az": -177.51,
+     "dist": 20.288,
+     "h": 5.113,
      "lens": 44
     }
    },
    "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       -2.563,
+       20.254
+      ],
+      "face_at": [
+       1.429,
+       11.301
+      ]
+     },
+     "dur": 2.93
+    },
     {
      "char": "doctors_1",
      "clip": "Jog_Fwd_Loop",
@@ -2501,9 +3193,13 @@
      "dur": 1.78,
      "speed": 0.951,
      "move": {
+      "place": [
+       3.278,
+       16.259
+      ],
       "to": [
-       -4.023,
-       20.697
+       -0.397,
+       23.691
       ]
      },
      "phase": 0.862
@@ -2515,12 +3211,12 @@
      "dur": 0.885,
      "move": {
       "place": [
-       7.008,
-       13.101
+       5.68,
+       11.733
       ],
       "to": [
-       7.008,
-       13.101
+       5.68,
+       11.733
       ]
      },
      "phase": 0.552
@@ -2533,8 +3229,8 @@
      "speed": 0.85,
      "move": {
       "to": [
-       1.664,
-       17.709
+       1.685,
+       17.549
       ]
      },
      "phase": 0.552
@@ -2546,12 +3242,12 @@
      "dur": 0.668,
      "move": {
       "place": [
-       11.12,
-       12.198
+       6.241,
+       7.653
       ],
       "to": [
-       11.12,
-       12.198
+       6.241,
+       7.653
       ]
      },
      "phase": 0.516
@@ -2564,8 +3260,8 @@
      "speed": 0.85,
      "move": {
       "to": [
-       5.584,
-       16.574
+       1.968,
+       13.268
       ]
      },
      "phase": 0.516
@@ -2573,53 +3269,63 @@
    ]
   },
   {
-   "dur": 2.06,
+   "dur": 2.02,
    "time": "day",
    "camera": {
     "target": {
      "point": [
-      -3.28,
-      22.139,
-      0.629
+      -3.092,
+      22.313,
+      0.617
      ]
     },
     "from": {
-     "az": -41.05,
-     "dist": 27.392,
-     "h": 7.133,
+     "az": -40.68,
+     "dist": 26.932,
+     "h": 7.013,
      "lens": 52
     },
     "to": {
-     "az": -81.05,
-     "dist": 19.174,
-     "h": 7.133,
+     "az": -80.68,
+     "dist": 18.852,
+     "h": 7.013,
      "lens": 52
     }
    },
    "actions": [
     {
-     "char": "doctors_1",
-     "clip": "Walk_Loop",
-     "at": 0.02,
-     "dur": 1.9,
-     "speed": 0.953,
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
      "move": {
-      "place": [
-       -8.135,
-       24.507
-      ],
       "to": [
-       -9.295,
-       26.012
+       -2.563,
+       20.254
+      ],
+      "face_at": [
+       -0.037,
+       19.969
       ]
      },
-     "phase": 0.862
+     "dur": 4.04
     },
     {
      "char": "doctors_1",
-     "clip": "Interact",
-     "at": 1.92,
-     "dur": 0.97
+     "clip": "Walk_Loop",
+     "at": 0.02,
+     "dur": 2.116,
+     "speed": 0.953,
+     "move": {
+      "place": [
+       -4.484,
+       27.996
+      ],
+      "to": [
+       -6.558,
+       28.422
+      ]
+     },
+     "phase": 0.862
     },
     {
      "char": "doctors_2",
@@ -2628,12 +3334,12 @@
      "dur": 0.885,
      "move": {
       "place": [
-       -1.224,
-       20.132
+       -0.856,
+       20.589
       ],
       "to": [
-       -1.224,
-       20.132
+       -0.856,
+       20.589
       ]
      },
      "phase": 0.552
@@ -2642,16 +3348,16 @@
      "char": "doctors_2",
      "clip": "Walk_Loop",
      "at": 0.885,
-     "dur": 1.891,
+     "dur": 1.821,
      "speed": 1.004,
      "move": {
       "place": [
-       0.212,
-       18.962
+       0.429,
+       19.377
       ],
       "to": [
-       -2.728,
-       21.441
+       -2.312,
+       21.841
       ]
      },
      "phase": 0.552
@@ -2663,12 +3369,12 @@
      "dur": 0.668,
      "move": {
       "place": [
-       3.935,
-       17.86
+       0.611,
+       14.956
       ],
       "to": [
-       3.935,
-       17.86
+       0.611,
+       14.956
       ]
      },
      "phase": 0.516
@@ -2677,16 +3383,16 @@
      "char": "doctors_3",
      "clip": "Walk_Loop",
      "at": 0.668,
-     "dur": 2.129,
+     "dur": 2.057,
      "speed": 0.926,
      "move": {
       "place": [
-       4.391,
-       17.517
+       0.981,
+       14.565
       ],
       "to": [
-       2.184,
-       18.963
+       -0.408,
+       16.677
       ]
      },
      "phase": 0.516
@@ -2694,42 +3400,48 @@
    ]
   },
   {
-   "dur": 2.06,
+   "dur": 2.02,
    "time": "day",
    "camera": {
     "target": {
-     "char": "doctors_3",
+     "char": "doctors_2",
      "offset": [
       0.0,
       0.0,
-      0.152
+      0.151
      ]
     },
     "from": {
-     "az": -84.19,
-     "dist": 4.567,
-     "h": 1.553,
+     "az": -92.68,
+     "dist": 4.527,
+     "h": 1.539,
      "lens": 44
     },
     "to": {
-     "az": -44.19,
-     "dist": 3.654,
-     "h": 1.553,
+     "az": -52.68,
+     "dist": 3.622,
+     "h": 1.539,
      "lens": 44
     },
     "frame": "waist"
    },
    "actions": [
     {
+     "char": "doctors_1",
+     "clip": "Interact",
+     "at": 0.116,
+     "dur": 0.97
+    },
+    {
      "char": "doctors_2",
      "clip": "Interact",
-     "at": 0.716,
+     "at": 0.686,
      "dur": 0.97
     },
     {
      "char": "doctors_3",
      "clip": "Interact",
-     "at": 0.737,
+     "at": 0.705,
      "dur": 0.97
     }
    ]
@@ -2740,25 +3452,41 @@
    "camera": {
     "target": {
      "point": [
-      1.672,
-      32.776,
-      0.845
+      1.621,
+      32.713,
+      0.846
      ]
     },
     "from": {
-     "az": 66.81,
-     "dist": 18.801,
-     "h": 4.738,
+     "az": 67.19,
+     "dist": 19.388,
+     "h": 4.886,
      "lens": 44
     },
     "to": {
-     "az": 106.81,
-     "dist": 13.16,
-     "h": 4.738,
+     "az": 107.19,
+     "dist": 13.571,
+     "h": 4.886,
      "lens": 44
     }
    },
    "actions": [
+    {
+     "char": "nunez",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       -2.563,
+       20.254
+      ],
+      "face_at": [
+       -3.092,
+       22.313
+      ]
+     },
+     "dur": 3.02
+    },
     {
      "char": "doctors_1",
      "clip": "Walk_Carry_Loop",
@@ -2767,8 +3495,8 @@
      "speed": 1.347,
      "move": {
       "to": [
-       -8.213,
-       27.208
+       -5.694,
+       29.462
       ]
      },
      "phase": 0.862
@@ -2780,12 +3508,12 @@
      "dur": 0.885,
      "move": {
       "place": [
-       -2.809,
-       20.904
+       -2.507,
+       21.181
       ],
       "to": [
-       -2.809,
-       20.904
+       -2.507,
+       21.181
       ]
      },
      "phase": 0.552
@@ -2798,8 +3526,8 @@
      "speed": 1.146,
      "move": {
       "to": [
-       -2.287,
-       22.123
+       -1.993,
+       22.403
       ]
      },
      "phase": 0.552
@@ -2811,12 +3539,12 @@
      "dur": 0.668,
      "move": {
       "place": [
-       1.956,
-       18.198
+       -0.71,
+       15.83
       ],
       "to": [
-       1.956,
-       18.198
+       -0.71,
+       15.83
       ]
      },
      "phase": 0.516
@@ -2829,8 +3557,8 @@
      "speed": 1.146,
      "move": {
       "to": [
-       2.363,
-       19.46
+       -0.27,
+       17.081
       ]
      },
      "phase": 0.516
@@ -2882,12 +3610,12 @@
      "dur": 5.31,
      "move": {
       "place": [
-       -2.678,
-       36.421
+       -0.787,
+       38.07
       ],
       "to": [
-       -2.678,
-       36.421
+       -0.787,
+       38.07
       ]
      },
      "phase": 0.862
@@ -2899,12 +3627,12 @@
      "dur": 5.31,
      "move": {
       "place": [
-       1.999,
-       32.127
+       2.149,
+       32.25
       ],
       "to": [
-       1.999,
-       32.127
+       2.149,
+       32.25
       ]
      },
      "phase": 0.552
@@ -2916,12 +3644,12 @@
      "dur": 5.31,
      "move": {
       "place": [
-       5.693,
-       29.781
+       3.502,
+       27.82
       ],
       "to": [
-       5.693,
-       29.781
+       3.502,
+       27.82
       ]
      },
      "phase": 0.516
