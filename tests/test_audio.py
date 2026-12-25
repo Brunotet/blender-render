@@ -1,6 +1,6 @@
 """Offline tests (no bpy, no TTS model): sound design, narrator piece-cutting, noise-floor gate, whole audio stage with a speech-shaped test voice.
     python tests/test_audio.py"""
-import json, math, os, subprocess, sys, tempfile
+import json, math, os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 for p in (ROOT, os.path.join(ROOT, "scenes")):
@@ -11,6 +11,24 @@ from scipy import signal
 import audio, narrator as nar, sfx
 
 fails = []
+
+
+def ensure_ffmpeg():
+    """The audio stage shells out to ffmpeg/ffprobe. A bare CI runner has neither: install them (the machine heals itself); still missing = hard fail."""
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        return
+    for cmd in (["apt-get", "update", "-qq"], ["apt-get", "install", "-y", "-qq", "ffmpeg"]):
+        for pre in (["sudo", "-n"], []):
+            try:
+                if subprocess.run(pre + cmd, capture_output=True, timeout=600).returncode == 0:
+                    break
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+    if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+        sys.exit("ffmpeg/ffprobe are not installed and could not be installed")
+
+
+ensure_ffmpeg()
 
 
 def check(name, ok, info=""):
