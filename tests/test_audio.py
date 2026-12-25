@@ -103,6 +103,16 @@ gaps_ = [caps_[k + 1][0] - caps_[k][1] for k in range(len(caps_) - 2)]          
 check("a sentence split over a 34 s shot is spoken in one go (no long silence inside it)", len(caps_) == 4 and all(g_ < audio.GLUE_GAP + 0.6 for g_ in gaps_), f"{[(round(a, 1), round(b, 1)) for a, b, _ in caps_]}")
 check("the next sentence still starts with its own shot", abs(caps_[3][0] - (34 + 3 + 5 + 5 + 0.15)) < 0.5, str(caps_[3]))
 
+# ---- 4c. narration_delay: the voice is held back until the picture shows what its first verb says
+dl_spec = dict(narrator={"engine": "debug"}, shots=[{"dur": 8.0, "narration": "He falls.", "narration_delay": 2.0}, {"dur": 4.0}])
+dl0 = dict(dl_spec, shots=[dict(dl_spec["shots"][0], narration_delay=0.0), dl_spec["shots"][1]])
+dn2 = nar.Narrator(engines="debug", bank=[]); dn2.banks = []
+v_d, c_d, _ = audio.narrate(dl_spec, 12.0, narrator=dn2)
+dn3 = nar.Narrator(engines="debug", bank=[]); dn3.banks = []
+v_0, c_0, _ = audio.narrate(dl0, 12.0, narrator=dn3)
+on = lambda v: int(next(i for i, x in enumerate(v) if abs(x) > 1e-4)) / audio.SR
+check("a narration_delay of 2 s moves the voice 2 s later", abs((on(v_d) - on(v_0)) - 2.0) < 0.05, f"{on(v_d):.2f} vs {on(v_0):.2f}")
+
 
 # ---- 3. one voice per video: voice bank, engine choice, pinned narrator reference ---------------------------------------------------------
 import hashlib, wave

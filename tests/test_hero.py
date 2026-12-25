@@ -307,6 +307,70 @@ check("a push on a wide shot closes in by a third or more", c0["to"]["dist"] <= 
 check("the director accepts the new moves", not director.validate(tri, list(_V.CLIP_LEN) + list(_V.LOCO)) and not director.validate(crowd, list(_V.CLIP_LEN) + list(_V.LOCO)))
 
 
+
+# ---- 5d. staging: people in a scene relate to each other (crowd rings round the lead, listeners face the speaker, lovers stand close) -------------
+def staged(beats, narration="A test."):
+    sb = copy.deepcopy(sb0)
+    sb["scenes"] = [dict(time="day", narration=narration, beats=beats)]
+    c = SC.Compiler(sb, None, 24, None)
+    return c, c.run()
+
+
+def facing(c, a, b):
+    ya = c.chars[a]["yaw"]; pa, pb = c.chars[a]["pos"], c.chars[b]["pos"]
+    d = (pb[0] - pa[0], pb[1] - pa[1]); n = math.hypot(*d) or 1.0
+    return math.degrees(math.acos(max(-1.0, min(1.0, (math.sin(ya) * d[0] - math.cos(ya) * d[1]) / n))))
+
+
+VF = {"at": "valley_floor", "offset": [0, 0]}
+LEAD = dict(shot="wide", focus="nunez", secs=2.0, present=["nunez"], do=[dict(who="nunez", action="stand", secs=2.0, **{"from": VF})])
+cs, spec_s = staged([LEAD, dict(shot="medium", focus="villagers", secs=3.0, present=["villagers"], do=[dict(who="villagers", action="talk", secs=3.0)])])
+vs = list(cs.groups["villagers"]); hp = cs.chars["nunez"]["pos"]
+dd = [math.hypot(cs.chars[m]["pos"][0] - hp[0], cs.chars[m]["pos"][1] - hp[1]) for m in vs]
+check("a crowd that talks to the lead stands round him, not scattered over the field", max(dd) <= 8.0 and min(dd) >= 1.5, str([round(x, 1) for x in dd]))
+check("every one of them faces him (nobody talks to a back)", max(facing(cs, m, "nunez") for m in vs) <= 25, str(sorted(round(facing(cs, m, "nunez")) for m in vs)))
+cen = (sum(cs.chars[m]["pos"][0] for m in vs) / len(vs), sum(cs.chars[m]["pos"][1] for m in vs) / len(vs))
+ya = cs.chars["nunez"]["yaw"]; vv = (cen[0] - hp[0], cen[1] - hp[1]); ang_h = math.degrees(math.acos(max(-1, min(1, (math.sin(ya) * vv[0] - math.cos(ya) * vv[1]) / (math.hypot(*vv) or 1)))))
+check("the lead faces the people who talk to him", ang_h <= 40, f"{ang_h:.0f}")
+check("staging adds no errors", not cs.errs, str(cs.errs))
+gasps = [a["char"] for sh in spec_s["shots"] for a in sh["actions"] if a["clip"] == "Hit_Chest"]
+check("when the lead has just arrived among them, the nearest react", 1 <= len(set(gasps)) <= 4, str(gasps))
+check("the staged shot list passes the director", not director.validate(spec_s, list(_V.CLIP_LEN) + list(_V.LOCO)))
+cs2, spec_s2 = staged([LEAD, dict(shot="medium", focus="villagers", secs=3.0, present=["villagers"], do=[dict(who="villagers", action="talk", secs=3.0)])])
+check("the same story is staged the same way every time", [(a["char"], a["clip"], a.get("move")) for sh in spec_s["shots"] for a in sh["actions"]] == [(a["char"], a["clip"], a.get("move")) for sh in spec_s2["shots"] for a in sh["actions"]])
+cp, spec_p = staged([LEAD, dict(shot="medium", focus="love", secs=3.0, present=["love"], do=[dict(who="love", action="stand", secs=3.0)])], narration="He loves her.")
+dpair = math.hypot(cp.chars["nunez"]["pos"][0] - cp.chars["love"]["pos"][0], cp.chars["nunez"]["pos"][1] - cp.chars["love"]["pos"][1])
+check("two lovers stand close and face each other", dpair <= 2.4 and facing(cp, "nunez", "love") <= 25 and facing(cp, "love", "nunez") <= 25, f"{dpair:.1f} {facing(cp, 'nunez', 'love'):.0f} {facing(cp, 'love', 'nunez'):.0f}")
+cq, _ = staged([LEAD, dict(shot="medium", focus="love", secs=3.0, present=["love"], do=[dict(who="love", action="stand", secs=3.0)])], narration="She waits.")
+check("nothing in the words about love: she is left where the story put her", math.hypot(cq.chars["nunez"]["pos"][0] - cq.chars["love"]["pos"][0], cq.chars["nunez"]["pos"][1] - cq.chars["love"]["pos"][1]) > 5.0)
+cl, _ = staged([LEAD, dict(shot="medium", focus="love", secs=3.0, present=["love"], do=[dict(who="love", action="talk", secs=3.0)])], narration="She speaks.")
+check("somebody who speaks to the lead stands face to face with him", math.hypot(cl.chars["nunez"]["pos"][0] - cl.chars["love"]["pos"][0], cl.chars["nunez"]["pos"][1] - cl.chars["love"]["pos"][1]) <= 2.4 and facing(cl, "love", "nunez") <= 25)
+
+
+# ---- 5e. the voice says it when the picture shows it ----------------------------------------------------------------------------------------
+import cues
+SENT = "A mountaineer named Nunez falls down a cliff into a hidden valley where every person has been blind for generations."
+dl, wd = cues.delay_for(SENT, 7.5, [("walk", 0.0), ("slip", 3.9), ("fall", 4.2)])
+check("the first verb the picture acts out is found (falls)", wd == "fall", str(wd))
+check("the voice is held back until the fall starts (2.4 s cap, the film's opening)", 1.8 <= dl <= cues.MAX_DELAY, str(dl))
+check("inside the film the voice may lead the picture by a moment instead of pausing for long", cues.delay_for(SENT, 7.5, [("fall", 4.2)], cues.MID_DELAY)[0] <= cues.MID_DELAY)
+check("an action that happens before its word needs no delay", cues.delay_for("He falls.", 1.0, [("fall", 0.1)])[0] == 0.0)
+check("irregular and related verbs match (fell, tumbles, ran ~ run)", cues.delay_for("He fell.", 1.0, [("tumble", 1.5)])[1] == "fell" or cues.delay_for("He fell.", 1.0, [("tumble", 1.5)])[1] == "fall", str(cues.delay_for("He fell.", 1.0, [("tumble", 1.5)])))
+check("no verb in common: no delay", cues.delay_for("The sky is blue.", 2.0, [("walk", 3.0)]) == (0.0, None))
+spn = story_of([dict(shot="wide", focus="nunez", secs=2.0, present=["nunez"], do=[dict(who="nunez", action="walk", **{"from": {"at": "cliff_top", "offset": [0, 3]}}, to={"at": "cliff_top", "offset": [0, 0]}, secs=2.0)]),
+                dict(shot="wide", focus="nunez", secs=3.0, present=["nunez"], do=[dict(who="nunez", action="slip", secs=0.8), dict(FALL, secs=2.0)]),
+                dict(shot="low", focus="nunez", secs=2.0, do=[dict(who="nunez", action="collapse", secs=2.0)])],
+               narration="A mountaineer named Nunez falls down a cliff into a hidden valley where every person has been blind for generations.")
+nd = spn["shots"][0].get("narration_delay", 0.0)
+tf = 0.0
+for sh in spn["shots"]:
+    if any((a.get("move") or {}).get("mode") == "fall" for a in sh["actions"]):
+        tf += min(a["at"] for a in sh["actions"] if (a.get("move") or {}).get("mode") == "fall"); break
+    tf += sh["dur"]
+word_t = dict((w_, t_) for w_, t_ in reversed(cues.word_times(spn["shots"][0]["narration"], 7.5)))["fall"]
+check("a sentence spread over several beats: the compiler holds the voice so that 'falls' is spoken as the fall starts (or as late as the cap allows)", nd > 0.5 and (abs((0.15 + nd + word_t) - tf) < 1.2 or abs(nd - cues.MAX_DELAY) < 1e-6), f"delay {nd} fall at {tf:.2f} word at {word_t:.2f}")
+check("the delayed voice still fits its scene", sum(sh["dur"] for sh in spn["shots"]) >= nd + 7.0, str(sum(sh["dur"] for sh in spn["shots"])))
+
 class _P:
     start, len = 0.0, 10.0
     def sample(self, t, loop): return {('pose.bones["b"].location', 0): t % 10.0}
