@@ -1,0 +1,20 @@
+{
+ "title": "The Village Fair Pie Mishap",
+ "seconds": 42.54,
+ "frames": 1021,
+ "shots": 20,
+ "characters": 18,
+ "props": 0,
+ "lights": 0,
+ "warnings": [
+  "scene[1].beats[2].do[1]: fall height only 0.0 m"
+ ],
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93",
+  "notes": [
+   "narrator: qwen: 6 of 6 sentences are not in the voice bank and there is no GPU here -> kokoro speaks the whole narration"
+  ]
+ },
+ "ok": true
+}

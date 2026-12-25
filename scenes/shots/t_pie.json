@@ -1,0 +1,2418 @@
+{
+ "fps": 24,
+ "voice": "bm_george",
+ "terrain": {
+  "seed": 7,
+  "kind": "flat"
+ },
+ "characters": [
+  {
+   "id": "mary",
+   "model": "female",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "rot_z": 180.0,
+   "scale": 1.0,
+   "look": {
+    "outfit": "villager",
+    "hair": "long",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "bone",
+     "second": "moss",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.15,
+     0.3,
+     0.7
+    ]
+   },
+   "hero": true
+  },
+  {
+   "id": "pete",
+   "model": "male",
+   "pos": [
+    -2.0,
+    1.0
+   ],
+   "rot_z": 63.43,
+   "scale": 1.0,
+   "look": {
+    "outfit": "elder",
+    "hair": "buzzed",
+    "hair_color": "grey",
+    "skin": "tan",
+    "beard": true,
+    "tones": {
+     "main": "clay",
+     "second": "ash",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2
+   ],
+   "idle": "Idle_Talking_Loop",
+   "quirk": 564060
+  },
+  {
+   "id": "mayor",
+   "model": "male",
+   "pos": [
+    2.0,
+    0.0
+   ],
+   "rot_z": -90.0,
+   "scale": 1.0,
+   "look": {
+    "outfit": "noble",
+    "hair": "buzzed",
+    "hair_color": "black",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "crimson",
+     "second": "black",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.65,
+     0.12,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 650989
+  },
+  {
+   "id": "crowd_1",
+   "model": "male",
+   "pos": [
+    0.0,
+    5.0
+   ],
+   "rot_z": 0.0,
+   "scale": 1.01,
+   "look": {
+    "outfit": "villager",
+    "hair": "bald",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "bone",
+     "second": "moss",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.8,
+     0.8,
+     0.78
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "idle": "Idle_Talking_Loop",
+   "quirk": 29230
+  },
+  {
+   "id": "crowd_2",
+   "model": "female",
+   "pos": [
+    4.067,
+    4.135
+   ],
+   "rot_z": -24.0,
+   "scale": 0.998,
+   "look": {
+    "outfit": "villager",
+    "hair": "buzzed_f",
+    "hair_color": "brown",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "linen",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.18,
+     0.45,
+     0.2
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 300606
+  },
+  {
+   "id": "crowd_3",
+   "model": "male",
+   "pos": [
+    7.431,
+    1.691
+   ],
+   "rot_z": -48.0,
+   "scale": 1.048,
+   "look": {
+    "outfit": "villager",
+    "hair": "bald",
+    "hair_color": "auburn",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "linen",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 536731
+  },
+  {
+   "id": "crowd_4",
+   "model": "female",
+   "pos": [
+    9.511,
+    -1.91
+   ],
+   "rot_z": -72.0,
+   "scale": 0.952,
+   "look": {
+    "outfit": "villager",
+    "hair": "buzzed_f",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "teal",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 30139
+  },
+  {
+   "id": "crowd_5",
+   "model": "male",
+   "pos": [
+    9.945,
+    -6.045
+   ],
+   "rot_z": -96.0,
+   "scale": 0.976,
+   "look": {
+    "outfit": "villager",
+    "hair": "parted",
+    "hair_color": "ginger",
+    "skin": "tan",
+    "beard": true,
+    "tones": {
+     "main": "moss",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.18,
+     0.45,
+     0.2
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 358130
+  },
+  {
+   "id": "crowd_6",
+   "model": "female",
+   "pos": [
+    8.66,
+    -10.0
+   ],
+   "rot_z": -120.0,
+   "scale": 1.052,
+   "look": {
+    "outfit": "villager",
+    "hair": "buns",
+    "hair_color": "ginger",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "teal",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 993956
+  },
+  {
+   "id": "crowd_7",
+   "model": "male",
+   "pos": [
+    5.878,
+    -13.09
+   ],
+   "rot_z": -144.0,
+   "scale": 0.984,
+   "look": {
+    "outfit": "villager",
+    "hair": "buzzed",
+    "hair_color": "black",
+    "skin": "pale",
+    "beard": false,
+    "tones": {
+     "main": "clay",
+     "second": "ash",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 454410
+  },
+  {
+   "id": "crowd_8",
+   "model": "female",
+   "pos": [
+    2.079,
+    -14.781
+   ],
+   "rot_z": -168.0,
+   "scale": 0.937,
+   "look": {
+    "outfit": "villager",
+    "hair": "buns",
+    "hair_color": "brown",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "teal",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.18,
+     0.45,
+     0.2
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 129809
+  },
+  {
+   "id": "crowd_9",
+   "model": "male",
+   "pos": [
+    -2.079,
+    -14.781
+   ],
+   "rot_z": 168.0,
+   "scale": 1.055,
+   "look": {
+    "outfit": "villager",
+    "hair": "long",
+    "hair_color": "grey",
+    "skin": "brown",
+    "beard": true,
+    "tones": {
+     "main": "ash",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.8,
+     0.8,
+     0.78
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 576089
+  },
+  {
+   "id": "crowd_10",
+   "model": "female",
+   "pos": [
+    -5.878,
+    -13.09
+   ],
+   "rot_z": 144.0,
+   "scale": 0.942,
+   "look": {
+    "outfit": "villager",
+    "hair": "buns",
+    "hair_color": "brown",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "clay",
+     "second": "ash",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.8,
+     0.8,
+     0.78
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 532764
+  },
+  {
+   "id": "crowd_11",
+   "model": "male",
+   "pos": [
+    -8.66,
+    -10.0
+   ],
+   "rot_z": 120.0,
+   "scale": 0.963,
+   "look": {
+    "outfit": "villager",
+    "hair": "bald",
+    "hair_color": "auburn",
+    "skin": "brown",
+    "beard": false,
+    "tones": {
+     "main": "linen",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.8,
+     0.8,
+     0.78
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 826629
+  },
+  {
+   "id": "crowd_12",
+   "model": "female",
+   "pos": [
+    -9.945,
+    -6.045
+   ],
+   "rot_z": 96.0,
+   "scale": 0.956,
+   "look": {
+    "outfit": "villager",
+    "hair": "long",
+    "hair_color": "ginger",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "linen",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.18,
+     0.45,
+     0.2
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 260898
+  },
+  {
+   "id": "crowd_13",
+   "model": "male",
+   "pos": [
+    -9.511,
+    -1.91
+   ],
+   "rot_z": 72.0,
+   "scale": 0.959,
+   "look": {
+    "outfit": "villager",
+    "hair": "parted",
+    "hair_color": "auburn",
+    "skin": "brown",
+    "beard": true,
+    "tones": {
+     "main": "moss",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 123169
+  },
+  {
+   "id": "crowd_14",
+   "model": "female",
+   "pos": [
+    -7.431,
+    1.691
+   ],
+   "rot_z": 48.0,
+   "scale": 0.969,
+   "look": {
+    "outfit": "villager",
+    "hair": "buns",
+    "hair_color": "blond",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "wine",
+     "second": "slate",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.18,
+     0.45,
+     0.2
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 706829
+  },
+  {
+   "id": "crowd_15",
+   "model": "male",
+   "pos": [
+    -4.067,
+    4.135
+   ],
+   "rot_z": 24.0,
+   "scale": 0.969,
+   "look": {
+    "outfit": "villager",
+    "hair": "buzzed",
+    "hair_color": "blond",
+    "skin": "brown",
+    "beard": false,
+    "tones": {
+     "main": "clay",
+     "second": "ash",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.18,
+     0.45,
+     0.2
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "quirk": 883584
+  }
+ ],
+ "props": [],
+ "lights": [],
+ "shots": [
+  {
+   "dur": 2.85,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mary"
+    },
+    "from": {
+     "az": 142.0,
+     "dist": 7.2,
+     "h": 1.62,
+     "lens": 32
+    },
+    "to": {
+     "az": 142.0,
+     "dist": 11.52,
+     "h": 1.62,
+     "lens": 32
+    }
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Walk_Carry_Loop",
+     "at": 0.0,
+     "dur": 2.5,
+     "speed": 1.231,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ]
+     }
+    }
+   ],
+   "narration": "At the village fair,"
+  },
+  {
+   "dur": 2.78,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mary",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 3.375,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 140.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Walk_Carry_Loop",
+     "at": 0.0,
+     "dur": 5.56
+    }
+   ],
+   "narration": "Mary the baker proudly carries her best pie to the contest table."
+  },
+  {
+   "dur": 2.78,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mary",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 218.0,
+     "dist": 4.5,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 258.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.0,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "pete",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 4.5,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 220.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       -2.0,
+       1.0
+      ]
+     },
+     "dur": 2.0
+    },
+    {
+     "char": "pete",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.0,
+     "dur": 0.34,
+     "speed": 0.6,
+     "move": {
+      "to": [
+       -1.0,
+       1.0
+      ]
+     },
+     "phase": 0.817
+    }
+   ],
+   "narration": "Old Pete,"
+  },
+  {
+   "dur": 2.72,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "pete",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 90.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 48.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       -1.0,
+       1.0
+      ]
+     },
+     "dur": 2.72
+    },
+    {
+     "char": "pete",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.0,
+     "dur": 2.72,
+     "phase": 0.817,
+     "speed": 1.036
+    }
+   ],
+   "narration": "hurrying past with a bucket,"
+  },
+  {
+   "dur": 0.7,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "pete"
+    },
+    "from": {
+     "az": -38.0,
+     "dist": 5.5,
+     "h": 1.8,
+     "lens": 36
+    },
+    "to": {
+     "az": -52.0,
+     "dist": 6.325,
+     "h": 1.8,
+     "lens": 36
+    }
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       -1.0,
+       1.0
+      ]
+     },
+     "dur": 2.78
+    },
+    {
+     "char": "pete",
+     "clip": "Jump_Loop",
+     "at": 0.0,
+     "dur": 1.0,
+     "move": {
+      "to": [
+       -1.0,
+       0.0
+      ],
+      "mode": "fall",
+      "turns": 1.0
+     },
+     "phase": 0.817
+    }
+   ],
+   "narration": "trips over a stone."
+  },
+  {
+   "dur": 2.08,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "pete"
+    },
+    "from": {
+     "az": 38.0,
+     "dist": 5.04,
+     "h": 3.24,
+     "lens": 38
+    },
+    "to": {
+     "az": 38.0,
+     "dist": 5.04,
+     "h": 0.72,
+     "lens": 38
+    }
+   },
+   "actions": [
+    {
+     "char": "pete",
+     "clip": "Jump_Land",
+     "at": 0.3,
+     "dur": 1.27
+    }
+   ]
+  },
+  {
+   "dur": 3.45,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mary"
+    },
+    "from": {
+     "az": -7.0,
+     "dist": 16.2,
+     "h": 10.8,
+     "lens": 30
+    },
+    "to": {
+     "az": -7.0,
+     "dist": 25.92,
+     "h": 10.8,
+     "lens": 30
+    }
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Sitting_Enter",
+     "at": 0.0,
+     "dur": 1.3,
+     "speed": 1.0
+    },
+    {
+     "char": "mary",
+     "clip": "Sitting_Exit",
+     "at": 1.3,
+     "dur": 1.8
+    }
+   ],
+   "narration": "The pie flies through the air"
+  },
+  {
+   "dur": 1.78,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mayor",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 40.6
+    },
+    "to": {
+     "az": -90.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       2.0,
+       0.0
+      ]
+     },
+     "dur": 3.57
+    },
+    {
+     "char": "mayor",
+     "clip": "Push_Loop",
+     "at": 0.0,
+     "dur": 3.57,
+     "phase": 0.486,
+     "speed": 1.061
+    }
+   ],
+   "narration": "and lands on the mayor's face."
+  },
+  {
+   "dur": 1.79,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mayor",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 0.0,
+     "dist": 5.22,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.0,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      -0.027,
+      -0.725,
+      1.0
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 10.131,
+     "h": 2.614,
+     "lens": 32
+    },
+    "to": {
+     "az": -40.0,
+     "dist": 7.092,
+     "h": 2.614,
+     "lens": 32
+    }
+   },
+   "actions": [
+    {
+     "char": "crowd_1",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.411,
+     "move": {
+      "place": [
+       2.673,
+       0.856
+      ],
+      "to": [
+       2.673,
+       0.856
+      ]
+     },
+     "phase": 0.937
+    },
+    {
+     "char": "crowd_1",
+     "clip": "Idle_Loop",
+     "at": 0.411,
+     "move": {
+      "to": [
+       2.673,
+       0.856
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.937
+    },
+    {
+     "char": "crowd_1",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.882,
+     "dur": 3.108,
+     "phase": 0.937,
+     "speed": 1.042
+    },
+    {
+     "char": "crowd_2",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.409,
+     "move": {
+      "place": [
+       2.062,
+       0.173
+      ],
+      "to": [
+       2.062,
+       0.173
+      ]
+     },
+     "phase": 0.929
+    },
+    {
+     "char": "crowd_2",
+     "clip": "Idle_Loop",
+     "at": 0.409,
+     "move": {
+      "to": [
+       2.062,
+       0.173
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.929
+    },
+    {
+     "char": "crowd_2",
+     "clip": "Idle_Loop",
+     "at": 0.878,
+     "dur": 3.112,
+     "phase": 0.929,
+     "speed": 0.906
+    },
+    {
+     "char": "crowd_15",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.36,
+     "move": {
+      "place": [
+       0.835,
+       -0.692
+      ],
+      "to": [
+       0.835,
+       -0.692
+      ]
+     },
+     "phase": 0.598
+    },
+    {
+     "char": "crowd_15",
+     "clip": "Idle_Loop",
+     "at": 0.36,
+     "move": {
+      "to": [
+       0.835,
+       -0.692
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.598
+    },
+    {
+     "char": "crowd_15",
+     "clip": "Idle_Loop",
+     "at": 0.78,
+     "dur": 3.21,
+     "phase": 0.598,
+     "speed": 1.063
+    },
+    {
+     "char": "crowd_14",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.587,
+     "move": {
+      "place": [
+       -0.105,
+       -0.453
+      ],
+      "to": [
+       -0.105,
+       -0.453
+      ]
+     },
+     "phase": 0.378
+    },
+    {
+     "char": "crowd_14",
+     "clip": "Idle_Loop",
+     "at": 0.587,
+     "move": {
+      "to": [
+       -0.105,
+       -0.453
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.378
+    },
+    {
+     "char": "crowd_14",
+     "clip": "Hit_Chest",
+     "at": 1.234,
+     "move": {
+      "to": [
+       -0.105,
+       -0.453
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 1.8
+    },
+    {
+     "char": "crowd_3",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.672,
+     "move": {
+      "place": [
+       -0.992,
+       -0.304
+      ],
+      "to": [
+       -0.992,
+       -0.304
+      ]
+     },
+     "phase": 0.742
+    },
+    {
+     "char": "crowd_3",
+     "clip": "Idle_Loop",
+     "at": 0.672,
+     "move": {
+      "to": [
+       -0.992,
+       -0.304
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.742
+    },
+    {
+     "char": "crowd_3",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 1.404,
+     "dur": 2.586,
+     "phase": 0.742,
+     "speed": 0.952
+    },
+    {
+     "char": "crowd_4",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.206,
+     "move": {
+      "place": [
+       -2.013,
+       0.2
+      ],
+      "to": [
+       -2.013,
+       0.2
+      ]
+     },
+     "phase": 0.127
+    },
+    {
+     "char": "crowd_4",
+     "clip": "Idle_Loop",
+     "at": 0.206,
+     "move": {
+      "to": [
+       -2.013,
+       0.2
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.127
+    },
+    {
+     "char": "crowd_4",
+     "clip": "Idle_Loop",
+     "at": 0.472,
+     "dur": 3.518,
+     "phase": 0.127,
+     "speed": 0.94
+    },
+    {
+     "char": "crowd_13",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.843,
+     "move": {
+      "place": [
+       -2.492,
+       1.162
+      ],
+      "to": [
+       -2.492,
+       1.162
+      ]
+     },
+     "phase": 0.201
+    },
+    {
+     "char": "crowd_13",
+     "clip": "Idle_Loop",
+     "at": 0.843,
+     "move": {
+      "to": [
+       -2.492,
+       1.162
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.201
+    },
+    {
+     "char": "crowd_13",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 1.746,
+     "dur": 2.244,
+     "phase": 0.201,
+     "speed": 0.935
+    },
+    {
+     "char": "crowd_5",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.767,
+     "move": {
+      "place": [
+       3.882,
+       0.247
+      ],
+      "to": [
+       3.882,
+       0.247
+      ]
+     },
+     "phase": 0.403
+    },
+    {
+     "char": "crowd_5",
+     "clip": "Idle_Loop",
+     "at": 0.767,
+     "move": {
+      "to": [
+       3.882,
+       0.247
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.403
+    },
+    {
+     "char": "crowd_5",
+     "clip": "Idle_Loop",
+     "at": 1.594,
+     "dur": 2.396,
+     "phase": 0.403,
+     "speed": 1.002
+    },
+    {
+     "char": "crowd_12",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.296,
+     "move": {
+      "place": [
+       3.268,
+       -1.029
+      ],
+      "to": [
+       3.268,
+       -1.029
+      ]
+     },
+     "phase": 0.191
+    },
+    {
+     "char": "crowd_12",
+     "clip": "Idle_Loop",
+     "at": 0.296,
+     "move": {
+      "to": [
+       3.268,
+       -1.029
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.191
+    },
+    {
+     "char": "crowd_12",
+     "clip": "Idle_Loop",
+     "at": 0.652,
+     "dur": 3.338,
+     "phase": 0.191,
+     "speed": 0.973
+    },
+    {
+     "char": "crowd_6",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.25,
+     "move": {
+      "place": [
+       1.967,
+       -1.869
+      ],
+      "to": [
+       1.967,
+       -1.869
+      ]
+     },
+     "phase": 0.677
+    },
+    {
+     "char": "crowd_6",
+     "clip": "Idle_Loop",
+     "at": 0.25,
+     "move": {
+      "to": [
+       1.967,
+       -1.869
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.677
+    },
+    {
+     "char": "crowd_6",
+     "clip": "Idle_Loop",
+     "at": 0.56,
+     "dur": 3.43,
+     "phase": 0.677,
+     "speed": 0.918
+    },
+    {
+     "char": "crowd_11",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.346,
+     "move": {
+      "place": [
+       -0.193,
+       -2.152
+      ],
+      "to": [
+       -0.193,
+       -2.152
+      ]
+     },
+     "phase": 0.922
+    },
+    {
+     "char": "crowd_11",
+     "clip": "Idle_Loop",
+     "at": 0.346,
+     "move": {
+      "to": [
+       -0.193,
+       -2.152
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.922
+    },
+    {
+     "char": "crowd_11",
+     "clip": "Idle_Loop",
+     "at": 0.752,
+     "dur": 3.238,
+     "phase": 0.922,
+     "speed": 0.928
+    },
+    {
+     "char": "crowd_7",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.89,
+     "move": {
+      "place": [
+       -2.222,
+       -1.897
+      ],
+      "to": [
+       -2.222,
+       -1.897
+      ]
+     },
+     "phase": 0.155
+    },
+    {
+     "char": "crowd_7",
+     "clip": "Idle_Loop",
+     "at": 0.89,
+     "move": {
+      "to": [
+       -2.222,
+       -1.897
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.155
+    },
+    {
+     "char": "crowd_7",
+     "clip": "Idle_Loop",
+     "at": 1.84,
+     "dur": 2.15,
+     "phase": 0.155,
+     "speed": 1.031
+    },
+    {
+     "char": "crowd_10",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.696,
+     "move": {
+      "place": [
+       -3.276,
+       -0.986
+      ],
+      "to": [
+       -3.276,
+       -0.986
+      ]
+     },
+     "phase": 0.548
+    },
+    {
+     "char": "crowd_10",
+     "clip": "Idle_Loop",
+     "at": 0.696,
+     "move": {
+      "to": [
+       -3.276,
+       -0.986
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.548
+    },
+    {
+     "char": "crowd_10",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 1.452,
+     "dur": 2.538,
+     "phase": 0.548,
+     "speed": 1.084
+    },
+    {
+     "char": "crowd_8",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.742,
+     "move": {
+      "place": [
+       -3.923,
+       -0.042
+      ],
+      "to": [
+       -3.923,
+       -0.042
+      ]
+     },
+     "phase": 0.344
+    },
+    {
+     "char": "crowd_8",
+     "clip": "Idle_Loop",
+     "at": 0.742,
+     "move": {
+      "to": [
+       -3.923,
+       -0.042
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.344
+    },
+    {
+     "char": "crowd_8",
+     "clip": "Idle_Loop",
+     "at": 1.544,
+     "dur": 2.446,
+     "phase": 0.344,
+     "speed": 0.946
+    },
+    {
+     "char": "crowd_9",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.804,
+     "move": {
+      "place": [
+       0.125,
+       -4.086
+      ],
+      "to": [
+       0.125,
+       -4.086
+      ]
+     },
+     "phase": 0.753
+    },
+    {
+     "char": "crowd_9",
+     "clip": "Idle_Loop",
+     "at": 0.804,
+     "move": {
+      "to": [
+       0.125,
+       -4.086
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 0.06,
+     "phase": 0.753
+    },
+    {
+     "char": "crowd_9",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 1.668,
+     "dur": 2.322,
+     "phase": 0.753,
+     "speed": 0.916
+    },
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       -0.027,
+       -0.725
+      ]
+     },
+     "dur": 3.99
+    }
+   ],
+   "narration": "The crowd gasps,"
+  },
+  {
+   "dur": 1.99,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "crowd_14",
+     "offset": [
+      0.0,
+      0.0,
+      0.145
+     ]
+    },
+    "from": {
+     "az": 87.55,
+     "dist": 3.488,
+     "h": 1.483,
+     "lens": 44
+    },
+    "to": {
+     "az": 129.55,
+     "dist": 3.488,
+     "h": 1.483,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 1.97,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      -0.027,
+      -0.725,
+      1.0
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 16.463,
+     "h": 4.287,
+     "lens": 52
+    },
+    "to": {
+     "az": 0.0,
+     "dist": 10.207,
+     "h": 4.287,
+     "lens": 56.2
+    }
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       -0.005,
+       0.135
+      ]
+     },
+     "dur": 3.94
+    },
+    {
+     "char": "crowd_1",
+     "clip": "Idle_Loop",
+     "at": 0.411,
+     "dur": 3.529,
+     "phase": 0.937,
+     "speed": 1.042
+    },
+    {
+     "char": "crowd_2",
+     "clip": "Idle_Loop",
+     "at": 0.409,
+     "dur": 3.531,
+     "phase": 0.929,
+     "speed": 0.906
+    },
+    {
+     "char": "crowd_3",
+     "clip": "Idle_Rail_Call",
+     "at": 1.586,
+     "move": {
+      "to": [
+       -0.992,
+       -0.304
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 2.0
+    },
+    {
+     "char": "crowd_4",
+     "clip": "Idle_Rail_Call",
+     "at": 1.009,
+     "move": {
+      "to": [
+       -2.013,
+       0.2
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 2.0
+    },
+    {
+     "char": "crowd_5",
+     "clip": "Yes",
+     "at": 0.767,
+     "dur": 2.0
+    },
+    {
+     "char": "crowd_6",
+     "clip": "Yes",
+     "at": 0.25,
+     "dur": 2.0
+    },
+    {
+     "char": "crowd_7",
+     "clip": "Idle_Loop",
+     "at": 0.89,
+     "dur": 3.05,
+     "phase": 0.155,
+     "speed": 1.031
+    },
+    {
+     "char": "crowd_8",
+     "clip": "Idle_Loop",
+     "at": 0.742,
+     "dur": 3.198,
+     "phase": 0.344,
+     "speed": 0.946
+    },
+    {
+     "char": "crowd_9",
+     "clip": "Yes",
+     "at": 0.804,
+     "dur": 2.0
+    },
+    {
+     "char": "crowd_10",
+     "clip": "Idle_Loop",
+     "at": 0.696,
+     "dur": 3.244,
+     "phase": 0.548,
+     "speed": 1.084
+    },
+    {
+     "char": "crowd_11",
+     "clip": "Idle_Loop",
+     "at": 0.346,
+     "dur": 3.594,
+     "phase": 0.922,
+     "speed": 0.928
+    },
+    {
+     "char": "crowd_12",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.296,
+     "dur": 3.644,
+     "phase": 0.191,
+     "speed": 0.973
+    },
+    {
+     "char": "crowd_13",
+     "clip": "Idle_Rail_Call",
+     "at": 1.394,
+     "move": {
+      "to": [
+       -2.492,
+       1.162
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 2.0
+    },
+    {
+     "char": "crowd_14",
+     "clip": "Idle_Rail_Call",
+     "at": 0.587,
+     "move": {
+      "to": [
+       -0.105,
+       -0.453
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 2.0
+    },
+    {
+     "char": "crowd_15",
+     "clip": "Idle_FoldArms_Loop",
+     "at": 0.36,
+     "dur": 3.58,
+     "phase": 0.598,
+     "speed": 1.063
+    }
+   ],
+   "narration": "and then bursts out laughing."
+  },
+  {
+   "dur": 1.97,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "crowd_14",
+     "offset": [
+      0.0,
+      0.0,
+      0.145
+     ]
+    },
+    "from": {
+     "az": 215.55,
+     "dist": 4.605,
+     "h": 1.483,
+     "lens": 41.8
+    },
+    "to": {
+     "az": 215.55,
+     "dist": 3.488,
+     "h": 1.483,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 1.62,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mayor",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": -52.0,
+     "dist": 4.752,
+     "h": 1.53,
+     "lens": 41.8
+    },
+    "to": {
+     "az": -52.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       2.0,
+       0.0
+      ]
+     },
+     "dur": 3.25
+    },
+    {
+     "char": "mayor",
+     "clip": "Push_Loop",
+     "at": 0.0,
+     "dur": 3.25,
+     "phase": 0.486,
+     "speed": 1.061
+    }
+   ],
+   "narration": "The mayor wipes the cream from his eyes"
+  },
+  {
+   "dur": 1.63,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mayor",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 40.6
+    },
+    "to": {
+     "az": -90.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.52,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mayor"
+    },
+    "from": {
+     "az": -173.0,
+     "dist": 4.32,
+     "h": 0.27,
+     "lens": 28
+    },
+    "to": {
+     "az": -173.0,
+     "dist": 2.678,
+     "h": 0.27,
+     "lens": 30.2
+    }
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       2.0
+      ],
+      "face_at": [
+       2.0,
+       0.0
+      ]
+     },
+     "dur": 2.52
+    },
+    {
+     "char": "mayor",
+     "clip": "Idle_Rail_Call",
+     "at": 0.0,
+     "move": {
+      "to": [
+       2.0,
+       0.0
+      ],
+      "face_at": [
+       0.0,
+       2.0
+      ]
+     },
+     "dur": 1.8
+    }
+   ],
+   "narration": "and laughs too."
+  },
+  {
+   "dur": 2.23,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mary",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 83.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 41.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Yes",
+     "at": 0.0,
+     "dur": 1.5
+    }
+   ],
+   "narration": "Mary smiles"
+  },
+  {
+   "dur": 1.84,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mary"
+    },
+    "from": {
+     "az": 225.0,
+     "dist": 4.68,
+     "h": 1.62,
+     "lens": 38
+    },
+    "to": {
+     "az": 225.0,
+     "dist": 4.68,
+     "h": 1.62,
+     "lens": 38
+    }
+   },
+   "actions": [
+    {
+     "char": "mary",
+     "clip": "Push_Loop",
+     "at": 0.0,
+     "dur": 3.328,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       2.0,
+       0.0
+      ]
+     }
+    }
+   ],
+   "narration": "and hands him a second pie."
+  },
+  {
+   "dur": 1.84,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "mary",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 83.0,
+     "dist": 4.752,
+     "h": 1.53,
+     "lens": 41.8
+    },
+    "to": {
+     "az": 83.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  }
+ ],
+ "title": "The Village Fair Pie Mishap",
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93"
+ }
+}
