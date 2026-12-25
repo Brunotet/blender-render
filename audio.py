@@ -1,7 +1,7 @@
 """Audio stage: plan from the shot list -> synthesize original SFX/ambience/music (sfx.py) + narrator voice (narrator.py) -> stereo mix with
 ducking and room reverb -> loudness mastering -> mux onto the silent video -> QA gate (hard-fails, with automatic remedies first).
 usage: python audio.py SHOTS.json IN.mp4 OUT.mp4 [--no-music] [--burn]
-Per-shot "narration": "text" (+ optional "narration_span": n shots). Narration pieces that continue one sentence across shots are spoken as
+Per-shot "narration": "text" (+ optional "narration_span": n shots, "narration_delay": seconds the voice waits after the shot starts). Narration pieces that continue one sentence across shots are spoken as
 ONE flowing sentence and cut at the split points (narrator.py), so the delivery stays natural.
 Spec/shot hints: "voice" (Kokoro voice), "surface" (grass|dirt|gravel|stone|wood|sand|snow; default from terrain kind), shot "time"
 (day/dusk/night -> birds or crickets), actions with move.mode=fall get wind-rush + landing. Sound effects belong to the HERO only
@@ -123,7 +123,7 @@ def narrate(spec, total, narrator=None):
     prev_end = None
     for k, r in enumerate(runs):
         i, x = r["i"], r["x"]
-        t0 = starts[i] + 0.15
+        t0 = starts[i] + 0.15 + float(spec["shots"][i].get("narration_delay", 0.0))       # (held back until the picture shows what the first verb says)
         if r["cont"] and prev_end is not None and t0 - prev_end > GLUE_GAP:      # never leave a long silence inside one sentence
             narr.notes.append(f"shot {i}: sentence continues {t0 - prev_end:.0f}s before its shot - spoken right after the previous piece instead")
             t0 = prev_end + 0.35

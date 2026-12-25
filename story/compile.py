@@ -22,6 +22,8 @@ import vocab as V
 import cast as CAST
 import terrain_core
 import skyfx
+from stage import Stage
+import cues
 
 TERRAIN_KEYS = ("kind", "seed", "size", "res", "valley_r", "wall_w", "rim", "cliff_deg", "cliff_w", "roughness", "snow", "floor_noise")
 MAX_PROPS = 130
@@ -80,7 +82,7 @@ def _keep_quotes(text, pat):
     return [u for u in re.split(pat, text) if u]
 
 
-class Compiler:
+class Compiler(Stage):
     def __init__(self, sb, tts=None, fps=24, tts_pieces=None):
         self.sb, self.tts, self.fps, self.tts_pieces = sb, tts, fps, tts_pieces
         self.errs, self.warns = [], []
@@ -775,7 +777,7 @@ class Compiler:
                     fp = self.loc(a["from"], actx + ".from")
                     if fp is None:
                         continue
-                    if grp:                                       # keep the formation: offset relative to the group's centroid
+                    if grp and not a.get("abs"):                  # keep the formation: offset relative to the group's centroid (staging gives exact places: abs)
                         cen = self._name(ch["group"]); fp = (fp[0] + ch["pos"][0] - cen[0], fp[1] + ch["pos"][1] - cen[1]) if cen else fp
                     if math.hypot(fp[0] - start[0], fp[1] - start[1]) > 0.4:
                         if seq:
@@ -792,7 +794,7 @@ class Compiler:
                     dest = self.loc(a["to"], actx + ".to")
                     if dest is None:
                         continue
-                    if grp:
+                    if grp and not a.get("abs"):
                         cen = self._name(ch["group"])
                         base_c = cen if cen else start
                         dest = (dest[0] + (start[0] - base_c[0]) * 0.8, dest[1] + (start[1] - base_c[1]) * 0.8)
@@ -1352,6 +1354,7 @@ class Compiler:
                 btod = b.get("time", tod)
                 if caps[bi] is not None:
                     b = self.tighten(b, caps[bi])
+                b = self.stage(b, ctx, si, pieces[bi] or (text if span > 1 else ""))
                 per, pts, falls = self.plan_actions(b, len(shots), ctx, 0)
                 spts += pts
                 cam, tp, size = self.camera_for(b, len(shots) + bi, ctx, falls, btod, 4.0) or (None, None, None)
@@ -1374,8 +1377,11 @@ class Compiler:
                 need = max(need, chain_end + 0.35)
                 sp = pieces[bi]
                 spd = (pdur[bi] if bi in pdur else self.speech(sp, b.get("voice", sc.get("voice", voice)))) if sp else 0.0
+                ev = self.cue_events(b, per)
+                ndelay = 0.0
                 if sp and span == 1:
-                    need = max(need, spd + 0.2 + 0.4 + (0.45 if bi < len(beats) - 1 else 0.85))
+                    ndelay, _w = cues.delay_for(sp, spd, ev, cues.MAX_DELAY if not shots and si == 0 else cues.MID_DELAY)
+                    need = max(need, ndelay + spd + 0.2 + 0.4 + (0.45 if bi < len(beats) - 1 else 0.85))
                 plan, alts = None, []
                 if cam and falls:
                     need = max(need, max(f["at"] + f["dur"] for f in falls) + 1.5)         # room for the landing shot
@@ -1383,15 +1389,51 @@ class Compiler:
                 elif cam:
                     alts = self.alt_cams(b, len(shots) + bi, ctx, falls, btod)
                 cur.append(dict(beat=b, per=per, cam=cam, dur=need, sp=sp, tod=btod, appear=appear, hide=hide_now, span=span if sp and span > 1 else 1,
-                                spd=spd, falls=falls, plan=plan, alts=alts))
+                                spd=spd, falls=falls, plan=plan, alts=alts, ev=ev, ndelay=ndelay))
             if span > 1 and cur and cur[0]["sp"]:                  # one long narration under several beats: total must cover it
                 tot = sum(c["dur"] for c in cur)
                 need = cur[0]["spd"] + 0.2 + 0.4 + 0.85
                 if tot < need:
                     for c in cur:
                         c["dur"] *= need / tot
+                for _ in range(2):                                 # the voice waits for the first verb the picture acts out; the scene must still hold the voice
+                    off, events = 0.0, []
+                    for c in cur:
+                        events += [(ph, off + at) for ph, at in c["ev"]]
+                        off += c["dur"]
+                    dl, _w = cues.delay_for(cur[0]["sp"], cur[0]["spd"], events, cues.MAX_DELAY if not shots and si == 0 else cues.MID_DELAY)
+                    cur[0]["ndelay"] = dl
+                    tot = sum(c["dur"] for c in cur)
+                    if tot >= dl + need:
+                        break
+                    for c in cur:
+                        c["dur"] *= (dl + need) / tot
             shots += cur
         return shots, None, spts
+
+    def cue_events(self, b, per):
+        """[(phrase, second within the beat at which that action starts)] for every action of the beat that was planned (what the voice may be cued to)."""
+        out = []
+        for d in b.get("do", []):
+            phrase = d.get("action") or d.get("clip")
+            if not phrase:
+                continue
+            who = d.get("who")
+            ids = []
+            for w in (who if isinstance(who, list) else [who]):
+                ids += self.groups.get(w, []) if w in self.groups else ([w] if w in self.chars else [])
+            fall = bool(re.match(r"^(fall|tumble|plunge)", str(phrase).strip().lower())) or d.get("mode") == "fall"
+            best = None
+            for cid in ids:
+                for a in per.get(cid, []):
+                    if (fall and (a.get("move") or {}).get("mode") == "fall") or (not fall and a["clip"] not in ("LayToIdle", "Slide_Exit", "Sitting_Exit", "Sitting_Enter")):
+                        if best is None or a["at"] < best:
+                            best = a["at"]
+                        if not fall:
+                            break
+            if best is not None:
+                out.append((phrase, best))
+        return out
 
     def dead_air_caps(self, sc, beats, pieces, pdur, span, voice):
         """Longest time each beat may take so the voice never waits long for the picture (None = no limit). Only scenes that are narrated are limited."""
@@ -1421,9 +1463,9 @@ class Compiler:
         t, last_end, last = 0.0, None, None
         for s in shots:
             if s["sp"]:
-                if last_end is not None and t + 0.2 - last_end > V.DEAD_WARN:
-                    self.warn(f"dead air: {t + 0.2 - last_end:.1f} s of silence before \"{s['sp'][:40]}\" (after \"{last[:30]}\")")
-                last_end, last = t + 0.2 + s["spd"], s["sp"]
+                if last_end is not None and t + 0.2 + s.get("ndelay", 0.0) - last_end > V.DEAD_WARN:
+                    self.warn(f"dead air: {t + 0.2 + s.get('ndelay', 0.0) - last_end:.1f} s of silence before \"{s['sp'][:40]}\" (after \"{last[:30]}\")")
+                last_end, last = t + 0.2 + s.get("ndelay", 0.0) + s["spd"], s["sp"]
             t += s["dur"]
         if last_end is not None and t - last_end > V.DEAD_WARN + 1.0:
             self.warn(f"dead air: {t - last_end:.1f} s of silence after the last line")
@@ -1469,6 +1511,8 @@ class Compiler:
                         sh["narration"] = s["sp"]
                         if s["span"] > 1:
                             sh["narration_span"] = s["span"]
+                        if s.get("ndelay", 0.0) > 0.05:
+                            sh["narration_delay"] = round(s["ndelay"], 2)
                         if s["beat"].get("voice"):
                             sh["voice"] = s["beat"]["voice"]
                     if s["beat"].get("note"):
