@@ -1,0 +1,355 @@
+{
+ "title": "The Village Fair Pie Mishap",
+ "voice": "bm_george",
+ "seed": 42,
+ "world": {
+  "terrain": "flat",
+  "seed": 7
+ },
+ "cast": [
+  {
+   "id": "mary",
+   "gender": "female",
+   "hero": false,
+   "outfit": "villager",
+   "hair": "long",
+   "hair_color": "brown",
+   "skin": "fair",
+   "beard": false,
+   "aura": null,
+   "color": "blue",
+   "scale": 1.0,
+   "at": "center",
+   "face": "center"
+  },
+  {
+   "id": "pete",
+   "gender": "male",
+   "hero": false,
+   "outfit": "elder",
+   "hair": "buzzed",
+   "hair_color": "grey",
+   "skin": "tan",
+   "beard": true,
+   "aura": null,
+   "color": "brown",
+   "scale": 1.0,
+   "at": {
+    "at": "center",
+    "offset": [
+     -2,
+     1
+    ]
+   },
+   "face": "center"
+  },
+  {
+   "id": "mayor",
+   "gender": "male",
+   "hero": false,
+   "outfit": "noble",
+   "hair": "buzzed",
+   "hair_color": "black",
+   "skin": "olive",
+   "beard": false,
+   "aura": null,
+   "color": "red",
+   "scale": 1.0,
+   "at": {
+    "at": "center",
+    "offset": [
+     2,
+     0
+    ]
+   },
+   "face": "center"
+  },
+  {
+   "id": "crowd",
+   "crowd": 15,
+   "gender": "mixed",
+   "outfit": "villager",
+   "at": {
+    "at": "center",
+    "offset": [
+     0,
+     -5
+    ]
+   },
+   "spread": 10,
+   "formation": "ring",
+   "palette": [
+    "white",
+    "brown",
+    "green"
+   ]
+  }
+ ],
+ "things": [],
+ "scenes": [
+  {
+   "time": "day",
+   "narration": "At the village fair, Mary the baker proudly carries her best pie to the contest table.",
+   "beats": [
+    {
+     "shot": "wide",
+     "focus": "mary",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "mary",
+       "action": "carry",
+       "from": "center",
+       "to": {
+        "at": "center",
+        "offset": [
+         0,
+         2
+        ]
+       },
+       "secs": 2.5
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "mary",
+     "side": "front",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "mary",
+       "action": "carry",
+       "secs": 2.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "Old Pete, hurrying past with a bucket, trips over a stone.",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "pete",
+     "side": "left",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "pete",
+       "action": "hurry",
+       "from": {
+        "at": "center",
+        "offset": [
+         -2,
+         1
+        ]
+       },
+       "to": {
+        "at": "center",
+        "offset": [
+         -1,
+         1
+        ]
+       },
+       "secs": 2.0
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "pete",
+     "side": "front",
+     "secs": 1.8,
+     "do": [
+      {
+       "who": "pete",
+       "action": "stumble",
+       "secs": 1.8
+      }
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "pete",
+     "secs": 1.5,
+     "do": [
+      {
+       "who": "pete",
+       "action": "fall",
+       "to": {
+        "at": "center",
+        "offset": [
+         -1,
+         0
+        ]
+       },
+       "secs": 1.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "The pie flies through the air and lands on the mayor's face.",
+   "beats": [
+    {
+     "shot": "aerial",
+     "focus": "mary",
+     "secs": 1.8,
+     "do": [
+      {
+       "who": "mary",
+       "action": "rise",
+       "secs": 1.8
+      }
+     ],
+     "present": [
+      "mary"
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "mayor",
+     "side": "front",
+     "secs": 1.8,
+     "do": [
+      {
+       "who": "mayor",
+       "action": "push",
+       "secs": 1.8
+      }
+     ],
+     "present": [
+      "mayor"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "The crowd gasps, and then bursts out laughing.",
+   "beats": [
+    {
+     "shot": "wide",
+     "focus": "crowd",
+     "secs": 1.8,
+     "do": [
+      {
+       "who": "crowd",
+       "action": "gasp",
+       "secs": 1.8
+      }
+     ],
+     "present": [
+      "crowd"
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "crowd",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "crowd",
+       "action": "shout",
+       "secs": 2.0
+      }
+     ],
+     "present": [
+      "crowd"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "The mayor wipes the cream from his eyes and laughs too.",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "mayor",
+     "secs": 1.8,
+     "do": [
+      {
+       "who": "mayor",
+       "action": "push",
+       "secs": 1.8
+      }
+     ],
+     "present": [
+      "mayor"
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "mayor",
+     "secs": 1.8,
+     "do": [
+      {
+       "who": "mayor",
+       "action": "shout",
+       "secs": 1.8
+      }
+     ],
+     "present": [
+      "mayor"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "Mary smiles and hands him a second pie.",
+   "beats": [
+    {
+     "shot": "close",
+     "focus": "mary",
+     "secs": 1.5,
+     "do": [
+      {
+       "who": "mary",
+       "action": "nod",
+       "secs": 1.5
+      }
+     ],
+     "present": [
+      "mary"
+     ]
+    },
+    {
+     "shot": "follow",
+     "focus": "mary",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "mary",
+       "action": "push",
+       "from": {
+        "at": "center",
+        "offset": [
+         0,
+         2
+        ]
+       },
+       "to": {
+        "at": "center",
+        "offset": [
+         2,
+         0
+        ]
+       },
+       "secs": 2.0
+      }
+     ],
+     "present": [
+      "mary",
+      "mayor"
+     ]
+    }
+   ]
+  }
+ ]
+}
