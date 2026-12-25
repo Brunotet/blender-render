@@ -1,0 +1,394 @@
+{
+ "title": "Storm at the Lighthouse",
+ "voice": "bm_george",
+ "seed": 42,
+ "world": {
+  "terrain": "cliff_valley",
+  "seed": 7
+ },
+ "cast": [
+  {
+   "id": "tomas",
+   "hero": true,
+   "gender": "male",
+   "outfit": "elder",
+   "hair": "buzzed",
+   "hair_color": "grey",
+   "skin": "fair",
+   "beard": true,
+   "aura": "white",
+   "color": "brown",
+   "scale": 1.0,
+   "at": "cliff_top",
+   "face": "cliff_top"
+  },
+  {
+   "id": "sailors",
+   "crowd": 8,
+   "gender": "mixed",
+   "outfit": "casual",
+   "at": {
+    "at": [
+     0,
+     -200
+    ]
+   },
+   "spread": 10,
+   "formation": "line",
+   "palette": [
+    "blue",
+    "white"
+   ]
+  }
+ ],
+ "things": [
+  {
+   "id": "lighthouse",
+   "what": "tower",
+   "count": 1,
+   "at": "cliff_approach",
+   "spread": 0,
+   "height": 12
+  },
+  {
+   "id": "lamp",
+   "what": "lantern",
+   "count": 1,
+   "at": "cliff_top",
+   "spread": 0,
+   "height": 0.5
+  }
+ ],
+ "scenes": [
+  {
+   "time": "night",
+   "narration": "A storm hits the island at night.",
+   "beats": [
+    {
+     "shot": "aerial",
+     "focus": "cliff_top",
+     "side": "front",
+     "secs": 3,
+     "present": [
+      "lighthouse"
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "lighthouse",
+     "side": "right",
+     "secs": 2,
+     "present": [
+      "lighthouse"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "night",
+   "narration": "Tomas, the old lighthouse keeper, climbs the stairs of the tower while the wind howls.",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "tomas",
+     "side": "front",
+     "secs": 2,
+     "do": [
+      {
+       "who": "tomas",
+       "action": "climb",
+       "from": {
+        "at": "cliff_top",
+        "offset": [
+         0,
+         -5
+        ]
+       },
+       "to": {
+        "at": "cliff_top",
+        "offset": [
+         0,
+         0
+        ]
+       },
+       "secs": 2,
+       "energy": 1.2
+      }
+     ],
+     "present": [
+      "tomas"
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "tomas",
+     "side": "left",
+     "secs": 2,
+     "do": [
+      {
+       "who": "tomas",
+       "action": "shout",
+       "secs": 1,
+       "energy": 1.6
+      }
+     ],
+     "present": [
+      "tomas"
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "lighthouse",
+     "side": "right",
+     "secs": 2,
+     "present": [
+      "lighthouse"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "night",
+   "narration": "The great lamp has gone dark.",
+   "beats": [
+    {
+     "shot": "close",
+     "focus": "lamp",
+     "side": "front",
+     "secs": 2,
+     "present": [
+      "lamp"
+     ]
+    },
+    {
+     "shot": "wide",
+     "focus": "lighthouse",
+     "side": "right",
+     "secs": 2,
+     "present": [
+      "lighthouse"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "night",
+   "narration": "Far out at sea, a ship is lost in the waves.",
+   "beats": [
+    {
+     "shot": "aerial",
+     "focus": "sailors",
+     "side": "right",
+     "secs": 3,
+     "do": [
+      {
+       "who": "sailors",
+       "action": "idle",
+       "secs": 3
+      }
+     ],
+     "present": [
+      "sailors"
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "sailors",
+     "side": "front",
+     "secs": 2,
+     "do": [
+      {
+       "who": "sailors",
+       "action": "stagger",
+       "secs": 2
+      }
+     ],
+     "present": [
+      "sailors"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "night",
+   "narration": "Tomas lights the lamp with shaking hands.",
+   "beats": [
+    {
+     "shot": "close",
+     "focus": "tomas",
+     "side": "left",
+     "secs": 2,
+     "do": [
+      {
+       "who": "tomas",
+       "action": "cast",
+       "to": "lamp",
+       "secs": 1.5,
+       "energy": 1.8
+      }
+     ],
+     "present": [
+      "tomas",
+      "lamp"
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "lamp",
+     "side": "right",
+     "secs": 2,
+     "do": [
+      {
+       "who": "tomas",
+       "action": "cast",
+       "to": "lamp",
+       "secs": 1,
+       "energy": 1.8
+      }
+     ],
+     "present": [
+      "tomas",
+      "lamp"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "night",
+   "narration": "The beam sweeps over the water, and the ship turns toward safety.",
+   "beats": [
+    {
+     "shot": "low",
+     "focus": "lamp",
+     "side": "right",
+     "secs": 3,
+     "do": [
+      {
+       "who": "tomas",
+       "action": "cast",
+       "to": "lamp",
+       "secs": 2,
+       "energy": 1.4
+      }
+     ],
+     "aim": 0,
+     "present": [
+      "tomas",
+      "lamp"
+     ]
+    },
+    {
+     "shot": "aerial",
+     "focus": "sailors",
+     "side": "left",
+     "secs": 3,
+     "present": [
+      "sailors"
+     ]
+    },
+    {
+     "shot": "follow",
+     "focus": "sailors",
+     "side": "front",
+     "secs": 2,
+     "do": [
+      {
+       "who": "sailors",
+       "action": "run",
+       "from": {
+        "at": [
+         0,
+         -200
+        ]
+       },
+       "to": {
+        "at": "cliff_top",
+        "offset": [
+         0,
+         -30
+        ]
+       },
+       "secs": 2,
+       "energy": 1.2
+      }
+     ],
+     "present": [
+      "sailors"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "morning",
+   "narration": "In the morning, the sailors row to the shore and thank him.",
+   "beats": [
+    {
+     "shot": "wide",
+     "focus": "sailors",
+     "side": "front",
+     "secs": 3,
+     "do": [
+      {
+       "who": "sailors",
+       "action": "advance",
+       "from": {
+        "at": [
+         0,
+         -200
+        ]
+       },
+       "to": {
+        "at": "cliff_top",
+        "offset": [
+         0,
+         -30
+        ]
+       },
+       "secs": 3,
+       "energy": 1.0
+      }
+     ],
+     "present": [
+      "sailors"
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "sailors",
+     "side": "left",
+     "secs": 2,
+     "do": [
+      {
+       "who": "sailors",
+       "action": "say",
+       "to": "tomas",
+       "secs": 1,
+       "energy": 1.2
+      }
+     ],
+     "present": [
+      "sailors",
+      "tomas"
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "tomas",
+     "side": "right",
+     "secs": 2,
+     "do": [
+      {
+       "who": "tomas",
+       "action": "nod",
+       "secs": 1,
+       "energy": 0.8
+      }
+     ],
+     "present": [
+      "tomas"
+     ]
+    }
+   ]
+  }
+ ]
+}
