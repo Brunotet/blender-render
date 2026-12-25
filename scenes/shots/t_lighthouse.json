@@ -1,0 +1,2387 @@
+{
+ "fps": 24,
+ "voice": "bm_george",
+ "terrain": {
+  "seed": 7,
+  "kind": "cliff_valley"
+ },
+ "characters": [
+  {
+   "id": "tomas",
+   "model": "male",
+   "pos": [
+    0.0,
+    97.0
+   ],
+   "rot_z": 180.0,
+   "scale": 1.0,
+   "look": {
+    "outfit": "elder",
+    "hair": "buzzed",
+    "hair_color": "grey",
+    "skin": "fair",
+    "beard": true,
+    "tones": {
+     "main": "bone",
+     "second": "moss",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": "white"
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hide_shots": [
+    0,
+    1
+   ],
+   "hero": true
+  },
+  {
+   "id": "sailors_1",
+   "model": "male",
+   "pos": [
+    -10.0,
+    -200.0
+   ],
+   "rot_z": 42.17,
+   "scale": 1.046,
+   "look": {
+    "outfit": "casual",
+    "hair": "bald",
+    "hair_color": "black",
+    "skin": "pale",
+    "beard": false,
+    "tones": {
+     "main": "wine",
+     "second": "slate",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.8,
+     0.8,
+     0.78
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "quirk": 303297
+  },
+  {
+   "id": "sailors_2",
+   "model": "female",
+   "pos": [
+    -7.143,
+    -200.0
+   ],
+   "rot_z": -50.15,
+   "scale": 0.989,
+   "look": {
+    "outfit": "casual",
+    "hair": "buns",
+    "hair_color": "brown",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "bone",
+     "second": "moss",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.15,
+     0.3,
+     0.7
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "idle": "Idle_Talking_Loop",
+   "quirk": 833664
+  },
+  {
+   "id": "sailors_3",
+   "model": "male",
+   "pos": [
+    -4.286,
+    -200.0
+   ],
+   "rot_z": 178.91,
+   "scale": 1.027,
+   "look": {
+    "outfit": "casual",
+    "hair": "buzzed",
+    "hair_color": "ginger",
+    "skin": "brown",
+    "beard": false,
+    "tones": {
+     "main": "linen",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.8,
+     0.8,
+     0.78
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "quirk": 718859
+  },
+  {
+   "id": "sailors_4",
+   "model": "female",
+   "pos": [
+    -1.429,
+    -200.0
+   ],
+   "rot_z": -97.52,
+   "scale": 0.956,
+   "look": {
+    "outfit": "casual",
+    "hair": "buzzed_f",
+    "hair_color": "grey",
+    "skin": "deep",
+    "beard": false,
+    "tones": {
+     "main": "linen",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.15,
+     0.3,
+     0.7
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 490836
+  },
+  {
+   "id": "sailors_5",
+   "model": "male",
+   "pos": [
+    1.429,
+    -200.0
+   ],
+   "rot_z": -65.43,
+   "scale": 1.016,
+   "look": {
+    "outfit": "casual",
+    "hair": "long",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": true,
+    "tones": {
+     "main": "teal",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.15,
+     0.3,
+     0.7
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "quirk": 850836
+  },
+  {
+   "id": "sailors_6",
+   "model": "female",
+   "pos": [
+    4.286,
+    -200.0
+   ],
+   "rot_z": 19.09,
+   "scale": 0.98,
+   "look": {
+    "outfit": "casual",
+    "hair": "parted",
+    "hair_color": "grey",
+    "skin": "pale",
+    "beard": false,
+    "tones": {
+     "main": "linen",
+     "second": "wool",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.15,
+     0.3,
+     0.7
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "quirk": 372001
+  },
+  {
+   "id": "sailors_7",
+   "model": "male",
+   "pos": [
+    7.143,
+    -200.0
+   ],
+   "rot_z": 52.7,
+   "scale": 0.992,
+   "look": {
+    "outfit": "casual",
+    "hair": "buzzed",
+    "hair_color": "brown",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "wine",
+     "second": "slate",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.8,
+     0.8,
+     0.78
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "quirk": 656344
+  },
+  {
+   "id": "sailors_8",
+   "model": "female",
+   "pos": [
+    10.0,
+    -200.0
+   ],
+   "rot_z": -151.42,
+   "scale": 1.028,
+   "look": {
+    "outfit": "casual",
+    "hair": "buns",
+    "hair_color": "black",
+    "skin": "pale",
+    "beard": false,
+    "tones": {
+     "main": "clay",
+     "second": "ash",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.15,
+     0.3,
+     0.7
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 267315
+  }
+ ],
+ "props": [
+  {
+   "id": "lighthouse_0",
+   "asset": {
+    "kit": "modular-buildings",
+    "n": "building-sample-tower-c"
+   },
+   "pos": [
+    5.879,
+    113.575
+   ],
+   "rot_z": 96.4,
+   "height": 12.0,
+   "max_w": 10.35
+  },
+  {
+   "id": "lamp_0",
+   "asset": {
+    "kit": "fantasy-town-kit",
+    "n": "lantern"
+   },
+   "pos": [
+    4.104,
+    93.973
+   ],
+   "rot_z": 159.0,
+   "height": 0.5,
+   "max_w": 0.575
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    4.104,
+    93.973,
+    91.584
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.35
+   ],
+   "energy": 120,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "dur": 2.6,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      0.0,
+      97.0,
+      92.413
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 12.833,
+     "h": 11.165,
+     "lens": 30
+    },
+    "to": {
+     "az": 58.0,
+     "dist": 12.833,
+     "h": 11.165,
+     "lens": 30
+    }
+   },
+   "actions": [],
+   "narration": "A storm hits the island at night.",
+   "narration_span": 2
+  },
+  {
+   "dur": 2.0,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      5.879,
+      113.575,
+      92.117
+     ]
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 11.55,
+     "h": 1.94,
+     "lens": 28
+    },
+    "to": {
+     "az": -130.0,
+     "dist": 8.085,
+     "h": 1.94,
+     "lens": 28
+    }
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.17,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "tomas",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 4.5,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 220.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": [
+    {
+     "char": "tomas",
+     "clip": "Crouch_Fwd_Loop",
+     "at": 0.0,
+     "energy": 1.2,
+     "dur": 4.0,
+     "speed": 1.7,
+     "move": {
+      "place": [
+       0.0,
+       92.0
+      ],
+      "to": [
+       0.0,
+       96.692
+      ]
+     }
+    }
+   ],
+   "narration": "Tomas,"
+  },
+  {
+   "dur": 2.18,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "tomas",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 270.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 228.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.52,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "tomas",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 270.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 228.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "tomas",
+     "clip": "Idle_Rail_Call",
+     "at": 0.0,
+     "energy": 1.6,
+     "move": {
+      "place": [
+       0.0,
+       97.0
+      ],
+      "to": [
+       0.0,
+       97.0
+      ]
+     },
+     "dur": 1.0
+    }
+   ],
+   "narration": "the old lighthouse keeper,"
+  },
+  {
+   "dur": 4.67,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      5.879,
+      113.575,
+      92.117
+     ]
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 11.55,
+     "h": 1.94,
+     "lens": 28
+    },
+    "to": {
+     "az": -90.0,
+     "dist": 13.283,
+     "h": 15.44,
+     "lens": 28
+    }
+   },
+   "actions": [],
+   "narration": "climbs the stairs of the tower while the wind howls."
+  },
+  {
+   "dur": 2.0,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      4.104,
+      93.973,
+      92.384
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 15.889,
+     "h": 4.137,
+     "lens": 52
+    },
+    "to": {
+     "az": -40.0,
+     "dist": 11.122,
+     "h": 4.137,
+     "lens": 52
+    }
+   },
+   "actions": [],
+   "narration": "The great lamp has gone dark.",
+   "narration_span": 2
+  },
+  {
+   "dur": 2.0,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      5.879,
+      113.575,
+      92.117
+     ]
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 13.2,
+     "h": 3.406,
+     "lens": 32
+    },
+    "to": {
+     "az": -90.0,
+     "dist": 15.18,
+     "h": 16.906,
+     "lens": 32
+    }
+   },
+   "actions": []
+  },
+  {
+   "dur": 4.14,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      -1.429,
+      -200.0,
+      60.029
+     ]
+    },
+    "from": {
+     "az": -187.52,
+     "dist": 12.899,
+     "h": 25.293,
+     "lens": 30
+    },
+    "to": {
+     "az": -187.52,
+     "dist": 12.899,
+     "h": 5.611,
+     "lens": 30
+    }
+   },
+   "actions": [
+    {
+     "char": "sailors_1",
+     "clip": "Idle_Loop",
+     "at": 0.452,
+     "dur": 3.688,
+     "phase": 0.718,
+     "speed": 0.997
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Idle_Loop",
+     "at": 0.772,
+     "dur": 3.368,
+     "phase": 0.169,
+     "speed": 0.907
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Idle_Loop",
+     "at": 0.793,
+     "dur": 3.347,
+     "phase": 0.047,
+     "speed": 0.911
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Idle_Loop",
+     "at": 0.124,
+     "dur": 4.016,
+     "phase": 0.647,
+     "speed": 1.002
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Idle_Loop",
+     "at": 0.299,
+     "dur": 3.841,
+     "phase": 0.786,
+     "speed": 0.931
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Idle_Loop",
+     "at": 0.591,
+     "dur": 3.549,
+     "phase": 0.052,
+     "speed": 0.931
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Idle_Loop",
+     "at": 0.533,
+     "dur": 3.607,
+     "phase": 0.893,
+     "speed": 1.068
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Idle_Loop",
+     "at": 0.739,
+     "dur": 3.401,
+     "phase": 0.478,
+     "speed": 0.91
+    }
+   ],
+   "narration": "Far out at sea,"
+  },
+  {
+   "dur": 1.69,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      -1.429,
+      -200.0,
+      60.029
+     ]
+    },
+    "from": {
+     "az": -97.52,
+     "dist": 18.918,
+     "h": 4.767,
+     "lens": 44
+    },
+    "to": {
+     "az": -39.52,
+     "dist": 18.918,
+     "h": 4.767,
+     "lens": 44
+    }
+   },
+   "actions": [
+    {
+     "char": "sailors_1",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.452,
+     "dur": 2.918,
+     "phase": 0.718,
+     "speed": 0.997
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.772,
+     "dur": 2.598,
+     "phase": 0.169,
+     "speed": 0.907
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.793,
+     "dur": 2.577,
+     "phase": 0.047,
+     "speed": 0.911
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.124,
+     "dur": 3.246,
+     "phase": 0.647,
+     "speed": 1.002
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.299,
+     "dur": 3.071,
+     "phase": 0.786,
+     "speed": 0.931
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.591,
+     "dur": 2.779,
+     "phase": 0.052,
+     "speed": 0.931
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.533,
+     "dur": 2.837,
+     "phase": 0.893,
+     "speed": 1.068
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.739,
+     "dur": 2.631,
+     "phase": 0.478,
+     "speed": 0.91
+    }
+   ],
+   "narration": "a ship is lost in the waves."
+  },
+  {
+   "dur": 1.68,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "sailors_4",
+     "offset": [
+      0.0,
+      0.0,
+      0.315
+     ]
+    },
+    "from": {
+     "az": -135.52,
+     "dist": 3.226,
+     "h": 1.583,
+     "lens": 52
+    },
+    "to": {
+     "az": -175.52,
+     "dist": 2.581,
+     "h": 1.583,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": []
+  },
+  {
+   "dur": 3.35,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "tomas",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 143.59,
+     "dist": 3.375,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 103.59,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "tomas",
+     "clip": "Walk_Loop",
+     "at": 0.0,
+     "dur": 4.857,
+     "speed": 1.0,
+     "move": {
+      "to": [
+       4.104,
+       93.973
+      ]
+     }
+    }
+   ],
+   "narration": "Tomas lights the lamp with shaking hands.",
+   "narration_span": 2
+  },
+  {
+   "dur": 3.36,
+   "time": "night",
+   "camera": {
+    "target": {
+     "char": "tomas",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 91.59,
+     "dist": 4.5,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 131.59,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": [
+    {
+     "char": "tomas",
+     "clip": "Spell_Simple_Shoot",
+     "at": 1.507,
+     "energy": 1.8,
+     "dur": 1.5
+    }
+   ]
+  },
+  {
+   "dur": 2.0,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      4.104,
+      93.973,
+      92.384
+     ]
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 13.444,
+     "h": 3.388,
+     "lens": 44
+    },
+    "to": {
+     "az": -50.0,
+     "dist": 9.411,
+     "h": 3.388,
+     "lens": 44
+    }
+   },
+   "actions": [
+    {
+     "char": "tomas",
+     "clip": "Spell_Simple_Shoot",
+     "at": 0.0,
+     "energy": 1.8,
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "dur": 2.37,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      4.104,
+      93.973,
+      92.384
+     ]
+    },
+    "from": {
+     "az": -90.0,
+     "dist": 8.556,
+     "h": 1.437,
+     "lens": 28
+    },
+    "to": {
+     "az": -148.0,
+     "dist": 8.556,
+     "h": 1.437,
+     "lens": 28
+    }
+   },
+   "actions": [
+    {
+     "char": "tomas",
+     "clip": "Spell_Simple_Shoot",
+     "at": 0.0,
+     "energy": 1.4,
+     "dur": 1.58
+    }
+   ],
+   "narration": "The beam sweeps over the water, and the ship turns toward safety.",
+   "narration_span": 3
+  },
+  {
+   "dur": 2.37,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      4.286,
+      -200.0,
+      60.875
+     ]
+    },
+    "from": {
+     "az": 109.09,
+     "dist": 12.899,
+     "h": 11.222,
+     "lens": 30
+    },
+    "to": {
+     "az": 167.09,
+     "dist": 12.899,
+     "h": 11.222,
+     "lens": 30
+    }
+   },
+   "actions": []
+  },
+  {
+   "dur": 3.14,
+   "time": "night",
+   "camera": {
+    "target": {
+     "point": [
+      -2.411,
+      -185.914,
+      56.411
+     ]
+    },
+    "from": {
+     "az": 354.58,
+     "dist": 7.119,
+     "h": 1.837,
+     "lens": 38
+    },
+    "to": {
+     "az": 314.58,
+     "dist": 4.983,
+     "h": 1.837,
+     "lens": 38
+    }
+   },
+   "actions": [
+    {
+     "char": "sailors_1",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.452,
+     "dur": 1.991,
+     "speed": 1.333,
+     "move": {
+      "to": [
+       -16.042,
+       -188.49
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_1",
+     "clip": "Jog_Fwd_Loop",
+     "at": 2.443,
+     "energy": 1.2,
+     "dur": 0.009,
+     "speed": 1.333,
+     "move": {
+      "to": [
+       -16.059,
+       -188.43
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.772,
+     "move": {
+      "place": [
+       -6.385,
+       -201.446
+      ],
+      "to": [
+       -6.385,
+       -201.446
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.772,
+     "energy": 1.2,
+     "dur": 2.0,
+     "speed": 1.061,
+     "move": {
+      "to": [
+       -5.064,
+       -191.135
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.793,
+     "move": {
+      "place": [
+       -3.788,
+       -202.554
+      ],
+      "to": [
+       -3.788,
+       -202.554
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.793,
+     "energy": 1.2,
+     "dur": 2.0,
+     "speed": 1.043,
+     "move": {
+      "to": [
+       -2.823,
+       -192.379
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.124,
+     "move": {
+      "place": [
+       -1.114,
+       -203.507
+      ],
+      "to": [
+       -1.114,
+       -203.507
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.124,
+     "energy": 1.2,
+     "dur": 2.0,
+     "speed": 1.612,
+     "move": {
+      "to": [
+       -0.77,
+       -187.717
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.299,
+     "move": {
+      "place": [
+       1.661,
+       -205.042
+      ],
+      "to": [
+       1.661,
+       -205.042
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.299,
+     "energy": 1.2,
+     "dur": 2.0,
+     "speed": 1.463,
+     "move": {
+      "to": [
+       1.209,
+       -190.714
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.591,
+     "move": {
+      "place": [
+       4.546,
+       -206.203
+      ],
+      "to": [
+       4.546,
+       -206.203
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.591,
+     "energy": 1.2,
+     "dur": 2.0,
+     "speed": 1.215,
+     "move": {
+      "to": [
+       3.37,
+       -194.358
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.533,
+     "move": {
+      "place": [
+       7.517,
+       -206.908
+      ],
+      "to": [
+       7.517,
+       -206.908
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.533,
+     "energy": 1.2,
+     "dur": 2.0,
+     "speed": 1.264,
+     "move": {
+      "to": [
+       5.142,
+       -194.752
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.739,
+     "move": {
+      "place": [
+       10.624,
+       -207.564
+      ],
+      "to": [
+       10.624,
+       -207.564
+      ]
+     },
+     "phase": 0.478
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.739,
+     "energy": 1.2,
+     "dur": 2.0,
+     "speed": 1.089,
+     "move": {
+      "to": [
+       7.828,
+       -197.267
+      ]
+     },
+     "phase": 0.478
+    }
+   ]
+  },
+  {
+   "dur": 3.0,
+   "time": "morning",
+   "camera": {
+    "target": {
+     "point": [
+      -0.507,
+      -191.449,
+      57.153
+     ]
+    },
+    "from": {
+     "az": -179.87,
+     "dist": 6.532,
+     "h": 1.685,
+     "lens": 32
+    },
+    "to": {
+     "az": -179.87,
+     "dist": 7.512,
+     "h": 8.366,
+     "lens": 32
+    }
+   },
+   "actions": [
+    {
+     "char": "sailors_1",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.452,
+     "move": {
+      "place": [
+       -15.839,
+       -197.124
+      ],
+      "to": [
+       -15.839,
+       -197.124
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_1",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.452,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       -17.047,
+       -184.97
+      ],
+      "to": [
+       -16.896,
+       -191.874
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.772,
+     "move": {
+      "place": [
+       -3.079,
+       -196.212
+      ],
+      "to": [
+       -3.079,
+       -196.212
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.772,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       -4.268,
+       -184.921
+      ],
+      "to": [
+       -2.703,
+       -190.87
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.793,
+     "move": {
+      "place": [
+       -1.222,
+       -196.516
+      ],
+      "to": [
+       -1.222,
+       -196.516
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.793,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       -2.215,
+       -185.969
+      ],
+      "to": [
+       -1.074,
+       -191.163
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.124,
+     "move": {
+      "place": [
+       0.1,
+       -196.749
+      ],
+      "to": [
+       0.1,
+       -196.749
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.124,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       -0.751,
+       -186.851
+      ],
+      "to": [
+       0.088,
+       -191.394
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.299,
+     "move": {
+      "place": [
+       1.882,
+       -197.721
+      ],
+      "to": [
+       1.882,
+       -197.721
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.299,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       1.136,
+       -188.391
+      ],
+      "to": [
+       1.66,
+       -192.37
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.591,
+     "move": {
+      "place": [
+       3.58,
+       -198.457
+      ],
+      "to": [
+       3.58,
+       -198.457
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.591,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       2.9,
+       -189.625
+      ],
+      "to": [
+       3.078,
+       -193.126
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.533,
+     "move": {
+      "place": [
+       4.98,
+       -198.952
+      ],
+      "to": [
+       4.98,
+       -198.952
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.533,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       4.322,
+       -190.558
+      ],
+      "to": [
+       4.216,
+       -193.652
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.739,
+     "move": {
+      "place": [
+       6.93,
+       -199.495
+      ],
+      "to": [
+       6.93,
+       -199.495
+      ]
+     },
+     "phase": 0.478
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.739,
+     "energy": 1.0,
+     "dur": 1.286,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       6.259,
+       -191.487
+      ],
+      "to": [
+       5.764,
+       -194.268
+      ]
+     },
+     "phase": 0.478
+    }
+   ],
+   "narration": "In the morning,"
+  },
+  {
+   "dur": 183.14,
+   "time": "morning",
+   "camera": {
+    "target": {
+     "point": [
+      2.527,
+      11.527,
+      1.425
+     ]
+    },
+    "from": {
+     "az": -84.13,
+     "dist": 249.265,
+     "h": 62.815,
+     "lens": 44
+    },
+    "to": {
+     "az": -84.13,
+     "dist": 398.825,
+     "h": 62.815,
+     "lens": 44
+    }
+   },
+   "actions": [
+    {
+     "char": "sailors_1",
+     "clip": "Crouch_Fwd_Loop",
+     "at": 0.452,
+     "dur": 461.548,
+     "speed": 0.997,
+     "move": {
+      "to": [
+       -44.115,
+       124.323
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Walk_Loop",
+     "at": 0.772,
+     "dur": 74.393,
+     "speed": 0.907,
+     "move": {
+      "to": [
+       4.01,
+       -120.312
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Walk_Loop",
+     "at": 75.165,
+     "dur": 11.906,
+     "speed": 0.907,
+     "move": {
+      "to": [
+       12.031,
+       -112.292
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Walk_Loop",
+     "at": 87.071,
+     "dur": 9.413,
+     "speed": 0.907,
+     "move": {
+      "to": [
+       16.042,
+       -104.271
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_2",
+     "clip": "Walk_Loop",
+     "at": 96.484,
+     "dur": 179.901,
+     "speed": 0.907,
+     "move": {
+      "to": [
+       1.722,
+       66.526
+      ]
+     },
+     "phase": 0.169
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Walk_Loop",
+     "at": 0.793,
+     "dur": 40.534,
+     "speed": 0.911,
+     "move": {
+      "to": [
+       0.0,
+       -152.396
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Walk_Loop",
+     "at": 41.327,
+     "dur": 38.645,
+     "speed": 0.911,
+     "move": {
+      "to": [
+       8.021,
+       -116.302
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Walk_Loop",
+     "at": 79.972,
+     "dur": 11.856,
+     "speed": 0.911,
+     "move": {
+      "to": [
+       16.042,
+       -108.281
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Walk_Loop",
+     "at": 91.827,
+     "dur": 156.192,
+     "speed": 0.911,
+     "move": {
+      "to": [
+       2.582,
+       40.552
+      ]
+     },
+     "phase": 0.047
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Walk_Loop",
+     "at": 0.124,
+     "dur": 37.085,
+     "speed": 1.002,
+     "move": {
+      "to": [
+       0.0,
+       -152.396
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Walk_Loop",
+     "at": 37.209,
+     "dur": 35.161,
+     "speed": 1.002,
+     "move": {
+      "to": [
+       8.021,
+       -116.302
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Walk_Loop",
+     "at": 72.37,
+     "dur": 10.787,
+     "speed": 1.002,
+     "move": {
+      "to": [
+       16.042,
+       -108.281
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Walk_Loop",
+     "at": 83.157,
+     "dur": 119.951,
+     "speed": 1.002,
+     "move": {
+      "to": [
+       3.146,
+       17.196
+      ]
+     },
+     "phase": 0.647
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Walk_Loop",
+     "at": 0.299,
+     "dur": 40.943,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       0.0,
+       -152.396
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Walk_Loop",
+     "at": 41.242,
+     "dur": 37.838,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       8.021,
+       -116.302
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Walk_Loop",
+     "at": 79.08,
+     "dur": 11.608,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       16.042,
+       -108.281
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Walk_Loop",
+     "at": 90.688,
+     "dur": 106.963,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       4.098,
+       -4.444
+      ]
+     },
+     "phase": 0.786
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Walk_Loop",
+     "at": 0.591,
+     "dur": 33.606,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       0.0,
+       -160.417
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Walk_Loop",
+     "at": 34.197,
+     "dur": 41.227,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       4.01,
+       -120.312
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Walk_Loop",
+     "at": 75.425,
+     "dur": 11.603,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       12.031,
+       -112.292
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Walk_Loop",
+     "at": 87.028,
+     "dur": 9.173,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       16.042,
+       -104.271
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Walk_Loop",
+     "at": 96.201,
+     "dur": 83.045,
+     "speed": 0.931,
+     "move": {
+      "to": [
+       4.989,
+       -23.841
+      ]
+     },
+     "phase": 0.052
+    },
+    {
+     "char": "sailors_6",
+     "clip": "Idle_Talking_Loop",
+     "at": 179.246,
+     "energy": 1.2,
+     "dur": 370.184,
+     "phase": 0.052,
+     "speed": 0.931
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Walk_Loop",
+     "at": 0.533,
+     "dur": 26.337,
+     "speed": 1.068,
+     "move": {
+      "to": [
+       0.0,
+       -164.427
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Walk_Loop",
+     "at": 26.87,
+     "dur": 10.731,
+     "speed": 1.068,
+     "move": {
+      "to": [
+       0.0,
+       -152.396
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Walk_Loop",
+     "at": 37.601,
+     "dur": 32.979,
+     "speed": 1.068,
+     "move": {
+      "to": [
+       8.021,
+       -116.302
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Walk_Loop",
+     "at": 70.58,
+     "dur": 10.117,
+     "speed": 1.068,
+     "move": {
+      "to": [
+       16.042,
+       -108.281
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Walk_Loop",
+     "at": 80.697,
+     "dur": 60.547,
+     "speed": 1.068,
+     "move": {
+      "to": [
+       5.708,
+       -41.19
+      ]
+     },
+     "phase": 0.893
+    },
+    {
+     "char": "sailors_7",
+     "clip": "Idle_Talking_Loop",
+     "at": 141.244,
+     "energy": 1.2,
+     "dur": 408.186,
+     "phase": 0.893,
+     "speed": 1.068
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Walk_Loop",
+     "at": 0.739,
+     "dur": 27.688,
+     "speed": 0.91,
+     "move": {
+      "to": [
+       0.0,
+       -168.437
+      ]
+     },
+     "phase": 0.478
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Walk_Loop",
+     "at": 28.427,
+     "dur": 16.782,
+     "speed": 0.91,
+     "move": {
+      "to": [
+       0.0,
+       -152.396
+      ]
+     },
+     "phase": 0.478
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Walk_Loop",
+     "at": 45.209,
+     "dur": 38.682,
+     "speed": 0.91,
+     "move": {
+      "to": [
+       8.021,
+       -116.302
+      ]
+     },
+     "phase": 0.478
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Walk_Loop",
+     "at": 83.891,
+     "dur": 11.867,
+     "speed": 0.91,
+     "move": {
+      "to": [
+       16.042,
+       -108.281
+      ]
+     },
+     "phase": 0.478
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Walk_Loop",
+     "at": 95.758,
+     "dur": 54.587,
+     "speed": 0.91,
+     "move": {
+      "to": [
+       6.797,
+       -56.929
+      ]
+     },
+     "phase": 0.478
+    },
+    {
+     "char": "sailors_8",
+     "clip": "Idle_Talking_Loop",
+     "at": 150.345,
+     "energy": 1.2,
+     "dur": 399.085,
+     "phase": 0.478,
+     "speed": 0.91
+    }
+   ],
+   "narration": "the sailors row to the shore"
+  },
+  {
+   "dur": 183.15,
+   "time": "morning",
+   "camera": {
+    "target": {
+     "char": "sailors_1",
+     "offset": [
+      0.0,
+      0.0,
+      0.345
+     ]
+    },
+    "from": {
+     "az": -58.53,
+     "dist": 3.728,
+     "h": 1.732,
+     "lens": 49.4
+    },
+    "to": {
+     "az": -58.53,
+     "dist": 2.824,
+     "h": 1.732,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "sailors_2",
+     "clip": "Idle_Talking_Loop",
+     "at": 93.245,
+     "energy": 1.2,
+     "dur": 273.045,
+     "phase": 0.169,
+     "speed": 0.907
+    },
+    {
+     "char": "sailors_3",
+     "clip": "Idle_Talking_Loop",
+     "at": 64.879,
+     "energy": 1.2,
+     "dur": 301.411,
+     "phase": 0.047,
+     "speed": 0.911
+    },
+    {
+     "char": "sailors_4",
+     "clip": "Idle_Talking_Loop",
+     "at": 19.968,
+     "energy": 1.2,
+     "dur": 346.322,
+     "phase": 0.647,
+     "speed": 1.002
+    },
+    {
+     "char": "sailors_5",
+     "clip": "Idle_Talking_Loop",
+     "at": 14.511,
+     "energy": 1.2,
+     "dur": 351.779,
+     "phase": 0.786,
+     "speed": 0.931
+    }
+   ]
+  },
+  {
+   "dur": 183.14,
+   "time": "morning",
+   "camera": {
+    "target": {
+     "char": "sailors_1",
+     "offset": [
+      0.0,
+      0.0,
+      0.157
+     ]
+    },
+    "from": {
+     "az": 69.47,
+     "dist": 3.389,
+     "h": 1.6,
+     "lens": 45
+    },
+    "to": {
+     "az": 27.47,
+     "dist": 3.389,
+     "h": 1.6,
+     "lens": 45
+    },
+    "frame": "waist"
+   },
+   "actions": [
+    {
+     "char": "sailors_1",
+     "clip": "Crouch_Fwd_Loop",
+     "at": 95.71,
+     "dur": 8.248,
+     "speed": 0.997,
+     "move": {
+      "to": [
+       -40.104,
+       128.333
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_1",
+     "clip": "Crouch_Fwd_Loop",
+     "at": 103.959,
+     "dur": 13.042,
+     "speed": 0.997,
+     "move": {
+      "to": [
+       -32.083,
+       132.344
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_1",
+     "clip": "Crouch_Fwd_Loop",
+     "at": 117.0,
+     "dur": 64.791,
+     "speed": 0.997,
+     "move": {
+      "to": [
+       -8.826,
+       94.345
+      ]
+     },
+     "phase": 0.718
+    },
+    {
+     "char": "sailors_1",
+     "clip": "Idle_Talking_Loop",
+     "at": 181.791,
+     "energy": 1.2,
+     "dur": 1.349,
+     "phase": 0.718,
+     "speed": 0.997
+    }
+   ]
+  },
+  {
+   "dur": 2.29,
+   "time": "morning",
+   "camera": {
+    "target": {
+     "char": "tomas",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": -36.41,
+     "dist": 3.564,
+     "h": 1.656,
+     "lens": 49.4
+    },
+    "to": {
+     "az": -36.41,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "tomas",
+     "clip": "Yes",
+     "at": 0.0,
+     "energy": 0.8,
+     "dur": 1.0
+    }
+   ],
+   "narration": "and thank him."
+  }
+ ],
+ "title": "Storm at the Lighthouse",
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93"
+ }
+}
