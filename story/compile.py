@@ -811,6 +811,16 @@ class Compiler(Stage):
                             continue
                         wclip = "Walk_Loop" if lim <= self.WALK_LIM else "Crouch_Fwd_Loop"
                         ws = max(V.SPEED_RANGE[0], min(V.SPEED_RANGE[1], float(a.get("speed", 1.0)) * ch["vary"]))
+                        wantw = a.get("secs")                                  # the walk to the place of the action is a journey like any other: it may not outlast the beat
+                        budw = max(V.PACE_BUDGET_X * float(wantw), V.PACE_BUDGET_MIN) if wantw else V.PACE_BUDGET_NONE
+                        if beat.get("_cap"):
+                            budw = min(budw, max(1.2, float(beat["_cap"]) - 0.35 - float(act.get("at", 0.0))))
+                        distw = self._plen(start, route)
+                        if distw / (V.LOCO[wclip] * V.SPEED_RANGE[1]) > budw:          # too far for the story: show the first part, then cut to the arrival
+                            capw = V.LOCO[wclip] * V.SPEED_RANGE[1] * budw
+                            self.warn(f"{actx}: the walk to the place is {distw:.0f} m; showing {capw:.0f} m ({budw:.0f} s), then cutting to the arrival")
+                            ch["_jump"] = tuple(route[-1])
+                            route = self._trim(start, route, capw)
                         wact = dict(char=cid, clip=wclip, at=act["at"])
                         if "move" in act:
                             wact["move"] = act.pop("move")
@@ -1462,6 +1472,8 @@ class Compiler(Stage):
         """Warn about stretches where nobody speaks for too long (after the squeezing above there is nothing left to do automatically)."""
         t, last_end, last = 0.0, None, None
         for s in shots:
+            if s["dur"] > V.MAX_SHOT:
+                self.err(f"a single beat runs {s['dur']:.0f} s (limit {V.MAX_SHOT:.0f} s): an action's journey was not cut to the story's time budget")
             if s["sp"]:
                 if last_end is not None and t + 0.2 + s.get("ndelay", 0.0) - last_end > V.DEAD_WARN:
                     self.warn(f"dead air: {t + 0.2 + s.get('ndelay', 0.0) - last_end:.1f} s of silence before \"{s['sp'][:40]}\" (after \"{last[:30]}\")")

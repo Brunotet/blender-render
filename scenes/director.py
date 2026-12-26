@@ -7,6 +7,7 @@ import difflib, json, math, os, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import motion
 GLB = os.path.join(HERE, "..", "assets", "ual", "Animation Library[Standard]", "Godot", "AnimationLibrary_Godot_Standard.glb")
 CROSSFADE = 6  # frames of overlapping blend between clips (no pops)
 DEFAULT_SHOTS = os.path.join(HERE, "shots", "demo.json")
@@ -342,7 +343,7 @@ def build(bpy, fps):
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
 
-    # ---- character motion: walk (linear, turn-in-place) and fall (ballistic + tumble, slides down terrain) -----------
+    # ---- character motion: eased walks along rounded routes (motion.py) and falls (ballistic + tumble, slides down terrain) -----------
     ridden = {r["char"] for r in spec.get("rides", [])}
     free = []                                              # frame ranges where facing/ground rules are suspended (falls, hard cuts)
     for cid, ch in chars.items():
@@ -351,46 +352,15 @@ def build(bpy, fps):
         cfg = ch["cfg"]
         px, py, pz = (list(cfg.get("pos", [0, 0, 0])) + [0.0, 0.0, 0.0])[:3]
         lift = cfg.get("lift", 0.0)
-        yaw0 = math.radians(cfg.get("rot_z", 0))
-        pts = [(0.0, px, py, yaw0)]
-        falls = []
-        for (ta, tb, mv) in moves[cid]:
-            _, x0, y0, yw0 = pts[-1]
-            if ta > pts[-1][0]:
-                pts.append((ta, x0, y0, yw0))
-            if "place" in mv:                                   # hard cut: appear at a new spot (and heading) at the start of this action
-                x0, y0 = mv["place"][:2]
-                free.append([max(1, int(round(ta * fps))), int(round(ta * fps)) + 6])     # a cut is not a speed: qa skips its neighbourhood
-                if "yaw" in mv:
-                    yw0 = math.radians(mv["yaw"])
-                pts.append((ta, x0, y0, yw0))
-            tx, ty = (mv.get("to") or mv.get("place") or [x0, y0])[:2]
-            dx, dy = tx - x0, ty - y0
-            if mv.get("mode", "walk") == "fall":
-                falls.append((ta, tb, x0, y0, tx, ty, max(1, round(mv.get("turns", 1.0)))))   # whole turns only: a tumble must end upright, never upside-down
-                pts.append((tb, tx, ty, yw0))
-                continue
-            if "face_at" in mv:                                # turn on the spot to look at a point (nobody walks backwards)
-                yw1 = math.atan2(mv["face_at"][0] - tx, -(mv["face_at"][1] - ty))
-            else:
-                yw1 = math.atan2(dx, -dy) if (mv.get("face", True) and math.hypot(dx, dy) > 1e-3) else yw0
-            while yw1 - yw0 > math.pi: yw1 -= 2 * math.pi
-            while yw1 - yw0 < -math.pi: yw1 += 2 * math.pi
-            turn = min(0.4, 0.3 * (tb - ta)) if abs(yw1 - yw0) > 0.05 else 0.0
-            if turn:
-                nofacing.append([int(ta * fps), int((ta + turn) * fps) + 5])
-            pts.append((ta + turn + 1e-6, x0, y0, yw1))
-            pts.append((tb, tx, ty, yw1))
+        trk = motion.build((px, py, math.radians(cfg.get("rot_z", 0))), moves[cid])
+        for ta in trk.places:                                   # a cut is not a speed: qa skips its neighbourhood
+            free.append([max(1, int(round(ta * fps))), int(round(ta * fps)) + 6])
+        for (ta, tb) in trk.turns:                              # turning on the spot / settling the heading: facing and travel differ for a moment
+            nofacing.append([int(ta * fps), int(tb * fps) + 5])
+        falls = trk.falls
         for f in range(1, n_frames + 1):
             t = (f - 1) / fps
-            x, y, yw = pts[-1][1:]
-            for i in range(len(pts) - 1):
-                if pts[i][0] <= t < pts[i + 1][0]:
-                    a_, b_ = pts[i], pts[i + 1]
-                    k = (t - a_[0]) / max(b_[0] - a_[0], 1e-9)
-                    turning = abs(b_[1] - a_[1]) + abs(b_[2] - a_[2]) < 1e-6
-                    x, y, yw = lerp(a_[1], b_[1], k), lerp(a_[2], b_[2], k), lerp(a_[3], b_[3], smooth(k) if turning else k)
-                    break
+            x, y, yw = trk.sample(t)
             if T is not None:                                  # stand on the highest ground under the footprint: the uphill foot must not sink into a slope
                 fx, fy, lx, ly = math.sin(yw), -math.cos(yw), math.cos(yw), math.sin(yw)
                 z = max(G(x, y), G(x + 0.35 * fx, y + 0.35 * fy), G(x - 0.35 * fx, y - 0.35 * fy), G(x + 0.18 * lx, y + 0.18 * ly), G(x - 0.18 * lx, y - 0.18 * ly)) + lift

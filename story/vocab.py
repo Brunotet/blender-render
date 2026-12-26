@@ -69,6 +69,7 @@ PACE_BUDGET_X, PACE_BUDGET_MIN, PACE_BUDGET_NONE, PACE_FREE = 2.0, 3.0, 14.0, 12
 # dead air: the voice must never wait long for the picture. In a narrated scene a beat is no longer than its own sentence plus DEAD_TAIL seconds; beats without a sentence last
 # SILENT_BEAT s; a beat is never squeezed below MIN_BEAT. One sentence under several beats gets spoken-time + SPAN_EXTRA, shared out between them.
 DEAD_TAIL, SILENT_BEAT, MIN_BEAT, SPAN_EXTRA, DEAD_WARN = 2.25, 2.0, 1.6, 2.9, 4.5
+MAX_SHOT = 60.0          # a single beat longer than this is a compiler bug (a journey that was not budgeted), never a story: hard fail
 TIGHT_KEEP = r"^(fall|tumble|plunge|slip|trip|collapse|climb|jump|leap)"    # actions whose own length is physics, never squeezed
 
 # ---- colours (mannequin base colour). Named or hex. ----
