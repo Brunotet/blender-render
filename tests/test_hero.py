@@ -175,6 +175,10 @@ far = story_of([dict(shot="wide", focus="nunez", secs=2.0, present=["nunez"],
 fd = sum(x["dur"] for x in far["shots"])
 check("a 70 m walk in a 2 s beat is not fast-forwarded and does not take half a minute", fd <= 12.0 and not [a for sh in far["shots"] for a in sh["actions"] if a["clip"] == "Walk_Loop" and a.get("speed", 1) > 1.31], f"{fd:.1f}s")
 check("the long journey is a jog (a natural gait), then a cut to the arrival", any(a["clip"] == "Jog_Fwd_Loop" for sh in far["shots"] for a in sh["actions"]))
+away = story_of([dict(shot="wide", focus="nunez", secs=3.0, present=["nunez"], do=[dict(who="nunez", action="talk", to={"at": "valley_floor", "offset": [0, -250]}, secs=3.0)]),
+                 dict(shot="medium", focus="nunez", secs=3.0, do=[dict(who="nunez", action="gasp", to={"at": "valley_floor", "offset": [200, -250]}, secs=3.0)])], narration="He speaks. He gasps.")
+ad = [sh["dur"] for sh in away["shots"]]
+check("a far walk to the place of an action done on the spot (talk, gasp) is budgeted like any journey: no shot runs for minutes", max(ad) < 15.0 and sum(ad) < 40.0, f"max {max(ad):.0f}s total {sum(ad):.0f}s")
 near = story_of([dict(shot="medium", focus="nunez", secs=2.5, present=["nunez"],
                       do=[dict(who="nunez", action="walk", **{"from": {"at": "valley_floor", "offset": [0, 0]}}, to={"at": "valley_floor", "offset": [0, 3]}, secs=2.5)])])
 check("a short walk stays a walk", [a["clip"] for sh in near["shots"] for a in sh["actions"]][:1] == ["Walk_Loop"])
@@ -382,8 +386,9 @@ bi = posebake.compose([], 4, dict(clip=_P(), speed=1.0, phase=0.3))[0][('pose.bo
 check("the idle base also takes a phase", abs(bi - 3.0) < 1e-6, str(bi))
 
 import subprocess
-if subprocess.run([sys.executable, os.path.join(HERE, "test_audio.py")]).returncode:
-    fails.append("test_audio")
+for _t in ("test_motion.py", "test_audio.py"):
+    if subprocess.run([sys.executable, os.path.join(HERE, _t)]).returncode:
+        fails.append(_t[:-3])
 
 print("ALL PASS" if not fails else f"FAILED: {fails}")
 sys.exit(1 if fails else 0)
