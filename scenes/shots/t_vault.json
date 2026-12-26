@@ -1,0 +1,817 @@
+{
+ "fps": 24,
+ "voice": "bm_george",
+ "terrain": {
+  "seed": 7,
+  "kind": "flat"
+ },
+ "characters": [
+  {
+   "id": "rin",
+   "model": "female",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "rot_z": 180.0,
+   "scale": 1.0,
+   "look": {
+    "outfit": "explorer",
+    "hair": "long",
+    "hair_color": "black",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "bone",
+     "second": "moss",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.32,
+     0.2,
+     0.1
+    ]
+   },
+   "hero": true
+  }
+ ],
+ "props": [
+  {
+   "id": "stone_door_0",
+   "asset": {
+    "kit": "city-kit-suburban",
+    "n": "building-type-g"
+   },
+   "pos": [
+    5.879,
+    -0.425
+   ],
+   "rot_z": 281.7,
+   "height": 3.0,
+   "max_w": 6.133
+  },
+  {
+   "id": "runes_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeD"
+   },
+   "pos": [
+    2.233,
+    -0.575
+   ],
+   "rot_z": 97.0,
+   "height": 0.5,
+   "max_w": 0.805,
+   "soft": true
+  },
+  {
+   "id": "pedestal_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "stone_largeA"
+   },
+   "pos": [
+    7.635,
+    3.424
+   ],
+   "rot_z": 279.3,
+   "height": 1.5,
+   "max_w": 2.415,
+   "soft": true
+  },
+  {
+   "id": "blue_crystal_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "rock_largeC"
+   },
+   "pos": [
+    9.394,
+    4.265
+   ],
+   "rot_z": 75.2,
+   "height": 0.5,
+   "max_w": 0.805,
+   "soft": true
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    5.879,
+    -0.425,
+    1.022
+   ],
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "energy": 260,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "dur": 2.5,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin"
+    },
+    "from": {
+     "az": 85.86,
+     "dist": 7.2,
+     "h": 1.62,
+     "lens": 32
+    },
+    "to": {
+     "az": 85.86,
+     "dist": 11.52,
+     "h": 1.62,
+     "lens": 32
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.0,
+     "dur": 1.415,
+     "speed": 0.85,
+     "move": {
+      "to": [
+       5.879,
+       -0.425
+      ]
+     }
+    }
+   ],
+   "narration": "In the burning desert,"
+  },
+  {
+   "dur": 6.87,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      5.879,
+      -0.425,
+      1.139
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 8.556,
+     "h": 1.437,
+     "lens": 28
+    },
+    "to": {
+     "az": -40.0,
+     "dist": 5.989,
+     "h": 1.437,
+     "lens": 28
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.0,
+     "dur": 0.876,
+     "speed": 0.85,
+     "move": {
+      "to": [
+       2.233,
+       -0.575
+      ]
+     }
+    }
+   ],
+   "narration": "a scavenger named Rin finds a buried stone door covered in glowing runes."
+  },
+  {
+   "dur": 2.66,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": -177.65,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 40.6
+    },
+    "to": {
+     "az": -177.65,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Push_Loop",
+     "at": 0.0,
+     "dur": 0.5,
+     "speed": 1.0,
+     "move": {
+      "place": [
+       5.879,
+       -0.425
+      ],
+      "to": [
+       5.879,
+       -0.425
+      ]
+     }
+    }
+   ],
+   "narration": "She brushes away the sand"
+  },
+  {
+   "dur": 2.67,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": -87.65,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": -87.65,
+     "dist": 5.22,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Walk_Loop",
+     "at": 0.0,
+     "dur": 3.476,
+     "speed": 1.0,
+     "move": {
+      "to": [
+       2.233,
+       -0.575
+      ]
+     }
+    }
+   ],
+   "narration": "and presses her palm on the runes,"
+  },
+  {
+   "dur": 2.66,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": -177.65,
+     "dist": 3.564,
+     "h": 1.656,
+     "lens": 49.4
+    },
+    "to": {
+     "az": -177.65,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Interact",
+     "at": 0.806,
+     "dur": 1.5
+    }
+   ]
+  },
+  {
+   "dur": 3.95,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      5.879,
+      -0.425,
+      1.139
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 8.556,
+     "h": 1.437,
+     "lens": 28
+    },
+    "to": {
+     "az": 0.0,
+     "dist": 9.839,
+     "h": 11.437,
+     "lens": 28
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Push_Loop",
+     "at": 0.0,
+     "dur": 3.6,
+     "speed": 1.7,
+     "move": {
+      "to": [
+       5.29,
+       -0.449
+      ]
+     }
+    }
+   ],
+   "narration": "and the door grinds open."
+  },
+  {
+   "dur": 2.0,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      7.635,
+      3.424,
+      1.151
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 9.167,
+     "h": 7.975,
+     "lens": 30
+    },
+    "to": {
+     "az": 0.0,
+     "dist": 14.667,
+     "h": 7.975,
+     "lens": 30
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.0,
+     "dur": 1.016,
+     "speed": 0.85,
+     "move": {
+      "place": [
+       5.879,
+       -0.425
+      ],
+      "to": [
+       7.635,
+       3.424
+      ]
+     }
+    }
+   ],
+   "narration": "Inside,"
+  },
+  {
+   "dur": 1.79,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 205.53,
+     "dist": 4.5,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 245.53,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Walk_Loop",
+     "at": 0.0,
+     "dur": 2.321,
+     "speed": 0.8,
+     "move": {
+      "to": [
+       9.394,
+       4.265
+      ]
+     }
+    }
+   ],
+   "narration": "a blue crystal glows on a pedestal."
+  },
+  {
+   "dur": 1.8,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 115.53,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 73.53,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.29,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 115.53,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 73.53,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "PickUp_Table",
+     "at": 0.0,
+     "dur": 1.5
+    }
+   ],
+   "narration": "Rin walks in slowly and lifts the crystal."
+  },
+  {
+   "dur": 2.29,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 25.53,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 67.53,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.21,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin"
+    },
+    "from": {
+     "az": -64.47,
+     "dist": 4.32,
+     "h": 0.27,
+     "lens": 28
+    },
+    "to": {
+     "az": -64.47,
+     "dist": 4.968,
+     "h": 2.07,
+     "lens": 28
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Zombie_Walk_Fwd_Loop",
+     "at": 0.0,
+     "dur": 2.0,
+     "speed": 1.026,
+     "move": {
+      "to": [
+       7.635,
+       3.424
+      ]
+     }
+    }
+   ],
+   "narration": "The ground shakes and the ceiling begins to collapse."
+  },
+  {
+   "dur": 2.22,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": -102.47,
+     "dist": 3.375,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": -142.47,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.37,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin"
+    },
+    "from": {
+     "az": 155.49,
+     "dist": 4.68,
+     "h": 1.62,
+     "lens": 38
+    },
+    "to": {
+     "az": 115.49,
+     "dist": 3.276,
+     "h": 1.62,
+     "lens": 38
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.0,
+     "dur": 1.439,
+     "speed": 0.6,
+     "move": {
+      "to": [
+       5.879,
+       -0.425
+      ]
+     }
+    }
+   ],
+   "narration": "Rin runs out of the vault as the dust fills the air,"
+  },
+  {
+   "dur": 2.36,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 13.49,
+     "dist": 4.5,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 53.49,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 0.7,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin"
+    },
+    "from": {
+     "az": -94.14,
+     "dist": 5.5,
+     "h": 1.8,
+     "lens": 36
+    },
+    "to": {
+     "az": -108.14,
+     "dist": 6.325,
+     "h": 1.8,
+     "lens": 36
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Jump_Loop",
+     "at": 0.0,
+     "dur": 1.0,
+     "move": {
+      "to": [
+       0.0,
+       0.0
+      ],
+      "mode": "fall",
+      "turns": 1.0
+     }
+    }
+   ],
+   "narration": "and falls to her knees in the sand,"
+  },
+  {
+   "dur": 2.47,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin"
+    },
+    "from": {
+     "az": -56.14,
+     "dist": 5.04,
+     "h": 3.24,
+     "lens": 38
+    },
+    "to": {
+     "az": -56.14,
+     "dist": 5.04,
+     "h": 0.72,
+     "lens": 38
+    }
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Jump_Land",
+     "at": 0.3,
+     "dur": 1.27
+    }
+   ]
+  },
+  {
+   "dur": 1.71,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": -94.14,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": -136.14,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "rin",
+     "clip": "Fixing_Kneeling",
+     "at": 0.0,
+     "dur": 1.0
+    }
+   ],
+   "narration": "safe, holding the crystal."
+  },
+  {
+   "dur": 1.71,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "rin",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": -184.14,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": -142.14,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  }
+ ],
+ "title": "Rin and the Crystal Door",
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93"
+ }
+}
