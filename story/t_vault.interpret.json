@@ -1,0 +1,69 @@
+{
+ "ok": true,
+ "report": {
+  "title": "Rin and the Crystal Door",
+  "seconds": 55.54,
+  "frames": 1333,
+  "shots": 20,
+  "characters": 1,
+  "props": 4,
+  "lights": 1,
+  "warnings": [
+   "scene[0].beats[0].do[0]: 5 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[0].beats[1].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[1].beats[1].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[1].beats[2].do[0]: the journey is 4 m; showing 3 m (4 s), then cutting to the arrival",
+   "scene[2].beats[0].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[2].beats[2].do[0]: PickUp_Table cannot travel; walking to the destination first, then doing it in place",
+   "scene[3].beats[2].do[0]: fall height only 0.0 m",
+   "scene[3].beats[3].do[0]: Fixing_Kneeling cannot travel; walking to the destination first, then doing it in place",
+   "scene[0].beats[0].do[0]: 6 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[0].beats[1].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[1].beats[1].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[1].beats[2].do[0]: the journey is 4 m; showing 3 m (4 s), then cutting to the arrival",
+   "scene[2].beats[0].do[0]: 5 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[2].beats[2].do[0]: PickUp_Table cannot travel; walking to the destination first, then doing it in place",
+   "scene[3].beats[2].do[0]: fall height only 0.0 m",
+   "scene[3].beats[3].do[0]: Fixing_Kneeling cannot travel; walking to the destination first, then doing it in place",
+   "scene[0].beats[0].do[0]: 5 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[0].beats[1].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[1].beats[1].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[1].beats[2].do[0]: the journey is 4 m; showing 3 m (4 s), then cutting to the arrival",
+   "scene[2].beats[0].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[2].beats[2].do[0]: PickUp_Table cannot travel; walking to the destination first, then doing it in place",
+   "scene[3].beats[2].do[0]: fall height only 0.0 m",
+   "scene[3].beats[3].do[0]: Fixing_Kneeling cannot travel; walking to the destination first, then doing it in place",
+   "scene[0].beats[0].do[0]: 11 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[0].beats[1].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[1].beats[1].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[1].beats[2].do[0]: the journey is 4 m; showing 3 m (4 s), then cutting to the arrival",
+   "scene[2].beats[0].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[2].beats[2].do[0]: PickUp_Table cannot travel; walking to the destination first, then doing it in place",
+   "scene[3].beats[2].do[0]: fall height only 0.0 m",
+   "scene[3].beats[3].do[0]: Fixing_Kneeling cannot travel; walking to the destination first, then doing it in place",
+   "scene[0].beats[0].do[0]: 6 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[0].beats[1].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[1].beats[1].do[0]: Interact cannot travel; walking to the destination first, then doing it in place",
+   "scene[1].beats[2].do[0]: the journey is 4 m; showing 3 m (4 s), then cutting to the arrival",
+   "scene[2].beats[0].do[0]: 4 m in 2 s is too far for a Walk_Loop; Jog_Fwd_Loop instead",
+   "scene[2].beats[2].do[0]: PickUp_Table cannot travel; walking to the destination first, then doing it in place",
+   "scene[3].beats[2].do[0]: fall height only 0.0 m",
+   "scene[3].beats[3].do[0]: Fixing_Kneeling cannot travel; walking to the destination first, then doing it in place",
+   "some things still overlap a walking route after 5 layout passes"
+  ]
+ },
+ "history": [
+  {
+   "round": 0,
+   "errors": [
+    "scene[1].beats[0].do[0]: no animation for 'brush'. Verbs: ['accept', 'ache', 'advance', 'agree', 'aim', 'amble', 'announce', 'approach', 'argue', 'ascend', 'block', 'blown', 'boast', 'breathe', 'call', 'carry', 'cast', 'celebrate', 'chase', 'chest', 'chop', 'climb', 'collapse', 'crawl', 'creep', 'crouch', 'dance', 'dash', 'dead', 'deny', 'die', 'disagree', 'dizzy', 'doubt', 'drink', 'drive', 'drop', 'duck', 'duel', 'eat', 'enter', 'escape', 'examine', 'explain', 'faint', 'fall', 'feel', 'fight', 'fix', 'flee', 'flinch', 'float', 'fold', 'follow', 'fumble', 'gasp', 'gesture', 'get_up', 'go', 'grab']...; clips: ['Crouch_Fwd_Loop', 'Crouch_Idle_Loop', 'Dance_Loop', 'Death01', 'Driving_Loop', 'Fixing_Kneeling', 'Hit_Chest', 'Hit_Head', 'Idle_Loop', 'Idle_Talking_Loop', 'Idle_Torch_Loop', 'Interact', 'Jog_Fwd_Loop', 'Jump_Land', 'Jump_Loop', 'Jump_Start', 'PickUp_Table', 'Pistol_Aim_Down', 'Pistol_Aim_Neutral', 'Pistol_Aim_Up', 'Pistol_Idle_Loop', 'Pistol_Reload', 'Pistol_Shoot', 'Punch_Cross', 'Punch_Enter', 'Punch_Jab', 'Push_Loop', 'Roll', 'Sitting_Enter', 'Sitting_Exit', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Spell_Simple_Enter', 'Spell_Simple_Exit', 'Spell_Simple_Idle_Loop', 'Spell_Simple_Shoot', 'Sprint_Loop', 'Swim_Fwd_Loop', 'Swim_Idle_Loop', 'Sword_Attack', 'Sword_Idle', 'Walk_Formal_Loop', 'Walk_Loop', 'Chest_Open', 'ClimbUp_1m_RM', 'Consume', 'Farm_Harvest', 'Farm_PlantSeed', 'Farm_Watering', 'Hit_Knockback', 'Idle_FoldArms_Loop', 'Idle_Lantern_Loop', 'Idle_No_Loop', 'Idle_Rail_Call', 'Idle_Rail_Loop', 'Idle_Shield_Break', 'Idle_Shield_Loop', 'Idle_TalkingPhone_Loop', 'LayToIdle', 'Melee_Hook', 'Melee_Hook_Rec', 'NinjaJump_Idle_Loop', 'NinjaJump_Land', 'NinjaJump_Start', 'OverhandThrow', 'Shield_OneShot', 'Slide_Exit', 'Slide_Loop', 'Slide_Start', 'Sword_Block', 'Sword_Regular_A', 'Sword_Regular_A_Rec', 'Sword_Regular_B', 'Sword_Regular_B_Rec', 'Sword_Regular_C', 'Sword_Regular_Combo', 'TreeChopping_Loop', 'Walk_Carry_Loop', 'Yes', 'Zombie_Idle_Loop', 'Zombie_Scratch', 'Zombie_Walk_Fwd_Loop']"
+   ],
+   "director_notes": false
+  },
+  {
+   "round": 1,
+   "errors": [],
+   "director_notes": false
+  }
+ ]
+}

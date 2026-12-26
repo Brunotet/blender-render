@@ -1,0 +1,312 @@
+{
+ "title": "Rin and the Crystal Door",
+ "voice": "bm_george",
+ "seed": 42,
+ "world": {
+  "terrain": "flat",
+  "seed": 7
+ },
+ "cast": [
+  {
+   "id": "rin",
+   "hero": true,
+   "gender": "female",
+   "outfit": "explorer",
+   "hair": "long",
+   "hair_color": "black",
+   "skin": "olive",
+   "aura": null,
+   "color": "brown",
+   "scale": 1.0,
+   "at": "center",
+   "face": "center"
+  }
+ ],
+ "things": [
+  {
+   "id": "stone_door",
+   "what": "hut",
+   "count": 1,
+   "at": {
+    "at": "center",
+    "offset": [
+     0,
+     5
+    ]
+   },
+   "spread": 0,
+   "height": 3
+  },
+  {
+   "id": "runes",
+   "what": "boulder",
+   "count": 1,
+   "at": "stone_door",
+   "spread": 0,
+   "height": 0.5
+  },
+  {
+   "id": "pedestal",
+   "what": "boulder",
+   "count": 1,
+   "at": {
+    "at": "stone_door",
+    "offset": [
+     0,
+     2
+    ]
+   },
+   "spread": 0,
+   "height": 1.5
+  },
+  {
+   "id": "blue_crystal",
+   "what": "boulder",
+   "count": 1,
+   "at": "pedestal",
+   "spread": 0,
+   "height": 0.5
+  }
+ ],
+ "scenes": [
+  {
+   "time": "day",
+   "narration": "In the burning desert, a scavenger named Rin finds a buried stone door covered in glowing runes.",
+   "beats": [
+    {
+     "shot": "wide",
+     "focus": "rin",
+     "side": "front",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "rin",
+       "action": "walk",
+       "from": "center",
+       "to": "stone_door",
+       "secs": 2.5
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "stone_door",
+     "side": "front",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "rin",
+       "action": "look",
+       "from": "stone_door",
+       "to": "runes",
+       "secs": 1.5
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "She brushes away the sand and presses her palm on the runes, and the door grinds open.",
+   "beats": [
+    {
+     "shot": "close",
+     "focus": "rin",
+     "side": "right",
+     "secs": 2.2,
+     "do": [
+      {
+       "who": "rin",
+       "action": "push",
+       "from": "stone_door",
+       "to": "stone_door",
+       "secs": 1.0
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "rin",
+     "side": "front",
+     "secs": 2.3,
+     "do": [
+      {
+       "who": "rin",
+       "action": "press",
+       "from": "stone_door",
+       "to": "runes",
+       "secs": 1.5
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "stone_door",
+     "side": "front",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "rin",
+       "action": "push",
+       "from": "runes",
+       "to": "stone_door",
+       "secs": 2.0
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "Inside, a blue crystal glows on a pedestal. Rin walks in slowly and lifts the crystal.",
+   "beats": [
+    {
+     "shot": "aerial",
+     "focus": "pedestal",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "rin",
+       "action": "enter",
+       "from": "stone_door",
+       "to": "pedestal",
+       "secs": 2.0
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "rin",
+     "side": "left",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "rin",
+       "action": "walk",
+       "from": "pedestal",
+       "to": "blue_crystal",
+       "secs": 2.5
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "rin",
+     "side": "front",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "rin",
+       "action": "lift",
+       "from": "blue_crystal",
+       "to": "rin",
+       "secs": 1.5
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "The ground shakes and the ceiling begins to collapse. Rin runs out of the vault as the dust fills the air, and falls to her knees in the sand, safe, holding the crystal.",
+   "beats": [
+    {
+     "shot": "low",
+     "focus": "rin",
+     "side": "front",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "rin",
+       "action": "stagger",
+       "from": "blue_crystal",
+       "to": "pedestal",
+       "secs": 2.0
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "follow",
+     "focus": "rin",
+     "side": "right",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "rin",
+       "action": "run",
+       "from": "pedestal",
+       "to": "stone_door",
+       "secs": 2.5
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "rin",
+     "side": "front",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "rin",
+       "action": "fall",
+       "from": "stone_door",
+       "to": "center",
+       "secs": 2.0
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "rin",
+     "side": "front",
+     "secs": 2.0,
+     "do": [
+      {
+       "who": "rin",
+       "action": "kneel",
+       "from": "center",
+       "to": "center",
+       "secs": 1.0
+      }
+     ],
+     "present": [
+      "rin"
+     ]
+    }
+   ]
+  }
+ ]
+}
