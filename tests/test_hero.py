@@ -115,6 +115,7 @@ check("segments without xf_in/xf_out behave as before", pz3 == pz2, str(pz3[7:13
 
 # ---- 6. a crowd is made of individuals: only the person the lead faces reacts; everybody has their own phase and speed ------------------
 import copy, compile as SC, vocab
+_vocab = vocab
 check("ambient clips exist in the library", all(c in vocab.CLIPS for c, _ in vocab.AMBIENT + vocab.AMBIENT_LISTEN) and vocab.SOLO <= set(vocab.CLIPS) and vocab.TALK <= set(vocab.CLIPS))
 sb0 = json.load(open(os.path.join(ROOT, "story", "cob_real.story.json")))
 
@@ -179,6 +180,19 @@ away = story_of([dict(shot="wide", focus="nunez", secs=3.0, present=["nunez"], d
                  dict(shot="medium", focus="nunez", secs=3.0, do=[dict(who="nunez", action="gasp", to={"at": "valley_floor", "offset": [200, -250]}, secs=3.0)])], narration="He speaks. He gasps.")
 ad = [sh["dur"] for sh in away["shots"]]
 check("a far walk to the place of an action done on the spot (talk, gasp) is budgeted like any journey: no shot runs for minutes", max(ad) < 15.0 and sum(ad) < 40.0, f"max {max(ad):.0f}s total {sum(ad):.0f}s")
+back = story_of([dict(shot="medium", focus="nunez", secs=1.5, present=["nunez"], do=[dict(who="nunez", action="walk", **{"from": {"at": "valley_floor", "offset": [0, 0]}}, to={"at": "valley_floor", "offset": [0, 3]}, secs=1.5)]),
+                 dict(shot="medium", focus="nunez", secs=1.0, do=[dict(who="nunez", action="walk", to={"at": "valley_floor", "offset": [0, -1]}, secs=1.0)])], narration="He walks. He walks back.")
+import motion as _MO
+_t0, _mv, _pace = 0.0, [], 0.0
+for _sh in back["shots"]:
+    for _a in _sh["actions"]:
+        if "move" in _a and _a["clip"] in _vocab.LOCO:
+            _mv.append((_t0 + _a["at"], _t0 + _a["at"] + _a["dur"], _a["move"])); _pace = max(_pace, _vocab.LOCO[_a["clip"]] * _a.get("speed", 1.0))
+    _t0 += _sh["dur"]
+_c0 = back["characters"][0]
+_tr = _MO.build((_c0["pos"][0], _c0["pos"][1], math.radians(_c0.get("rot_z", 0))), _mv)
+_vm = max(math.hypot(_tr.sample((i + 1) / 24)[0] - _tr.sample(i / 24)[0], _tr.sample((i + 1) / 24)[1] - _tr.sample(i / 24)[1]) * 24 for i in range(int(_t0 * 24)))
+check("a walk back the way he came (a reversal) is given the time to turn: nobody zips off faster than 1.3x the stride's pace", _vm < 1.3 * _pace and len(_mv) >= 2, f"{_vm:.2f} m/s vs pace {_pace:.2f}, {len(_mv)} moves")
 near = story_of([dict(shot="medium", focus="nunez", secs=2.5, present=["nunez"],
                       do=[dict(who="nunez", action="walk", **{"from": {"at": "valley_floor", "offset": [0, 0]}}, to={"at": "valley_floor", "offset": [0, 3]}, secs=2.5)])])
 check("a short walk stays a walk", [a["clip"] for sh in near["shots"] for a in sh["actions"]][:1] == ["Walk_Loop"])
@@ -386,7 +400,7 @@ bi = posebake.compose([], 4, dict(clip=_P(), speed=1.0, phase=0.3))[0][('pose.bo
 check("the idle base also takes a phase", abs(bi - 3.0) < 1e-6, str(bi))
 
 import subprocess
-for _t in ("test_motion.py", "test_audio.py"):
+for _t in ("test_motion.py", "test_netget.py", "test_audio.py"):
     if subprocess.run([sys.executable, os.path.join(HERE, _t)]).returncode:
         fails.append(_t[:-3])
 

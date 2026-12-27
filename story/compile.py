@@ -22,6 +22,7 @@ import vocab as V
 import cast as CAST
 import terrain_core
 import skyfx
+import motion as MO
 from stage import Stage
 import cues
 
@@ -643,9 +644,12 @@ class Compiler(Stage):
     def emit_legs(self, seq, pts, cid, act, clip, v0, start, route, s):
         """Append every leg but the last of `route` to seq as its own action; the last leg is left in `act` (dur/speed/move). Returns where it starts."""
         t, prev, move0 = act["at"], tuple(start), act.pop("move", {})
+        yaw = (self.chars.get(cid) or {}).get("yaw")                 # the body turns on the spot before a leg that points far away from where it faces (motion.py): that time is added, so the stride keeps its pace
         for w in route[:-1]:
             d = math.hypot(w[0] - prev[0], w[1] - prev[1])
             ld = d / (v0 * s) if d > 0.01 else 0.5
+            ld += self._turn_lead(yaw, prev, w, prev == tuple(start))
+            yaw = MO.heading(w[0] - prev[0], w[1] - prev[1]) if d > 0.01 else yaw
             seq.append(dict(char=cid, clip=clip, at=round(t, 3), dur=round(ld, 3), speed=round(s, 3), move=dict(move0, to=[round(w[0], 3), round(w[1], 3)])))
             move0 = {}
             m = max(1, int(d / 2.5))
@@ -654,12 +658,20 @@ class Compiler(Stage):
         w = route[-1]
         d = math.hypot(w[0] - prev[0], w[1] - prev[1])
         act["at"] = round(t, 3)
-        act["dur"] = round(d / (v0 * s) if d > 0.01 else 0.5, 3)
+        act["dur"] = round((d / (v0 * s) if d > 0.01 else 0.5) + self._turn_lead(yaw, prev, w, prev == tuple(start)), 3)
         act["speed"] = round(s, 3)
         act["move"] = dict(move0, to=[round(w[0], 3), round(w[1], 3)])
         m = max(1, int(d / 2.5))
         pts += [(prev[0] + (w[0] - prev[0]) * i / m, prev[1] + (w[1] - prev[1]) * i / m) for i in range(m + 1)]
         return prev
+
+    @staticmethod
+    def _turn_lead(yaw, a, b, first):
+        """Seconds of turning on the spot before the leg a->b (0 when the body can swing round while walking: see motion.py)."""
+        if yaw is None or math.hypot(b[0] - a[0], b[1] - a[1]) < 0.01:
+            return 0.0
+        d = abs(MO.wrap(MO.heading(b[0] - a[0], b[1] - a[1]) - yaw))
+        return min(MO.TURN_MAX, MO.TURN_MIN + MO.TURN_PER_RAD * d) if d > (MO.MOVING_TURN if first else MO.STOP_TURN) else 0.0
 
     def hero_point(self, beat):
         """Where the lead is (or is heading) in this beat: the point the people around him react to."""

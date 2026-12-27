@@ -76,45 +76,32 @@ def exact(kit, name):
             return it
     raise LookupError(f"catalog has no {kit}/{name}")
 
-def _get(url, dst, tries=4):
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    if os.path.exists(dst) and os.path.getsize(dst) > 0:
-        return
-    import time
-    last = None
-    for i in range(tries):                        # transient network errors retry with backoff; then hard-fail
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "blender-render"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                data = r.read()
-            if not data:
-                raise RuntimeError("empty body")
-            tmp = dst + ".part"; open(tmp, "wb").write(data); os.replace(tmp, dst)
-            return
-        except Exception as e:
-            last = e
-            if isinstance(e, urllib.error.HTTPError) and e.code in (403, 404):
-                break                             # permanent: retrying will not help
-            time.sleep(min(2 ** i, 8) * (0.5 + 0.5 * (i + 1) / tries))
-    raise RuntimeError(f"asset fetch failed after retries: {url}: {last}")
+def _get(urls, dst):
+    """Download from the first mirror that answers (retries with backoff and jitter; netget.py); hard-fails only when every mirror failed."""
+    import netget
+    netget.get(urls, dst)
+
+def _mirrors(it, rel):
+    repo, sha = it["r"], catalog()["repos"][it["r"]]
+    q = urllib.parse.quote(rel)
+    return [f"https://raw.githubusercontent.com/zuujis-cc0/{repo}/{sha}/{q}", f"https://cdn.jsdelivr.net/gh/zuujis-cc0/{repo}@{sha}/{q}"]
 
 def fetch(it):
-    base = f"https://raw.githubusercontent.com/zuujis-cc0/{it['r']}/{catalog()['repos'][it['r']]}/"
     dst = os.path.join(CACHE, it["r"], it["p"])
-    _get(base + urllib.parse.quote(it["p"]), dst)
+    _get(_mirrors(it, it["p"]), dst)
     if dst.lower().endswith(".gltf"):
         g = json.load(open(dst))
         d = os.path.dirname(it["p"])
         for ref in [b["uri"] for b in g.get("buffers", [])] + [i["uri"] for i in g.get("images", [])]:
             if not ref.startswith("data:"):
-                _get(base + urllib.parse.quote(d + "/" + ref), os.path.join(CACHE, it["r"], d, ref))
+                _get(_mirrors(it, d + "/" + ref), os.path.join(CACHE, it["r"], d, ref))
     if dst.lower().endswith(".glb"):         # Kenney GLBs reference external textures (Textures/colormap.png)
         import struct
         raw = open(dst, "rb").read(); n = struct.unpack("<I", raw[12:16])[0]
         g = json.loads(raw[20:20 + n]); d = os.path.dirname(it["p"])
         for im in g.get("images", []):
             if "uri" in im and not im["uri"].startswith("data:"):
-                _get(base + urllib.parse.quote(d + "/" + urllib.parse.unquote(im["uri"])), os.path.join(CACHE, it["r"], d, urllib.parse.unquote(im["uri"])))
+                _get(_mirrors(it, d + "/" + urllib.parse.unquote(im["uri"])), os.path.join(CACHE, it["r"], d, urllib.parse.unquote(im["uri"])))
     if os.path.getsize(dst) < 200:
         raise RuntimeError(f"{dst} too small")
     return dst
