@@ -1,0 +1,18 @@
+{
+ "title": "Dawn at the Bridge",
+ "seconds": 46.55,
+ "frames": 1117,
+ "shots": 19,
+ "characters": 27,
+ "props": 3,
+ "lights": 1,
+ "warnings": [],
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93",
+  "notes": [
+   "narrator: qwen: 6 of 6 sentences are not in the voice bank and there is no GPU here -> kokoro speaks the whole narration"
+  ]
+ },
+ "ok": true
+}

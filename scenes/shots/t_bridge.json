@@ -1,0 +1,2913 @@
+{
+ "fps": 24,
+ "voice": "bm_george",
+ "terrain": {
+  "seed": 9876,
+  "kind": "valley"
+ },
+ "characters": [
+  {
+   "id": "aldric",
+   "model": "male",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "rot_z": 180.0,
+   "scale": 1.0,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": true,
+    "tones": {
+     "main": "black",
+     "second": "slate",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.65,
+     0.12,
+     0.1
+    ]
+   },
+   "hero": true
+  },
+  {
+   "id": "archer",
+   "model": "male",
+   "pos": [
+    -10.0,
+    5.0
+   ],
+   "rot_z": 180.0,
+   "scale": 1.0,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed",
+    "hair_color": "black",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.15,
+     0.3,
+     0.7
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 223413
+  },
+  {
+   "id": "dark_army_1",
+   "model": "male",
+   "pos": [
+    10.0,
+    -20.0
+   ],
+   "rot_z": 88.22,
+   "scale": 0.942,
+   "look": {
+    "outfit": "guard",
+    "hair": "bald",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "indigo",
+     "second": "black",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 726573
+  },
+  {
+   "id": "dark_army_2",
+   "model": "female",
+   "pos": [
+    11.667,
+    -20.0
+   ],
+   "rot_z": -35.11,
+   "scale": 0.998,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "grey",
+    "skin": "brown",
+    "beard": false,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 925498
+  },
+  {
+   "id": "dark_army_3",
+   "model": "male",
+   "pos": [
+    13.333,
+    -20.0
+   ],
+   "rot_z": 172.39,
+   "scale": 1.042,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "brown",
+    "skin": "pale",
+    "beard": false,
+    "tones": {
+     "main": "black",
+     "second": "slate",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 639653
+  },
+  {
+   "id": "dark_army_4",
+   "model": "female",
+   "pos": [
+    15.0,
+    -20.0
+   ],
+   "rot_z": 76.09,
+   "scale": 0.983,
+   "look": {
+    "outfit": "guard",
+    "hair": "parted",
+    "hair_color": "ginger",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 786815
+  },
+  {
+   "id": "dark_army_5",
+   "model": "male",
+   "pos": [
+    16.667,
+    -20.0
+   ],
+   "rot_z": 13.67,
+   "scale": 1.011,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed",
+    "hair_color": "brown",
+    "skin": "olive",
+    "beard": true,
+    "tones": {
+     "main": "black",
+     "second": "slate",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 676917
+  },
+  {
+   "id": "dark_army_6",
+   "model": "female",
+   "pos": [
+    18.333,
+    -20.0
+   ],
+   "rot_z": 134.46,
+   "scale": 1.051,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "auburn",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "black",
+     "second": "slate",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.35,
+     0.08,
+     0.12
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 654044
+  },
+  {
+   "id": "dark_army_7",
+   "model": "male",
+   "pos": [
+    20.0,
+    -20.0
+   ],
+   "rot_z": -149.03,
+   "scale": 0.938,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed",
+    "hair_color": "black",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "ash",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 65325
+  },
+  {
+   "id": "dark_army_8",
+   "model": "female",
+   "pos": [
+    21.667,
+    -20.0
+   ],
+   "rot_z": 27.31,
+   "scale": 1.046,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed_f",
+    "hair_color": "brown",
+    "skin": "deep",
+    "beard": false,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 814624
+  },
+  {
+   "id": "dark_army_9",
+   "model": "male",
+   "pos": [
+    23.333,
+    -20.0
+   ],
+   "rot_z": 64.61,
+   "scale": 0.954,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed",
+    "hair_color": "grey",
+    "skin": "pale",
+    "beard": true,
+    "tones": {
+     "main": "ash",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 620935
+  },
+  {
+   "id": "dark_army_10",
+   "model": "female",
+   "pos": [
+    25.0,
+    -20.0
+   ],
+   "rot_z": -39.65,
+   "scale": 0.989,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "brown",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "indigo",
+     "second": "black",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.35,
+     0.08,
+     0.12
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 929487
+  },
+  {
+   "id": "dark_army_11",
+   "model": "male",
+   "pos": [
+    26.667,
+    -20.0
+   ],
+   "rot_z": 47.22,
+   "scale": 1.033,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed",
+    "hair_color": "black",
+    "skin": "tan",
+    "beard": true,
+    "tones": {
+     "main": "black",
+     "second": "slate",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 662502
+  },
+  {
+   "id": "dark_army_12",
+   "model": "female",
+   "pos": [
+    28.333,
+    -20.0
+   ],
+   "rot_z": -96.51,
+   "scale": 0.947,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "grey",
+    "skin": "deep",
+    "beard": false,
+    "tones": {
+     "main": "ash",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.35,
+     0.08,
+     0.12
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 948519
+  },
+  {
+   "id": "dark_army_13",
+   "model": "male",
+   "pos": [
+    30.0,
+    -20.0
+   ],
+   "rot_z": -170.42,
+   "scale": 1.055,
+   "look": {
+    "outfit": "guard",
+    "hair": "bald",
+    "hair_color": "black",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "ash",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_Talking_Loop",
+   "quirk": 528013
+  },
+  {
+   "id": "dark_army_14",
+   "model": "female",
+   "pos": [
+    31.667,
+    -20.0
+   ],
+   "rot_z": 31.73,
+   "scale": 1.046,
+   "look": {
+    "outfit": "guard",
+    "hair": "parted",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "indigo",
+     "second": "black",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 872843
+  },
+  {
+   "id": "dark_army_15",
+   "model": "male",
+   "pos": [
+    33.333,
+    -20.0
+   ],
+   "rot_z": 103.37,
+   "scale": 1.046,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "brown",
+    "skin": "deep",
+    "beard": true,
+    "tones": {
+     "main": "indigo",
+     "second": "black",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_Talking_Loop",
+   "quirk": 370021
+  },
+  {
+   "id": "dark_army_16",
+   "model": "female",
+   "pos": [
+    35.0,
+    -20.0
+   ],
+   "rot_z": 85.25,
+   "scale": 1.049,
+   "look": {
+    "outfit": "guard",
+    "hair": "buns",
+    "hair_color": "grey",
+    "skin": "brown",
+    "beard": false,
+    "tones": {
+     "main": "indigo",
+     "second": "black",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 730425
+  },
+  {
+   "id": "dark_army_17",
+   "model": "male",
+   "pos": [
+    36.667,
+    -20.0
+   ],
+   "rot_z": -48.39,
+   "scale": 1.032,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "ginger",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "indigo",
+     "second": "black",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.35,
+     0.08,
+     0.12
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 644363
+  },
+  {
+   "id": "dark_army_18",
+   "model": "female",
+   "pos": [
+    38.333,
+    -20.0
+   ],
+   "rot_z": -144.92,
+   "scale": 1.017,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "brown",
+    "skin": "pale",
+    "beard": false,
+    "tones": {
+     "main": "ash",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 24550
+  },
+  {
+   "id": "dark_army_19",
+   "model": "male",
+   "pos": [
+    40.0,
+    -20.0
+   ],
+   "rot_z": -1.87,
+   "scale": 0.984,
+   "look": {
+    "outfit": "guard",
+    "hair": "parted",
+    "hair_color": "ginger",
+    "skin": "tan",
+    "beard": true,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 665285
+  },
+  {
+   "id": "dark_army_20",
+   "model": "female",
+   "pos": [
+    41.667,
+    -20.0
+   ],
+   "rot_z": 113.5,
+   "scale": 1.019,
+   "look": {
+    "outfit": "guard",
+    "hair": "parted",
+    "hair_color": "black",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "black",
+     "second": "slate",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 140861
+  },
+  {
+   "id": "dark_army_21",
+   "model": "male",
+   "pos": [
+    43.333,
+    -20.0
+   ],
+   "rot_z": 78.73,
+   "scale": 0.974,
+   "look": {
+    "outfit": "guard",
+    "hair": "bald",
+    "hair_color": "brown",
+    "skin": "tan",
+    "beard": false,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 924462
+  },
+  {
+   "id": "dark_army_22",
+   "model": "female",
+   "pos": [
+    45.0,
+    -20.0
+   ],
+   "rot_z": 128.89,
+   "scale": 1.018,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed_f",
+    "hair_color": "brown",
+    "skin": "fair",
+    "beard": false,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 735548
+  },
+  {
+   "id": "dark_army_23",
+   "model": "male",
+   "pos": [
+    46.667,
+    -20.0
+   ],
+   "rot_z": 22.88,
+   "scale": 0.999,
+   "look": {
+    "outfit": "guard",
+    "hair": "buzzed",
+    "hair_color": "grey",
+    "skin": "brown",
+    "beard": false,
+    "tones": {
+     "main": "black",
+     "second": "slate",
+     "trim": "gold",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.06,
+     0.06,
+     0.07
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 30646
+  },
+  {
+   "id": "dark_army_24",
+   "model": "female",
+   "pos": [
+    48.333,
+    -20.0
+   ],
+   "rot_z": 123.15,
+   "scale": 0.934,
+   "look": {
+    "outfit": "guard",
+    "hair": "buns",
+    "hair_color": "brown",
+    "skin": "olive",
+    "beard": false,
+    "tones": {
+     "main": "slate",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.38,
+     0.38,
+     0.4
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "idle": "Idle_FoldArms_Loop",
+   "quirk": 782152
+  },
+  {
+   "id": "dark_army_25",
+   "model": "male",
+   "pos": [
+    50.0,
+    -20.0
+   ],
+   "rot_z": 131.78,
+   "scale": 1.037,
+   "look": {
+    "outfit": "guard",
+    "hair": "long",
+    "hair_color": "brown",
+    "skin": "pale",
+    "beard": true,
+    "tones": {
+     "main": "ash",
+     "second": "black",
+     "trim": "leather",
+     "white": "white",
+     "black": "black",
+     "leather": "leather"
+    },
+    "aura": null
+   },
+   "rgb": {
+    "main": [
+     0.35,
+     0.08,
+     0.12
+    ]
+   },
+   "hide_shots": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "quirk": 166862
+  }
+ ],
+ "props": [
+  {
+   "id": "bridge_0",
+   "asset": {
+    "kit": "nature-kit",
+    "n": "bridge_wood"
+   },
+   "pos": [
+    4.203,
+    -3.39
+   ],
+   "rot_z": 9.4,
+   "height": 1.0,
+   "max_w": 4.6
+  },
+  {
+   "id": "banner_0",
+   "asset": {
+    "kit": "fantasy-town-kit",
+    "n": "lantern"
+   },
+   "pos": [
+    -3.407,
+    2.862
+   ],
+   "rot_z": 329.9,
+   "height": 2.0,
+   "max_w": 2.3
+  },
+  {
+   "id": "tower_0",
+   "asset": {
+    "kit": "modular-buildings",
+    "n": "building-sample-tower-c"
+   },
+   "pos": [
+    -13.749,
+    -0.063
+   ],
+   "rot_z": 9.8,
+   "height": 12.0,
+   "max_w": 10.35
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    -3.407,
+    2.862,
+    1.538
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.35
+   ],
+   "energy": 120,
+   "radius": 0.3,
+   "times": [
+    "night",
+    "dusk"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "dur": 2.5,
+   "time": "dawn",
+   "camera": {
+    "target": {
+     "point": [
+      4.203,
+      -3.39,
+      1.114
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 9.778,
+     "h": 2.523,
+     "lens": 32
+    },
+    "to": {
+     "az": 0.0,
+     "dist": 15.644,
+     "h": 2.523,
+     "lens": 32
+    }
+   },
+   "actions": [],
+   "narration": "At dawn,"
+  },
+  {
+   "dur": 2.17,
+   "time": "dawn",
+   "camera": {
+    "target": {
+     "char": "aldric",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 3.375,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 140.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 4.33
+    }
+   ],
+   "narration": "the knight Aldric stands at the end of an old stone bridge,"
+  },
+  {
+   "dur": 2.16,
+   "time": "dawn",
+   "camera": {
+    "target": {
+     "char": "aldric",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 218.0,
+     "dist": 4.5,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 258.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.82,
+   "time": "dawn",
+   "camera": {
+    "target": {
+     "point": [
+      -3.407,
+      2.862,
+      1.138
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 8.556,
+     "h": 1.437,
+     "lens": 28
+    },
+    "to": {
+     "az": 0.0,
+     "dist": 5.304,
+     "h": 1.437,
+     "lens": 30.2
+    }
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "Walk_Carry_Loop",
+     "at": 0.0,
+     "dur": 2.82
+    }
+   ],
+   "narration": "holding a red banner."
+  },
+  {
+   "dur": 2.5,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      12.5,
+      -20.0,
+      1.043
+     ]
+    },
+    "from": {
+     "az": -35.11,
+     "dist": 6.417,
+     "h": 5.583,
+     "lens": 30
+    },
+    "to": {
+     "az": -93.11,
+     "dist": 6.417,
+     "h": 5.583,
+     "lens": 30
+    }
+   },
+   "actions": [],
+   "narration": "Across the river,"
+  },
+  {
+   "dur": 1.62,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      12.5,
+      -20.0,
+      1.043
+     ]
+    },
+    "from": {
+     "az": -35.11,
+     "dist": 9.411,
+     "h": 2.372,
+     "lens": 44
+    },
+    "to": {
+     "az": 22.89,
+     "dist": 9.411,
+     "h": 2.372,
+     "lens": 44
+    }
+   },
+   "actions": [
+    {
+     "char": "dark_army_1",
+     "clip": "Idle_Loop",
+     "at": 0.22,
+     "dur": 3.02,
+     "phase": 0.256,
+     "speed": 1.016
+    },
+    {
+     "char": "dark_army_2",
+     "clip": "Idle_Loop",
+     "at": 0.591,
+     "dur": 2.649,
+     "phase": 0.014,
+     "speed": 1.056
+    },
+    {
+     "char": "dark_army_3",
+     "clip": "Idle_Loop",
+     "at": 0.277,
+     "dur": 2.963,
+     "phase": 0.262,
+     "speed": 0.946
+    },
+    {
+     "char": "dark_army_4",
+     "clip": "Idle_Loop",
+     "at": 0.417,
+     "dur": 2.823,
+     "phase": 0.135,
+     "speed": 1.017
+    },
+    {
+     "char": "dark_army_5",
+     "clip": "Idle_Loop",
+     "at": 0.217,
+     "dur": 3.023,
+     "phase": 0.165,
+     "speed": 1.036
+    },
+    {
+     "char": "dark_army_6",
+     "clip": "Idle_Loop",
+     "at": 0.149,
+     "dur": 3.091,
+     "phase": 0.976,
+     "speed": 0.974
+    },
+    {
+     "char": "dark_army_7",
+     "clip": "Idle_Loop",
+     "at": 0.099,
+     "dur": 3.141,
+     "phase": 0.795,
+     "speed": 0.944
+    },
+    {
+     "char": "dark_army_8",
+     "clip": "Idle_Loop",
+     "at": 0.666,
+     "dur": 2.574,
+     "phase": 0.411,
+     "speed": 0.925
+    },
+    {
+     "char": "dark_army_9",
+     "clip": "Idle_Loop",
+     "at": 0.014,
+     "dur": 3.226,
+     "phase": 0.613,
+     "speed": 1.022
+    },
+    {
+     "char": "dark_army_10",
+     "clip": "Idle_Loop",
+     "at": 0.888,
+     "dur": 2.352,
+     "phase": 0.857,
+     "speed": 0.951
+    },
+    {
+     "char": "dark_army_11",
+     "clip": "Idle_Loop",
+     "at": 0.361,
+     "dur": 2.879,
+     "phase": 0.819,
+     "speed": 0.904
+    },
+    {
+     "char": "dark_army_12",
+     "clip": "Idle_Loop",
+     "at": 0.797,
+     "dur": 2.443,
+     "phase": 0.476,
+     "speed": 0.913
+    },
+    {
+     "char": "dark_army_13",
+     "clip": "Idle_Loop",
+     "at": 0.322,
+     "dur": 2.918,
+     "phase": 0.208,
+     "speed": 1.079
+    },
+    {
+     "char": "dark_army_14",
+     "clip": "Idle_Loop",
+     "at": 0.069,
+     "dur": 3.171,
+     "phase": 0.62,
+     "speed": 1.022
+    },
+    {
+     "char": "dark_army_15",
+     "clip": "Idle_Loop",
+     "at": 0.154,
+     "dur": 3.086,
+     "phase": 0.477,
+     "speed": 1.074
+    },
+    {
+     "char": "dark_army_16",
+     "clip": "Idle_Loop",
+     "at": 0.876,
+     "dur": 2.364,
+     "phase": 0.962,
+     "speed": 0.964
+    },
+    {
+     "char": "dark_army_17",
+     "clip": "Idle_Loop",
+     "at": 0.704,
+     "dur": 2.536,
+     "phase": 0.635,
+     "speed": 1.084
+    },
+    {
+     "char": "dark_army_18",
+     "clip": "Idle_Loop",
+     "at": 0.486,
+     "dur": 2.754,
+     "phase": 0.225,
+     "speed": 0.927
+    },
+    {
+     "char": "dark_army_19",
+     "clip": "Idle_Loop",
+     "at": 0.092,
+     "dur": 3.148,
+     "phase": 0.73,
+     "speed": 0.993
+    },
+    {
+     "char": "dark_army_20",
+     "clip": "Idle_Loop",
+     "at": 0.36,
+     "dur": 2.88,
+     "phase": 0.55,
+     "speed": 0.947
+    },
+    {
+     "char": "dark_army_21",
+     "clip": "Idle_Loop",
+     "at": 0.577,
+     "dur": 2.663,
+     "phase": 0.322,
+     "speed": 0.966
+    },
+    {
+     "char": "dark_army_22",
+     "clip": "Idle_Loop",
+     "at": 0.25,
+     "dur": 2.99,
+     "phase": 0.528,
+     "speed": 1.038
+    },
+    {
+     "char": "dark_army_23",
+     "clip": "Idle_Loop",
+     "at": 0.232,
+     "dur": 3.008,
+     "phase": 0.476,
+     "speed": 0.908
+    },
+    {
+     "char": "dark_army_24",
+     "clip": "Idle_Loop",
+     "at": 0.031,
+     "dur": 3.209,
+     "phase": 0.639,
+     "speed": 1.086
+    },
+    {
+     "char": "dark_army_25",
+     "clip": "Idle_Loop",
+     "at": 0.088,
+     "dur": 3.152,
+     "phase": 0.791,
+     "speed": 0.95
+    }
+   ],
+   "narration": "a dark army waits."
+  },
+  {
+   "dur": 1.62,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "dark_army_1",
+     "offset": [
+      0.0,
+      0.0,
+      0.311
+     ]
+    },
+    "from": {
+     "az": 50.22,
+     "dist": 3.179,
+     "h": 1.56,
+     "lens": 52
+    },
+    "to": {
+     "az": 10.22,
+     "dist": 2.543,
+     "h": 1.56,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": []
+  },
+  {
+   "dur": 2.88,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "aldric",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 3.375,
+     "h": 1.656,
+     "lens": 52
+    },
+    "to": {
+     "az": 140.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "PickUp_Table",
+     "at": 0.0,
+     "dur": 1.5
+    }
+   ],
+   "narration": "Aldric raises his sword"
+  },
+  {
+   "dur": 1.69,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "aldric"
+    },
+    "from": {
+     "az": 360.0,
+     "dist": 4.68,
+     "h": 1.62,
+     "lens": 38
+    },
+    "to": {
+     "az": 360.0,
+     "dist": 2.902,
+     "h": 1.62,
+     "lens": 41.0
+    }
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.0,
+     "dur": 3.0,
+     "speed": 0.68,
+     "move": {
+      "to": [
+       0.0,
+       10.0
+      ]
+     }
+    }
+   ],
+   "narration": "and charges across the bridge."
+  },
+  {
+   "dur": 1.69,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "aldric",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 180.0,
+     "dist": 5.22,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 4.08,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      -13.749,
+      -0.063,
+      0.832
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 13.2,
+     "h": 3.406,
+     "lens": 32
+    },
+    "to": {
+     "az": -40.0,
+     "dist": 9.24,
+     "h": 3.406,
+     "lens": 32
+    }
+   },
+   "actions": [],
+   "narration": "An archer on the far tower shoots an arrow,"
+  },
+  {
+   "dur": 2.98,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "archer",
+     "offset": [
+      0.0,
+      0.0,
+      0.33
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 3.564,
+     "h": 1.656,
+     "lens": 49.4
+    },
+    "to": {
+     "az": 180.0,
+     "dist": 2.7,
+     "h": 1.656,
+     "lens": 52
+    },
+    "frame": "bust"
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "move": {
+      "to": [
+       0.0,
+       10.0
+      ],
+      "face_at": [
+       -10.0,
+       5.0
+      ]
+     },
+     "dur": 2.98
+    },
+    {
+     "char": "archer",
+     "clip": "Pistol_Shoot",
+     "at": 0.0,
+     "dur": 2.5
+    }
+   ],
+   "narration": "but Aldric raises his shield"
+  },
+  {
+   "dur": 2.73,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "aldric"
+    },
+    "from": {
+     "az": -63.43,
+     "dist": 4.32,
+     "h": 0.27,
+     "lens": 28
+    },
+    "to": {
+     "az": -103.43,
+     "dist": 3.024,
+     "h": 0.27,
+     "lens": 28
+    }
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "Sword_Block",
+     "at": 0.0,
+     "dur": 1.5
+    }
+   ],
+   "narration": "and it bounces away."
+  },
+  {
+   "dur": 1.99,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "aldric"
+    },
+    "from": {
+     "az": 360.0,
+     "dist": 4.68,
+     "h": 1.62,
+     "lens": 38
+    },
+    "to": {
+     "az": 360.0,
+     "dist": 2.902,
+     "h": 1.62,
+     "lens": 41.0
+    }
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.0,
+     "dur": 3.628,
+     "speed": 0.816,
+     "move": {
+      "place": [
+       0.0,
+       0.0
+      ],
+      "to": [
+       0.0,
+       12.0
+      ]
+     }
+    }
+   ],
+   "narration": "He reaches the other side"
+  },
+  {
+   "dur": 1.99,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "aldric",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
+    },
+    "from": {
+     "az": 180.0,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "to": {
+     "az": 180.0,
+     "dist": 5.22,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  },
+  {
+   "dur": 3.33,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      -3.407,
+      2.862,
+      1.138
+     ]
+    },
+    "from": {
+     "az": 0.0,
+     "dist": 8.556,
+     "h": 1.437,
+     "lens": 28
+    },
+    "to": {
+     "az": -58.0,
+     "dist": 8.556,
+     "h": 1.437,
+     "lens": 28
+    }
+   },
+   "actions": [
+    {
+     "char": "aldric",
+     "clip": "Jump_Loop",
+     "at": 0.0,
+     "dur": 3.33
+    }
+   ],
+   "narration": "and plants the banner in the ground."
+  },
+  {
+   "dur": 3.05,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      12.5,
+      -20.0,
+      1.043
+     ]
+    },
+    "from": {
+     "az": -35.11,
+     "dist": 11.122,
+     "h": 2.896,
+     "lens": 52
+    },
+    "to": {
+     "az": -35.11,
+     "dist": 6.896,
+     "h": 2.896,
+     "lens": 56.2
+    }
+   },
+   "actions": [
+    {
+     "char": "dark_army_1",
+     "clip": "Jump_Loop",
+     "at": 0.22,
+     "dur": 2.83,
+     "phase": 0.256,
+     "speed": 1.016
+    },
+    {
+     "char": "dark_army_2",
+     "clip": "Jump_Loop",
+     "at": 0.591,
+     "dur": 2.459,
+     "phase": 0.014,
+     "speed": 1.056
+    },
+    {
+     "char": "dark_army_3",
+     "clip": "Jump_Loop",
+     "at": 0.277,
+     "dur": 2.773,
+     "phase": 0.262,
+     "speed": 0.946
+    },
+    {
+     "char": "dark_army_4",
+     "clip": "Jump_Loop",
+     "at": 0.417,
+     "dur": 2.633,
+     "phase": 0.135,
+     "speed": 1.017
+    },
+    {
+     "char": "dark_army_5",
+     "clip": "Jump_Loop",
+     "at": 0.217,
+     "dur": 2.833,
+     "phase": 0.165,
+     "speed": 1.036
+    },
+    {
+     "char": "dark_army_6",
+     "clip": "Jump_Loop",
+     "at": 0.149,
+     "dur": 2.901,
+     "phase": 0.976,
+     "speed": 0.974
+    },
+    {
+     "char": "dark_army_7",
+     "clip": "Jump_Loop",
+     "at": 0.099,
+     "dur": 2.951,
+     "phase": 0.795,
+     "speed": 0.944
+    },
+    {
+     "char": "dark_army_8",
+     "clip": "Jump_Loop",
+     "at": 0.666,
+     "dur": 2.384,
+     "phase": 0.411,
+     "speed": 0.925
+    },
+    {
+     "char": "dark_army_9",
+     "clip": "Jump_Loop",
+     "at": 0.014,
+     "dur": 3.036,
+     "phase": 0.613,
+     "speed": 1.022
+    },
+    {
+     "char": "dark_army_10",
+     "clip": "Jump_Loop",
+     "at": 0.888,
+     "dur": 2.162,
+     "phase": 0.857,
+     "speed": 0.951
+    },
+    {
+     "char": "dark_army_11",
+     "clip": "Jump_Loop",
+     "at": 0.361,
+     "dur": 2.689,
+     "phase": 0.819,
+     "speed": 0.904
+    },
+    {
+     "char": "dark_army_12",
+     "clip": "Jump_Loop",
+     "at": 0.797,
+     "dur": 2.253,
+     "phase": 0.476,
+     "speed": 0.913
+    },
+    {
+     "char": "dark_army_13",
+     "clip": "Jump_Loop",
+     "at": 0.322,
+     "dur": 2.728,
+     "phase": 0.208,
+     "speed": 1.079
+    },
+    {
+     "char": "dark_army_14",
+     "clip": "Jump_Loop",
+     "at": 0.069,
+     "dur": 2.981,
+     "phase": 0.62,
+     "speed": 1.022
+    },
+    {
+     "char": "dark_army_15",
+     "clip": "Jump_Loop",
+     "at": 0.154,
+     "dur": 2.896,
+     "phase": 0.477,
+     "speed": 1.074
+    },
+    {
+     "char": "dark_army_16",
+     "clip": "Jump_Loop",
+     "at": 0.876,
+     "dur": 2.174,
+     "phase": 0.962,
+     "speed": 0.964
+    },
+    {
+     "char": "dark_army_17",
+     "clip": "Jump_Loop",
+     "at": 0.704,
+     "dur": 2.346,
+     "phase": 0.635,
+     "speed": 1.084
+    },
+    {
+     "char": "dark_army_18",
+     "clip": "Jump_Loop",
+     "at": 0.486,
+     "dur": 2.564,
+     "phase": 0.225,
+     "speed": 0.927
+    },
+    {
+     "char": "dark_army_19",
+     "clip": "Jump_Loop",
+     "at": 0.092,
+     "dur": 2.958,
+     "phase": 0.73,
+     "speed": 0.993
+    },
+    {
+     "char": "dark_army_20",
+     "clip": "Jump_Loop",
+     "at": 0.36,
+     "dur": 2.69,
+     "phase": 0.55,
+     "speed": 0.947
+    },
+    {
+     "char": "dark_army_21",
+     "clip": "Jump_Loop",
+     "at": 0.577,
+     "dur": 2.473,
+     "phase": 0.322,
+     "speed": 0.966
+    },
+    {
+     "char": "dark_army_22",
+     "clip": "Jump_Loop",
+     "at": 0.25,
+     "dur": 2.8,
+     "phase": 0.528,
+     "speed": 1.038
+    },
+    {
+     "char": "dark_army_23",
+     "clip": "Jump_Loop",
+     "at": 0.232,
+     "dur": 2.818,
+     "phase": 0.476,
+     "speed": 0.908
+    },
+    {
+     "char": "dark_army_24",
+     "clip": "Jump_Loop",
+     "at": 0.031,
+     "dur": 3.019,
+     "phase": 0.639,
+     "speed": 1.086
+    },
+    {
+     "char": "dark_army_25",
+     "clip": "Jump_Loop",
+     "at": 0.088,
+     "dur": 2.962,
+     "phase": 0.791,
+     "speed": 0.95
+    }
+   ],
+   "narration": "The dark army sees the banner,"
+  },
+  {
+   "dur": 2.38,
+   "time": "day",
+   "camera": {
+    "target": {
+     "point": [
+      24.914,
+      -31.125,
+      0.865
+     ]
+    },
+    "from": {
+     "az": 181.98,
+     "dist": 13.404,
+     "h": 3.458,
+     "lens": 38
+    },
+    "to": {
+     "az": 181.98,
+     "dist": 8.311,
+     "h": 3.458,
+     "lens": 41.0
+    }
+   },
+   "actions": [
+    {
+     "char": "dark_army_1",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.22,
+     "dur": 3.475,
+     "speed": 1.387,
+     "move": {
+      "to": [
+       14.0,
+       -40.0
+      ]
+     },
+     "phase": 0.256
+    },
+    {
+     "char": "dark_army_2",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.591,
+     "move": {
+      "place": [
+       11.507,
+       -19.2
+      ],
+      "to": [
+       11.507,
+       -19.2
+      ]
+     },
+     "phase": 0.014
+    },
+    {
+     "char": "dark_army_2",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.591,
+     "dur": 3.355,
+     "speed": 1.35,
+     "move": {
+      "to": [
+       15.077,
+       -38.72
+      ]
+     },
+     "phase": 0.014
+    },
+    {
+     "char": "dark_army_3",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.277,
+     "move": {
+      "place": [
+       13.037,
+       -18.451
+      ],
+      "to": [
+       13.037,
+       -18.451
+      ]
+     },
+     "phase": 0.262
+    },
+    {
+     "char": "dark_army_3",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.277,
+     "dur": 3.806,
+     "speed": 1.315,
+     "move": {
+      "to": [
+       16.192,
+       -37.522
+      ]
+     },
+     "phase": 0.262
+    },
+    {
+     "char": "dark_army_4",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.417,
+     "move": {
+      "place": [
+       14.589,
+       -17.75
+      ],
+      "to": [
+       14.589,
+       -17.75
+      ]
+     },
+     "phase": 0.135
+    },
+    {
+     "char": "dark_army_4",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.417,
+     "dur": 3.44,
+     "speed": 1.282,
+     "move": {
+      "to": [
+       17.343,
+       -36.401
+      ]
+     },
+     "phase": 0.135
+    },
+    {
+     "char": "dark_army_5",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.217,
+     "move": {
+      "place": [
+       16.162,
+       -17.094
+      ],
+      "to": [
+       16.162,
+       -17.094
+      ]
+     },
+     "phase": 0.165
+    },
+    {
+     "char": "dark_army_5",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.217,
+     "dur": 3.0,
+     "speed": 1.252,
+     "move": {
+      "to": [
+       18.526,
+       -35.351
+      ]
+     },
+     "phase": 0.165
+    },
+    {
+     "char": "dark_army_6",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.149,
+     "move": {
+      "place": [
+       17.754,
+       -16.48
+      ],
+      "to": [
+       17.754,
+       -16.48
+      ]
+     },
+     "phase": 0.976
+    },
+    {
+     "char": "dark_army_6",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.149,
+     "dur": 3.672,
+     "speed": 1.224,
+     "move": {
+      "to": [
+       19.741,
+       -34.368
+      ]
+     },
+     "phase": 0.976
+    },
+    {
+     "char": "dark_army_7",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.099,
+     "move": {
+      "place": [
+       19.365,
+       -15.906
+      ],
+      "to": [
+       19.365,
+       -15.906
+      ]
+     },
+     "phase": 0.795
+    },
+    {
+     "char": "dark_army_7",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.099,
+     "dur": 3.772,
+     "speed": 1.198,
+     "move": {
+      "to": [
+       20.984,
+       -33.449
+      ]
+     },
+     "phase": 0.795
+    },
+    {
+     "char": "dark_army_8",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.666,
+     "move": {
+      "place": [
+       20.992,
+       -15.368
+      ],
+      "to": [
+       20.992,
+       -15.368
+      ]
+     },
+     "phase": 0.411
+    },
+    {
+     "char": "dark_army_8",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.666,
+     "dur": 3.0,
+     "speed": 1.175,
+     "move": {
+      "to": [
+       22.254,
+       -32.588
+      ]
+     },
+     "phase": 0.411
+    },
+    {
+     "char": "dark_army_9",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.014,
+     "dur": 3.416,
+     "speed": 1.153,
+     "move": {
+      "place": [
+       22.635,
+       -14.864
+      ],
+      "to": [
+       23.55,
+       -31.782
+      ]
+     },
+     "phase": 0.613
+    },
+    {
+     "char": "dark_army_10",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.888,
+     "move": {
+      "place": [
+       24.293,
+       -14.393
+      ],
+      "to": [
+       24.293,
+       -14.393
+      ]
+     },
+     "phase": 0.857
+    },
+    {
+     "char": "dark_army_10",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.888,
+     "dur": 3.34,
+     "speed": 1.132,
+     "move": {
+      "to": [
+       24.869,
+       -31.028
+      ]
+     },
+     "phase": 0.857
+    },
+    {
+     "char": "dark_army_11",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.361,
+     "move": {
+      "place": [
+       25.965,
+       -13.952
+      ],
+      "to": [
+       25.965,
+       -13.952
+      ]
+     },
+     "phase": 0.819
+    },
+    {
+     "char": "dark_army_11",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.361,
+     "dur": 3.358,
+     "speed": 1.114,
+     "move": {
+      "to": [
+       26.211,
+       -30.323
+      ]
+     },
+     "phase": 0.819
+    },
+    {
+     "char": "dark_army_12",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.797,
+     "move": {
+      "place": [
+       27.65,
+       -13.539
+      ],
+      "to": [
+       27.65,
+       -13.539
+      ]
+     },
+     "phase": 0.476
+    },
+    {
+     "char": "dark_army_12",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.797,
+     "dur": 3.55,
+     "speed": 1.097,
+     "move": {
+      "to": [
+       27.574,
+       -29.662
+      ]
+     },
+     "phase": 0.476
+    },
+    {
+     "char": "dark_army_13",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.322,
+     "move": {
+      "place": [
+       29.347,
+       -13.152
+      ],
+      "to": [
+       29.347,
+       -13.152
+      ]
+     },
+     "phase": 0.208
+    },
+    {
+     "char": "dark_army_13",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.322,
+     "dur": 3.829,
+     "speed": 1.081,
+     "move": {
+      "to": [
+       28.955,
+       -29.044
+      ]
+     },
+     "phase": 0.208
+    },
+    {
+     "char": "dark_army_14",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.069,
+     "move": {
+      "place": [
+       31.056,
+       -12.79
+      ],
+      "to": [
+       31.056,
+       -12.79
+      ]
+     },
+     "phase": 0.62
+    },
+    {
+     "char": "dark_army_14",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.069,
+     "dur": 3.0,
+     "speed": 1.067,
+     "move": {
+      "to": [
+       30.356,
+       -28.465
+      ]
+     },
+     "phase": 0.62
+    },
+    {
+     "char": "dark_army_15",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.154,
+     "move": {
+      "place": [
+       32.775,
+       -12.452
+      ],
+      "to": [
+       32.775,
+       -12.452
+      ]
+     },
+     "phase": 0.477
+    },
+    {
+     "char": "dark_army_15",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.154,
+     "dur": 3.591,
+     "speed": 1.055,
+     "move": {
+      "to": [
+       31.773,
+       -27.923
+      ]
+     },
+     "phase": 0.477
+    },
+    {
+     "char": "dark_army_16",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.876,
+     "move": {
+      "place": [
+       34.504,
+       -12.135
+      ],
+      "to": [
+       34.504,
+       -12.135
+      ]
+     },
+     "phase": 0.962
+    },
+    {
+     "char": "dark_army_16",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.876,
+     "dur": 3.526,
+     "speed": 1.043,
+     "move": {
+      "to": [
+       33.206,
+       -27.416
+      ]
+     },
+     "phase": 0.962
+    },
+    {
+     "char": "dark_army_17",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.704,
+     "move": {
+      "place": [
+       36.242,
+       -11.838
+      ],
+      "to": [
+       36.242,
+       -11.838
+      ]
+     },
+     "phase": 0.635
+    },
+    {
+     "char": "dark_army_17",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.704,
+     "dur": 3.343,
+     "speed": 1.033,
+     "move": {
+      "to": [
+       34.654,
+       -26.941
+      ]
+     },
+     "phase": 0.635
+    },
+    {
+     "char": "dark_army_18",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.486,
+     "move": {
+      "place": [
+       37.989,
+       -11.561
+      ],
+      "to": [
+       37.989,
+       -11.561
+      ]
+     },
+     "phase": 0.225
+    },
+    {
+     "char": "dark_army_18",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.486,
+     "dur": 3.709,
+     "speed": 1.024,
+     "move": {
+      "to": [
+       36.116,
+       -26.497
+      ]
+     },
+     "phase": 0.225
+    },
+    {
+     "char": "dark_army_19",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.092,
+     "move": {
+      "place": [
+       39.745,
+       -11.301
+      ],
+      "to": [
+       39.745,
+       -11.301
+      ]
+     },
+     "phase": 0.73
+    },
+    {
+     "char": "dark_army_19",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.092,
+     "dur": 3.0,
+     "speed": 1.016,
+     "move": {
+      "to": [
+       37.592,
+       -26.081
+      ]
+     },
+     "phase": 0.73
+    },
+    {
+     "char": "dark_army_20",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.36,
+     "move": {
+      "place": [
+       41.508,
+       -11.058
+      ],
+      "to": [
+       41.508,
+       -11.058
+      ]
+     },
+     "phase": 0.55
+    },
+    {
+     "char": "dark_army_20",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.36,
+     "dur": 3.652,
+     "speed": 1.009,
+     "move": {
+      "to": [
+       39.079,
+       -25.692
+      ]
+     },
+     "phase": 0.55
+    },
+    {
+     "char": "dark_army_21",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.577,
+     "move": {
+      "place": [
+       43.278,
+       -10.83
+      ],
+      "to": [
+       43.278,
+       -10.83
+      ]
+     },
+     "phase": 0.322
+    },
+    {
+     "char": "dark_army_21",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.577,
+     "dur": 3.523,
+     "speed": 1.003,
+     "move": {
+      "to": [
+       40.578,
+       -25.328
+      ]
+     },
+     "phase": 0.322
+    },
+    {
+     "char": "dark_army_22",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.25,
+     "move": {
+      "place": [
+       45.055,
+       -10.617
+      ],
+      "to": [
+       45.055,
+       -10.617
+      ]
+     },
+     "phase": 0.528
+    },
+    {
+     "char": "dark_army_22",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.25,
+     "dur": 3.72,
+     "speed": 0.998,
+     "move": {
+      "to": [
+       42.088,
+       -24.987
+      ]
+     },
+     "phase": 0.528
+    },
+    {
+     "char": "dark_army_23",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.232,
+     "move": {
+      "place": [
+       46.838,
+       -10.417
+      ],
+      "to": [
+       46.838,
+       -10.417
+      ]
+     },
+     "phase": 0.476
+    },
+    {
+     "char": "dark_army_23",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.232,
+     "dur": 3.0,
+     "speed": 0.994,
+     "move": {
+      "to": [
+       43.607,
+       -24.668
+      ]
+     },
+     "phase": 0.476
+    },
+    {
+     "char": "dark_army_24",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.031,
+     "dur": 3.706,
+     "speed": 0.991,
+     "move": {
+      "place": [
+       48.627,
+       -10.231
+      ],
+      "to": [
+       45.137,
+       -24.369
+      ]
+     },
+     "phase": 0.639
+    },
+    {
+     "char": "dark_army_25",
+     "clip": "Idle_Loop",
+     "at": 0.0,
+     "dur": 0.088,
+     "move": {
+      "place": [
+       50.422,
+       -10.056
+      ],
+      "to": [
+       50.422,
+       -10.056
+      ]
+     },
+     "phase": 0.791
+    },
+    {
+     "char": "dark_army_25",
+     "clip": "Jog_Fwd_Loop",
+     "at": 0.088,
+     "dur": 3.743,
+     "speed": 0.988,
+     "move": {
+      "to": [
+       46.674,
+       -24.089
+      ]
+     },
+     "phase": 0.791
+    }
+   ],
+   "narration": "drops their weapons, and retreats into the forest."
+  },
+  {
+   "dur": 2.37,
+   "time": "day",
+   "camera": {
+    "target": {
+     "char": "dark_army_10",
+     "offset": [
+      0.0,
+      0.0,
+      0.148
+     ]
+    },
+    "from": {
+     "az": 39.98,
+     "dist": 4.45,
+     "h": 1.513,
+     "lens": 44
+    },
+    "to": {
+     "az": 79.98,
+     "dist": 3.56,
+     "h": 1.513,
+     "lens": 44
+    },
+    "frame": "waist"
+   },
+   "actions": []
+  }
+ ],
+ "title": "Dawn at the Bridge",
+ "narrator": {
+  "engine": "kokoro",
+  "id": "kokoro:bm_george:0.93"
+ }
+}
