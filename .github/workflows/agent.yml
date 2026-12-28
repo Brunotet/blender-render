@@ -1,0 +1,29 @@
+name: agent-probe
+
+# one question to the Joj agent through the relay, to time it and see who answered (agent or fallback model)
+on:
+  workflow_dispatch:
+    inputs:
+      ask:  { description: "Question for the agent", default: "Reply with the single word: ready" }
+      json: { description: "JSON mode (true/false)", default: "false" }
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Ask the agent through the relay
+        env:
+          STORY_LLM_URL: ${{ secrets.STORY_LLM_URL }}
+          STORY_LLM_KEY: ${{ secrets.STORY_LLM_KEY }}
+          ASK: ${{ inputs.ask }}
+          JSON_MODE: ${{ inputs.json }}
+        run: |
+          if [ "$JSON_MODE" = "true" ]; then python story/agent.py "$ASK" --json; else python story/agent.py "$ASK"; fi
