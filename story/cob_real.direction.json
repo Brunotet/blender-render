@@ -4,136 +4,136 @@
  "beats": {
   "0": {
    "shot": "aerial",
-   "move": "descend",
+   "move": "static",
    "side": "front",
-   "energy": 1.0,
-   "why": "valley reveals its hidden depth"
+   "energy": 1.4,
+   "why": "establish valley before the fall"
   },
   "1": {
    "shot": "wide",
    "move": "pull",
    "side": "right",
-   "energy": 1.4,
-   "why": "the fall isolates Nuñez"
+   "energy": 1.8,
+   "why": "pull back for the fall"
   },
   "2": {
    "shot": "low",
-   "move": "push",
+   "move": "static",
    "side": "behind_left",
-   "energy": 1.4,
-   "why": "pain makes Nuñez human"
+   "energy": 1.0,
+   "why": "collapse lands in silence"
   },
   "3": {
    "shot": "wide",
+   "move": "static",
    "side": "left",
-   "energy": 1.0,
-   "why": "Nuñez enters their world"
+   "energy": 1.4,
+   "why": "his imagined throne appears"
   },
   "4": {
    "shot": "close",
    "move": "push",
    "side": "front",
    "energy": 1.4,
-   "why": "pride lifts Nuñez's face"
+   "why": "pride turns into proclamation"
   },
   "5": {
    "shot": "medium",
-   "move": "arc",
+   "move": "static",
    "side": "right",
-   "energy": 1.0,
-   "why": "their stillness unsettles Nuñez"
+   "energy": 0.8,
+   "why": "their faces stay unreadable"
   },
   "6": {
    "shot": "close",
-   "move": "pull",
+   "move": "zoom",
    "side": "front",
-   "energy": 1.4,
-   "why": "certainty cracks open"
+   "energy": 1.8,
+   "why": "his certainty cracks"
   },
   "7": {
    "shot": "medium",
-   "move": "orbit",
+   "move": "arc",
    "side": "left",
    "energy": 1.0,
-   "why": "their words confuse Nuñez"
+   "why": "they diagnose his words as madness"
   },
   "8": {
    "shot": "close",
-   "move": "push",
+   "move": "static",
    "side": "right",
    "energy": 0.8,
-   "why": "doctors weigh Nuñez's madness"
+   "why": "doctors weigh his claim"
   },
   "9": {
    "shot": "low",
-   "move": "rise",
+   "move": "push",
    "side": "front",
-   "energy": 1.8,
-   "why": "crowd turns against Nuñez"
+   "energy": 1.4,
+   "why": "their voices close over him"
   },
   "10": {
    "shot": "medium",
-   "move": "descend",
+   "move": "pull",
    "side": "left",
-   "energy": 1.0,
-   "why": "Nuñez loses the room"
+   "energy": 0.8,
+   "why": "he hears their certainty"
   },
   "11": {
    "shot": "wide",
    "move": "static",
    "side": "front",
    "energy": 1.0,
-   "why": "love becomes the price"
+   "why": "love makes the cost clear"
   },
   "12": {
    "shot": "medium",
-   "move": "arc",
    "side": "right",
    "energy": 1.0,
-   "why": "medicine closes in"
+   "why": "the doctors take command"
   },
   "13": {
    "shot": "close",
-   "move": "push",
+   "move": "descend",
    "side": "left",
    "energy": 1.4,
-   "why": "touch turns clinical"
+   "why": "hands close on her eyes"
   },
   "14": {
    "shot": "medium",
    "move": "pull",
    "side": "right",
    "energy": 1.0,
-   "why": "Nuñez's future is carried"
+   "why": "she is carried toward surgery"
   },
   "15": {
    "shot": "aerial",
    "move": "rise",
    "side": "front",
    "energy": 1.4,
-   "why": "dawn offers escape"
+   "why": "sunrise reveals his way out"
   },
   "16": {
    "shot": "medium",
    "move": "push",
    "side": "right",
    "energy": 1.8,
-   "why": "Nuñez sees wonder"
+   "why": "he sees light again"
   },
   "17": {
    "shot": "low",
    "move": "rise",
    "side": "left",
    "energy": 1.8,
-   "why": "Nuñez chooses the climb"
+   "why": "he climbs toward freedom"
   }
  },
  "rejected": [
-  "beat 3: unknown move 'follow'"
+  "beat 12: unknown move 'follow'"
  ],
  "dropped": [],
  "models": [
   "joj-agent"
  ],
- "seconds": 138.6
+ "seconds": 122.3
 }
