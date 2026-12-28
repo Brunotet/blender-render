@@ -34,23 +34,42 @@ jobs:
           echo "KOKORO_DIR=$PWD" >> "$GITHUB_ENV"   # already inside kokoro/
       - name: Regenerate the LLM prompt from the live vocabulary
         run: python story/prompt.py
+      - name: Art director (the Joj agent directs camera + acting; this step can never stop the render, the built-in camera is the backup)
+        id: direct
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          STORY_LLM_URL: ${{ secrets.STORY_LLM_URL }}
+          STORY_LLM_KEY: ${{ secrets.STORY_LLM_KEY }}
+        run: |
+          rm -f "story/${{ inputs.name }}.direction.json"      # never apply a stale direction from an older storyboard
+          python story/direct.py "story/${{ inputs.name }}.story.json"
       - name: Compile storyboard (hard-fails with the full error list; the report is committed either way)
         id: compile
         continue-on-error: true
         run: |
+          DIRECTION=""
+          if [ -f "story/${{ inputs.name }}.direction.json" ]; then DIRECTION="--direction story/${{ inputs.name }}.direction.json"; fi
           python story/compile.py "story/${{ inputs.name }}.story.json" \
             --out "scenes/shots/${{ inputs.name }}.json" --report "story/${{ inputs.name }}.report.json" \
-            --tts --fps ${{ inputs.fps }}
+            --tts --fps ${{ inputs.fps }} $DIRECTION
       - name: Commit compiled shot list + report
         run: |
           git config user.name "story-compiler"; git config user.email "story-compiler@users.noreply.github.com"
-          git add -f story/PROMPT.md "story/${{ inputs.name }}.report.json" "scenes/shots/${{ inputs.name }}.json" 2>/dev/null || true
+          git add -f story/PROMPT.md "story/${{ inputs.name }}.report.json" "story/${{ inputs.name }}.direction.json" "scenes/shots/${{ inputs.name }}.json" 2>/dev/null || true
           git commit -m "story: compile ${{ inputs.name }} (${{ steps.compile.outcome }})" || echo "nothing to commit"
           git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
           git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Fail on compile errors
         if: steps.compile.outcome != 'success'
         run: echo "compile failed - see story/${{ inputs.name }}.report.json" && exit 1
+      - name: Back-turned audit (nobody may stand with his back to the lead; a few borderline samples are tolerated, more hard-fails before any GPU time is spent)
+        if: steps.compile.outcome == 'success'
+        run: |
+          python scenes/facing_audit.py "scenes/shots/${{ inputs.name }}.json" | tee /tmp/facing.txt || true
+          N=$(tail -1 /tmp/facing.txt | cut -d' ' -f1)
+          if [ "$N" -gt 2 ]; then echo "::error::$N back-turned flags in the shot list"; exit 1; fi
+          if [ "$N" -gt 0 ]; then echo "::warning::$N borderline back-turned samples"; fi
       - name: Dispatch render
         if: inputs.render == 'true'
         env:
