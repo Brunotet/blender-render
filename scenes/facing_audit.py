@@ -50,9 +50,25 @@ def audit(spec):
     return bad
 
 
+def pops(spec):
+    """Mid-shot cuts: a character that is hard-placed (move.place) anywhere but at the start of a shot pops from one spot to another in plain view.
+    Returns [(shot, char, action index in that character's list, `at`)]."""
+    out = []
+    for si, sh in enumerate(spec["shots"]):
+        per = {}
+        for a in sh.get("actions", []):
+            per.setdefault(a["char"], []).append(a)
+        for c, acts in per.items():
+            acts.sort(key=lambda a: a.get("at", 0))
+            for k, a in enumerate(acts):
+                if "place" in (a.get("move") or {}) and (k > 0 or a.get("at", 0) > 0.05):
+                    out.append((si, c, k, a.get("at", 0)))
+    return out
+
+
 if __name__ == "__main__":
     spec = json.load(open(sys.argv[1]))
-    bad = audit(spec)
+    bad = audit(spec) + [(si, 0, c, "mid-shot pop", k, 0, at) for si, c, k, at in pops(spec)]
     for b in bad:
         print(b)
     print(len(bad), "flags over", len(spec["shots"]), "shots")

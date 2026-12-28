@@ -182,6 +182,17 @@ finally:
 assert len(facing_audit.audit(spec_off)) >= 3, "without the social pass the story has back-turned people (the audit must see them)"
 print("PASS no back-turned people near the lead with the social pass; the audit finds them without it")
 
+# ---- a cut happens at the shot cut: a late-starting action that carries `place` gets an idle hold in front of it (no mid-shot pop)
+per = {"a": [dict(char="a", clip="Walk_Loop", at=0.4, dur=1.4, move={"place": [1.0, 2.0], "to": [3.0, 4.0]})],
+       "b": [dict(char="b", clip="Idle_Loop", at=0.0, dur=0.4, move={"place": [5.0, 5.0], "to": [5.0, 5.0]}), dict(char="b", clip="Walk_Loop", at=0.4, dur=1.0, move={"to": [6.0, 6.0]})]}
+C.Compiler.hold_places(per)
+assert per["a"][0]["clip"] == "Idle_Loop" and per["a"][0]["at"] == 0.0 and per["a"][0]["dur"] == 0.4 and per["a"][0]["move"]["place"] == [1.0, 2.0], per["a"]
+assert "place" not in per["a"][1]["move"] and per["a"][1]["move"]["to"] == [3.0, 4.0] and len(per["b"]) == 2, per
+spec_p = {"shots": [{"dur": 2, "actions": [dict(char="a", clip="Walk_Loop", at=0.4, dur=1.0, move={"place": [1, 1], "to": [2, 2]})]}]}
+assert facing_audit.pops(spec_p) and not facing_audit.pops({"shots": [{"dur": 2, "actions": per["a"]}]})
+assert facing_audit.pops(spec0) == [] and facing_audit.pops(spec1) == [], (facing_audit.pops(spec0), facing_audit.pops(spec1))
+print("PASS cuts only happen at the shot cut (no character pops from one spot to another in the middle of a shot)")
+
 # ---- disabled agent: the pass writes a fallback direction and never raises
 os.environ["STORY_AGENT"] = "0"
 assert not agent.enabled()

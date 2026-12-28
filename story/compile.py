@@ -806,6 +806,10 @@ class Compiler(Stage):
                             if fq_:
                                 mv_["face_at"] = [round(fq_[0], 3), round(fq_[1], 3)]
                             seq.append(dict(char=cid, clip="Idle_Loop", at=0.0, dur=round(t_at, 3), move=mv_))
+                            if "move" in act:                         # the explicit `from` wins over the arrival cut of an earlier journey: one cut per beat, at the shot cut
+                                act["move"].pop("place", None)
+                                if not act["move"]:
+                                    act.pop("move")
                         else:
                             act.setdefault("move", {})["place"] = place
                     start = fp
@@ -981,6 +985,7 @@ class Compiler(Stage):
                 ch["_place"] = False; ch["seen"] = True
             if ch.get("_jump"):
                 ch["pos"] = ch.pop("_jump"); ch["_place"] = True
+        self.hold_places(per)
         self.body_pass(per, falls)
         self.social_pass(per)
         for cid, seq in per.items():                           # every crowd member runs their own copy of a shared motion: own phase, own speed
@@ -993,6 +998,24 @@ class Compiler(Stage):
                     if "speed" not in act and "move" not in act:
                         act["speed"] = round(ch["vary"], 3)
         return per, pts, falls
+
+    @staticmethod
+    def hold_places(per):
+        """A cut (`place`) may only happen at the shot cut. If a member's first action of the beat starts late (a crowd member's own start delay, a
+        turn lead) and carries the cut, he would stand at his old spot and pop to the new one in the middle of the shot. The cut moves to the start of
+        the beat: an idle pose holds the new spot until his own start, and the late action simply continues from there."""
+        for cid, seq in per.items():
+            if not seq:
+                continue
+            first = min(seq, key=lambda a: a["at"])
+            mv = first.get("move") or {}
+            if "place" in mv and first["at"] > 0.05:
+                hold = dict(char=cid, clip="Idle_Loop", at=0.0, dur=round(first["at"], 3), move={"place": list(mv["place"]), "to": list(mv["place"])})
+                if "yaw" in mv:
+                    hold["move"]["yaw"] = mv["yaw"]
+                mv.pop("place")
+                mv.pop("yaw", None)
+                seq.insert(0, hold)
 
     FACE_RADIUS = 6.5                      # people this close to the lead are "with" him
     FACE_OFF = math.radians(100)           # more than this away from facing him = back turned
