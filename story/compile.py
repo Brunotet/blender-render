@@ -768,7 +768,10 @@ class Compiler(Stage):
                 t_at = a.get("at", seq[-1]["at"] + seq[-1]["dur"] if seq else 0.0)
                 grp = ch["group"] is not None
                 if grp:
-                    t_at += ch["delay"] + extra
+                    lag = ch["delay"] + extra                    # a member's own start delay: in a narrated beat it may not eat the beat (the picture must not outlast the voice)
+                    if beat.get("_cap"):
+                        lag = min(lag, 0.22 * float(beat["_cap"]))
+                    t_at += lag
                 act = dict(char=cid, clip=clip, at=round(t_at, 3))
                 if "energy" in a:
                     try:
@@ -797,7 +800,12 @@ class Compiler(Stage):
                             continue
                         place = [round(fp[0], 3), round(fp[1], 3)]
                         if t_at > 0.05:                           # staggered start (crowd): appear at the CUT, stand there until this member's own start
-                            seq.append(dict(char=cid, clip="Idle_Loop", at=0.0, dur=round(t_at, 3), move={"place": place, "to": place}))
+                            mv_ = {"place": place, "to": place}
+                            ft_ = a.get("face_at") or a.get("face")        # ... already facing where the member will face: no pop when the own start comes
+                            fq_ = self.loc(ft_, actx + ".face") if ft_ is not None else None
+                            if fq_:
+                                mv_["face_at"] = [round(fq_[0], 3), round(fq_[1], 3)]
+                            seq.append(dict(char=cid, clip="Idle_Loop", at=0.0, dur=round(t_at, 3), move=mv_))
                         else:
                             act.setdefault("move", {})["place"] = place
                     start = fp
@@ -826,7 +834,7 @@ class Compiler(Stage):
                         wantw = a.get("secs")                                  # the walk to the place of the action is a journey like any other: it may not outlast the beat
                         budw = max(V.PACE_BUDGET_X * float(wantw), V.PACE_BUDGET_MIN) if wantw else V.PACE_BUDGET_NONE
                         if beat.get("_cap"):
-                            budw = min(budw, max(1.2, float(beat["_cap"]) - 0.35 - float(act.get("at", 0.0))))
+                            budw = min(budw, max(1.2, float(beat["_cap"]) - 0.35 - float(act.get("at", 0.0)) - min(1.0, V.CLIP_LEN.get(clip, 1.0))))   # (the action itself follows the walk)
                         distw = self._plen(start, route)
                         if distw / (V.LOCO[wclip] * V.SPEED_RANGE[1]) > budw:          # too far for the story: show the first part, then cut to the arrival
                             capw = V.LOCO[wclip] * V.SPEED_RANGE[1] * budw
@@ -915,7 +923,11 @@ class Compiler(Stage):
                             gait = (lo_s, hi_s)
                         budget = max(V.PACE_BUDGET_X * float(want), V.PACE_BUDGET_MIN) if want else V.PACE_BUDGET_NONE
                         if beat.get("_cap"):                                  # a narrated scene: the picture may not outlast the voice by much
-                            budget = min(budget, max(1.2, float(beat["_cap"]) - 0.35 - float(act.get("at", 0.0))))
+                            room = max(1.2, float(beat["_cap"]) - 0.35 - float(act.get("at", 0.0)))
+                            lead0 = self._turn_lead((self.chars.get(cid) or {}).get("yaw"), start, route[0], True)      # (the turn on the spot comes out of the same time)
+                            budget = min(budget, max(0.8, room - lead0))
+                            if want:
+                                want = min(float(want), budget)
                         if dist / (v0 * gait[1]) > budget:                    # longer than the story can afford: show the first part, then cut to the arrival
                             cap = v0 * gait[1] * budget
                             self.warn(f"{actx}: the journey is {dist:.0f} m; showing {cap:.0f} m ({budget:.0f} s), then cutting to the arrival")
@@ -970,6 +982,7 @@ class Compiler(Stage):
             if ch.get("_jump"):
                 ch["pos"] = ch.pop("_jump"); ch["_place"] = True
         self.body_pass(per, falls)
+        self.social_pass(per)
         for cid, seq in per.items():                           # every crowd member runs their own copy of a shared motion: own phase, own speed
             ch = self.chars[cid]
             if ch["group"] is None and (ch.get("hero") or "_persona" not in ch):
@@ -980,6 +993,66 @@ class Compiler(Stage):
                     if "speed" not in act and "move" not in act:
                         act["speed"] = round(ch["vary"], 3)
         return per, pts, falls
+
+    FACE_RADIUS = 6.5                      # people this close to the lead are "with" him
+    FACE_OFF = math.radians(100)           # more than this away from facing him = back turned
+    HERO_OFF = math.radians(110)
+
+    def social_pass(self, per):
+        """Nobody stands with his back to the person he is with. At the cut that starts the beat, an idle person within earshot of the lead who faces away
+        from him is turned to face him, and the lead himself faces the people around him when he talks or listens with his back to them. (A cut hides the
+        turn: it uses the same instant `place` + `face_at` the staging uses.) People who walk, lie, sit or have a facing of their own in this beat are left alone."""
+        hero = next((c for c in self.chars.values() if c.get("hero")), None)
+        if hero is None:
+            return
+        H = (float(hero["pos"][0]), float(hero["pos"][1]))
+
+        def idle_only(cid):
+            return all(a["clip"] not in V.LOCO and not (a.get("move") or {}).get("face_at") and not (a.get("move") or {}).get("mode") for a in per.get(cid, []))
+
+        def ends_idle(cid):                                    # walked in this beat and then stands: the last action may turn him to face the lead (an on-the-spot turn after arriving)
+            seq = per.get(cid) or []
+            return bool(seq) and seq[-1]["clip"] not in V.LOCO and not (seq[-1].get("move") or {}).get("face_at") and not (seq[-1].get("move") or {}).get("mode") \
+                and all(not (a.get("move") or {}).get("face_at") and not (a.get("move") or {}).get("mode") for a in seq)
+
+        def turn(cid, target):
+            ch = self.chars[cid]
+            x, y = float(ch["pos"][0]), float(ch["pos"][1])
+            mv = dict(place=[round(x, 3), round(y, 3)], to=[round(x, 3), round(y, 3)], face_at=[round(target[0], 3), round(target[1], 3)])
+            seq = per.get(cid)
+            if seq and any(a["clip"] in V.LOCO for a in seq):      # walked first: the turn happens on the spot once he arrives (no cut to hide it)
+                last = seq[-1]
+                last["move"] = dict(last.get("move") or {}, to=mv["to"], face_at=mv["face_at"])
+            elif seq:
+                first = seq[0]
+                first["move"] = dict(first.get("move") or {}, **mv)
+            else:
+                clip = ch.get("_idle") or "Idle_Loop"
+                per[cid] = [dict(char=cid, clip=clip, at=0.0, dur=1.0, _open=True, move=mv)]
+            ch["yaw"] = math.atan2(target[0] - x, -(target[1] - y))
+            ch["seen"] = True
+            self.warn(f"social: {cid} turned to face {'the people round him' if cid == hero['id'] else hero['id']} (back was turned)")
+
+        near = []
+        for cid, ch in self.chars.items():
+            if cid == hero["id"] or ch.get("state", "UP") != "UP" or ch.get("yaw") is None:
+                continue
+            x, y = float(ch["pos"][0]), float(ch["pos"][1])
+            d = math.hypot(H[0] - x, H[1] - y)
+            if not 0.3 < d <= self.FACE_RADIUS:
+                continue
+            near.append((cid, x, y))
+            if not (idle_only(cid) or ends_idle(cid)):
+                continue
+            want = math.atan2(H[0] - x, -(H[1] - y))
+            if abs(MO.wrap(ch["yaw"] - want)) > self.FACE_OFF:
+                turn(cid, H)
+        hid = hero["id"]
+        if len(near) >= 2 and hero.get("state", "UP") == "UP" and hero.get("yaw") is not None and idle_only(hid):
+            cx = sum(n[1] for n in near) / len(near); cy = sum(n[2] for n in near) / len(near)
+            want = math.atan2(cx - H[0], -(cy - H[1]))
+            if abs(MO.wrap(hero["yaw"] - want)) > self.HERO_OFF:
+                turn(hid, (cx, cy))
 
     def body_pass(self, per, falls):
         """Body-state continuity. Every character has a state (UP / LIE / SLIDE / SIT); an action may only start from the state its clip needs.
@@ -1396,7 +1469,7 @@ class Compiler(Stage):
                 for cid, seq in per.items():
                     for a in seq:
                         chain_end = max(chain_end, a["at"] + (a["dur"] if not a.get("_open") else a.get("_min", 0.0)))
-                need = max(need, chain_end + 0.35)
+                need = max(need, chain_end + (0.2 if b.get("_cap") else 0.35))        # (a narrated beat ends soon after its action: the voice is waiting)
                 sp = pieces[bi]
                 spd = (pdur[bi] if bi in pdur else self.speech(sp, b.get("voice", sc.get("voice", voice)))) if sp else 0.0
                 ev = self.cue_events(b, per)
@@ -1602,8 +1675,15 @@ def main():
     ap.add_argument("story"); ap.add_argument("--out", required=True); ap.add_argument("--report")
     ap.add_argument("--tts", action="store_true", help="measure narration with the real narrator engines (see narrator.py) instead of estimating")
     ap.add_argument("--fps", type=int, default=24)
+    ap.add_argument("--direction", help="story/<name>.direction.json from story/direct.py: the art director's camera + acting advice (optional; absent or empty = built-in camera)")
     a = ap.parse_args()
     sb = json.load(open(a.story))
+    directed = None
+    if a.direction and os.path.exists(a.direction):
+        import direct
+        dr = json.load(open(a.direction))
+        directed = dict(status=dr.get("status"), models=dr.get("models"), beats_changed=direct.apply(sb, dr), reason=dr.get("reason"))
+        print(f"direction: {directed['status']}, {directed['beats_changed']} beats re-directed by {directed['models']}", file=sys.stderr)
     tts, tts_pieces, proto = None, None, None
     if a.tts:
         import narrator
@@ -1637,6 +1717,8 @@ def main():
         rep["narrator"] = dict(spec["narrator"], notes=proto.notes)
     json.dump(spec, open(a.out, "w"), indent=1)
     rep["ok"] = True
+    if directed:
+        rep["direction"] = directed
     if a.report:
         json.dump(rep, open(a.report, "w"), indent=1)
     print(json.dumps(rep, indent=1))

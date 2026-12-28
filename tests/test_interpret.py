@@ -27,7 +27,7 @@ def truth_scenes_for(user):
     return out
 
 
-def fake_ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=170):
+def fake_ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=170, agent=None):
     CALLS["n"] += 1
     assert "Storyboard writer" in system, "system prompt must come from prompt.build()"
     if user.startswith("TASK: OUTLINE"):
@@ -202,7 +202,7 @@ def shape_tests():
     import subprocess, tempfile
     state = {"strings": 0, "list": 0, "outline_list": 0}
 
-    def ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=170):
+    def ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=170, agent=None):
         if user.startswith("TASK: OUTLINE"):
             if state["outline_list"] < 1:
                 state["outline_list"] += 1

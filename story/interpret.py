@@ -116,21 +116,35 @@ def auto_chunk_words(system, tpm=None):
     return max(30, min(160, fit(system, "x" * 2600, 99999, tpm) // 40))
 
 
-def ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=170):
-    """One relay call with back-off. Rate limits and provider hiccups are retried; auth errors are not."""
+WHO = {}                                              # which model answered how many calls (written into the interpret report)
+
+
+def ask(system, user, json_mode=True, max_tokens=5000, tries=6, timeout=None, agent=None):
+    """One relay call with back-off. Rate limits and provider hiccups are retried; auth errors are not.
+    agent=True asks the Joj agent first (the relay itself falls back to Groq / Hugging Face if the agent is down or its JSON is invalid);
+    agent=None follows STORY_AGENT (default on)."""
     url, key = os.environ.get("STORY_LLM_URL"), os.environ.get("STORY_LLM_KEY")
     if not url or not key:
         raise RelayError("STORY_LLM_URL / STORY_LLM_KEY are not set")
+    if agent is None:
+        agent = os.environ.get("STORY_AGENT", "1") != "0"
+    timeout = timeout or (300 if agent else 170)
     max_tokens = fit(system, user, max_tokens)
     in_tok = est_tokens(system, user)
-    PACER.wait(in_tok + max_tokens + REASON, TPM)
+    if not agent:                                      # (the agent has no per-minute token cap we know of; the Groq chain behind it does)
+        PACER.wait(in_tok + max_tokens + REASON, TPM)
     body = {"system": system, "prompt": user, "json": json_mode, "max_tokens": max_tokens, "temperature": 0.2}
+    if agent:
+        body["agent"] = True
     wait, err = 8, ""
     for n in range(tries):
         try:
             d = _post(url, key, body, timeout)
             if d.get("ok") and d.get("text"):
-                PACER.charge(in_tok + est_tokens(d["text"]) + 600)   # input + reply + the reasoning the provider also counts
+                who = str(d.get("model") or "?")
+                WHO[who] = WHO.get(who, 0) + 1
+                if who != "joj-agent":
+                    PACER.charge(in_tok + est_tokens(d["text"]) + 600)   # input + reply + the reasoning the provider also counts
                 return d["text"]
             err = str(d.get("error") or "empty reply")
         except urllib.error.HTTPError as e:
@@ -164,7 +178,7 @@ def ask_json(system, user, check, max_tokens=5000, attempts=4):
     """Ask until the reply parses AND `check(obj)` returns no problems; problems are told back to the model."""
     msg, last = user, None
     for n in range(attempts):
-        text = ask(system, msg, True, max_tokens)
+        text = ask(system, msg, True, max_tokens, agent=(None if n == 0 else False))      # first try: the agent; after a rejected reply: the strict-JSON chain (hands in hand)
         try:
             obj = extract_json(text)
             problems = check(obj)
@@ -440,7 +454,7 @@ def main():
         log(str(e))
         sys.exit(3)
     json.dump(sb, open(out, "w"), indent=1, ensure_ascii=False)
-    json.dump({"ok": True, "report": rep, "history": hist}, open(rep_path, "w"), indent=1, ensure_ascii=False)
+    json.dump({"ok": True, "report": rep, "history": hist, "answered_by": WHO}, open(rep_path, "w"), indent=1, ensure_ascii=False)
     log(f"wrote {out}: {rep['frames']} frames, {rep['shots']} shots, {len(rep['warnings'])} warnings, {len(hist) - 1} repair rounds")
 
 
