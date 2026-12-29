@@ -4,136 +4,135 @@
  "beats": {
   "0": {
    "shot": "aerial",
-   "move": "static",
+   "move": "descend",
    "side": "front",
-   "energy": 1.4,
-   "why": "establish valley before the fall"
+   "energy": 1.0,
+   "why": "descend into the hidden valley"
   },
   "1": {
    "shot": "wide",
    "move": "pull",
    "side": "right",
-   "energy": 1.8,
-   "why": "pull back for the fall"
+   "energy": 1.4,
+   "why": "pull back as he slips away"
   },
   "2": {
    "shot": "low",
-   "move": "static",
+   "move": "push",
    "side": "behind_left",
-   "energy": 1.0,
-   "why": "collapse lands in silence"
+   "energy": 1.4,
+   "why": "push in on his defeat"
   },
   "3": {
    "shot": "wide",
    "move": "static",
    "side": "left",
-   "energy": 1.4,
-   "why": "his imagined throne appears"
+   "energy": 1.0,
+   "why": "hold wide, village receives him"
   },
   "4": {
    "shot": "close",
    "move": "push",
    "side": "front",
    "energy": 1.4,
-   "why": "pride turns into proclamation"
+   "why": "push in on his pride"
   },
   "5": {
    "shot": "medium",
-   "move": "static",
+   "move": "orbit",
    "side": "right",
-   "energy": 0.8,
-   "why": "their faces stay unreadable"
+   "energy": 1.0,
+   "why": "orbit reveals the listening crowd"
   },
   "6": {
    "shot": "close",
    "move": "zoom",
    "side": "front",
    "energy": 1.8,
-   "why": "his certainty cracks"
+   "why": "snap zoom on his wrongness"
   },
   "7": {
    "shot": "medium",
-   "move": "arc",
+   "move": "pull",
    "side": "left",
    "energy": 1.0,
-   "why": "they diagnose his words as madness"
+   "why": "pull back to their murmuring group"
   },
   "8": {
    "shot": "close",
-   "move": "static",
+   "move": "push",
    "side": "right",
    "energy": 0.8,
-   "why": "doctors weigh his claim"
+   "why": "push in on doctors' doubt"
   },
   "9": {
    "shot": "low",
-   "move": "push",
+   "move": "arc",
    "side": "front",
    "energy": 1.4,
-   "why": "their voices close over him"
+   "why": "arc round the accusing crowd"
   },
   "10": {
    "shot": "medium",
-   "move": "pull",
+   "move": "static",
    "side": "left",
    "energy": 0.8,
-   "why": "he hears their certainty"
+   "why": "hold still as he absorbs it"
   },
   "11": {
    "shot": "wide",
-   "move": "static",
+   "move": "push",
    "side": "front",
    "energy": 1.0,
-   "why": "love makes the cost clear"
+   "why": "push toward the woman he loves"
   },
   "12": {
    "shot": "medium",
+   "move": "arc",
    "side": "right",
    "energy": 1.0,
-   "why": "the doctors take command"
+   "why": "arc with the doctors approaching"
   },
   "13": {
    "shot": "close",
-   "move": "descend",
+   "move": "zoom",
    "side": "left",
    "energy": 1.4,
-   "why": "hands close on her eyes"
+   "why": "zoom snaps the cruel grab"
   },
   "14": {
    "shot": "medium",
    "move": "pull",
    "side": "right",
    "energy": 1.0,
-   "why": "she is carried toward surgery"
+   "why": "pull back on the loss"
   },
   "15": {
    "shot": "aerial",
    "move": "rise",
    "side": "front",
    "energy": 1.4,
-   "why": "sunrise reveals his way out"
+   "why": "rise with the sunrise discovery"
   },
   "16": {
    "shot": "medium",
    "move": "push",
    "side": "right",
    "energy": 1.8,
-   "why": "he sees light again"
+   "why": "push in on his wonder"
   },
   "17": {
    "shot": "low",
    "move": "rise",
    "side": "left",
    "energy": 1.8,
-   "why": "he climbs toward freedom"
+   "why": "rise with him climbing out"
   }
  },
- "rejected": [
-  "beat 12: unknown move 'follow'"
- ],
+ "rejected": [],
  "dropped": [],
  "models": [
   "joj-agent"
  ],
- "seconds": 122.3
+ "seconds": 47.2
 }

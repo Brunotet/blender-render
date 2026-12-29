@@ -1345,13 +1345,13 @@
     "from": {
      "az": -0.0,
      "dist": 16.2,
-     "h": 10.8,
+     "h": 12.6,
      "lens": 30
     },
     "to": {
      "az": -0.0,
      "dist": 16.2,
-     "h": 10.8,
+     "h": 5.4,
      "lens": 30
     }
    },
@@ -1360,7 +1360,7 @@
      "char": "nunez",
      "clip": "Jog_Fwd_Loop",
      "at": 0.0,
-     "energy": 1.4,
+     "energy": 1.0,
      "dur": 1.609,
      "speed": 0.85,
      "move": {
@@ -1453,7 +1453,7 @@
      "char": "nunez",
      "clip": "Jump_Loop",
      "at": 0.0,
-     "energy": 1.8,
+     "energy": 1.4,
      "dur": 4.735,
      "move": {
       "to": [
@@ -1515,9 +1515,9 @@
     },
     "to": {
      "az": -150.0,
-     "dist": 4.32,
+     "dist": 2.678,
      "h": 0.27,
-     "lens": 28
+     "lens": 30.2
     }
    },
    "actions": [
@@ -1525,7 +1525,7 @@
      "char": "nunez",
      "clip": "Death01",
      "at": 0.0,
-     "energy": 1.0,
+     "energy": 1.4,
      "move": {
       "to": [
        0.0,
@@ -1573,7 +1573,7 @@
      "char": "nunez",
      "clip": "Jog_Fwd_Loop",
      "at": 1.093,
-     "energy": 1.4,
+     "energy": 1.0,
      "dur": 4.4,
      "speed": 1.2,
      "move": {
@@ -1704,7 +1704,7 @@
      "lens": 44
     },
     "to": {
-     "az": -93.38,
+     "az": -151.38,
      "dist": 14.82,
      "h": 3.735,
      "lens": 44
@@ -1767,7 +1767,7 @@
      "char": "villagers_2",
      "clip": "Idle_Loop",
      "at": 0.202,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.808,
      "phase": 0.095,
      "speed": 1.051
@@ -1814,7 +1814,7 @@
      "char": "villagers_15",
      "clip": "Idle_Loop",
      "at": 1.146,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 4.864,
      "phase": 0.248,
      "speed": 0.974
@@ -1861,7 +1861,7 @@
      "char": "villagers_1",
      "clip": "Idle_Loop",
      "at": 1.224,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 4.786,
      "phase": 0.912,
      "speed": 0.996
@@ -1908,7 +1908,7 @@
      "char": "villagers_8",
      "clip": "Idle_Loop",
      "at": 0.904,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.106,
      "phase": 0.179,
      "speed": 0.985
@@ -1955,7 +1955,7 @@
      "char": "villagers_14",
      "clip": "Idle_Loop",
      "at": 1.772,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 4.238,
      "phase": 0.146,
      "speed": 0.992
@@ -2002,7 +2002,7 @@
      "char": "villagers_13",
      "clip": "Idle_Loop",
      "at": 0.172,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.838,
      "phase": 0.432,
      "speed": 1.006
@@ -2049,7 +2049,7 @@
      "char": "villagers_11",
      "clip": "Idle_Loop",
      "at": 0.402,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.608,
      "phase": 0.57,
      "speed": 1.059
@@ -2096,7 +2096,7 @@
      "char": "villagers_9",
      "clip": "Idle_Loop",
      "at": 0.564,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.446,
      "phase": 0.747,
      "speed": 0.988
@@ -2143,7 +2143,7 @@
      "char": "villagers_7",
      "clip": "Idle_Loop",
      "at": 1.53,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 4.48,
      "phase": 0.927,
      "speed": 1.02
@@ -2190,7 +2190,7 @@
      "char": "villagers_5",
      "clip": "Idle_Loop",
      "at": 0.924,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.086,
      "phase": 0.485,
      "speed": 0.97
@@ -2237,7 +2237,7 @@
      "char": "villagers_12",
      "clip": "Idle_Loop",
      "at": 0.662,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.348,
      "phase": 0.182,
      "speed": 1.094
@@ -2284,7 +2284,7 @@
      "char": "villagers_4",
      "clip": "Idle_Loop",
      "at": 0.418,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.592,
      "phase": 0.641,
      "speed": 1.007
@@ -2331,7 +2331,7 @@
      "char": "villagers_3",
      "clip": "Idle_Loop",
      "at": 1.046,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 4.964,
      "phase": 0.056,
      "speed": 0.951
@@ -2378,7 +2378,7 @@
      "char": "villagers_6",
      "clip": "Idle_Loop",
      "at": 0.822,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 5.188,
      "phase": 0.077,
      "speed": 0.978
@@ -2433,7 +2433,7 @@
      "char": "villagers_10",
      "clip": "Idle_Loop",
      "at": 0.313,
-     "energy": 0.8,
+     "energy": 1.0,
      "dur": 2.5,
      "move": {
       "to": [
@@ -2504,8 +2504,8 @@
      "lens": 44
     },
     "to": {
-     "az": 46.62,
-     "dist": 10.374,
+     "az": 86.62,
+     "dist": 23.712,
      "h": 3.735,
      "lens": 44
     }
@@ -2735,9 +2735,9 @@
     },
     "to": {
      "az": -139.94,
-     "dist": 9.84,
+     "dist": 6.101,
      "h": 2.562,
-     "lens": 52
+     "lens": 56.2
     }
    },
    "actions": [
@@ -2930,10 +2930,10 @@
      "lens": 28
     },
     "to": {
-     "az": -3.38,
-     "dist": 5.847,
+     "az": -43.38,
+     "dist": 6.602,
      "h": 1.584,
-     "lens": 30.2
+     "lens": 28
     }
    },
    "actions": [
@@ -3156,7 +3156,7 @@
     },
     "to": {
      "az": -89.52,
-     "dist": 5.22,
+     "dist": 3.6,
      "h": 1.53,
      "lens": 44
     }
@@ -3215,9 +3215,9 @@
     },
     "to": {
      "az": 14.05,
-     "dist": 7.2,
+     "dist": 4.464,
      "h": 1.62,
-     "lens": 32
+     "lens": 34.6
     }
    },
    "actions": [
@@ -3311,21 +3311,21 @@
    "camera": {
     "target": {
      "point": [
-      -0.752,
-      21.262,
-      1.142
+      2.056,
+      16.733,
+      0.944
      ]
     },
     "from": {
      "az": -236.1,
-     "dist": 16.114,
-     "h": 4.061,
+     "dist": 13.376,
+     "h": 3.371,
      "lens": 44
     },
     "to": {
-     "az": -178.1,
-     "dist": 16.114,
-     "h": 4.061,
+     "az": -196.1,
+     "dist": 9.363,
+     "h": 3.371,
      "lens": 44
     }
    },
@@ -3445,13 +3445,13 @@
     "from": {
      "az": 86.94,
      "dist": 18.941,
-     "h": 16.853,
-     "lens": 52
+     "h": 4.932,
+     "lens": 40.6
     },
     "to": {
      "az": 86.94,
      "dist": 18.941,
-     "h": 2.466,
+     "h": 4.932,
      "lens": 52
     }
    },
@@ -3620,21 +3620,21 @@
    "camera": {
     "target": {
      "point": [
-      1.745,
-      32.976,
-      0.841
+      -2.771,
+      22.654,
+      1.106
      ]
     },
     "from": {
      "az": 66.92,
-     "dist": 13.621,
-     "h": 3.432,
+     "dist": 16.11,
+     "h": 4.06,
      "lens": 44
     },
     "to": {
      "az": 66.92,
-     "dist": 21.793,
-     "h": 3.432,
+     "dist": 25.775,
+     "h": 4.06,
      "lens": 44
     }
    },
