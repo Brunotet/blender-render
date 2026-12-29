@@ -1,0 +1,96 @@
+name: frames
+
+# A handful of frames of a shot list, rendered small and fast, committed to the `previews` branch (contact sheet + single frames).
+# This is how the machine (and the person who maintains it) LOOKS at the picture before the expensive full render.
+on:
+  workflow_dispatch:
+    inputs:
+      shots:   { description: "Shot list JSON",                                  default: "scenes/shots/demo.json" }
+      frames:  { description: "mid = middle of every shot | 12,40,90 = frame numbers | t:1.5,30 = seconds", default: "mid" }
+      width:   { description: "Width",                                           default: "640" }
+      height:  { description: "Height",                                          default: "360" }
+      samples: { description: "Cycles samples",                                  default: "10" }
+      fps:     { description: "fps of the shot list",                            default: "24" }
+      rig:     { description: "Also dump the rest skeleton (rig_rest.json)",      default: "false" }
+      tag:     { description: "Label for the contact sheet",                     default: "preview" }
+
+permissions:
+  contents: write
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt pillow numpy
+      - name: Fetch generated organs
+        run: python fetch_gen.py && python fetch_sky.py
+      - name: Pick the frames
+        id: pick
+        env:
+          SHOTS: ${{ inputs.shots }}
+          WANT: ${{ inputs.frames }}
+          FPS: ${{ inputs.fps }}
+        run: |
+          python - <<'PY'
+          import json, os
+          spec = json.load(open(os.environ["SHOTS"])); fps = float(os.environ["FPS"]); want = os.environ["WANT"].strip()
+          starts, t = [], 0.0
+          for sh in spec["shots"]:
+              starts.append(t); t += sh["dur"]
+          total = max(1, int(round(t * fps)))
+          if want == "mid":
+              fr = [int(round((s + sh["dur"] * 0.55) * fps)) + 1 for s, sh in zip(starts, spec["shots"])]
+          elif want.startswith("t:"):
+              fr = [int(round(float(x) * fps)) + 1 for x in want[2:].split(",") if x.strip()]
+          else:
+              fr = [int(x) for x in want.split(",") if x.strip()]
+          fr = sorted({min(max(1, f), total) for f in fr})
+          meta = [dict(frame=f, t=round((f - 1) / fps, 2), shot=max(i for i, s in enumerate(starts) if s <= (f - 1) / fps + 1e-6)) for f in fr]
+          json.dump(meta, open("frames_meta.json", "w"))
+          open(os.environ["GITHUB_OUTPUT"], "a").write("frames=" + ",".join(map(str, fr)) + "\n")
+          print(len(fr), "frames of", total)
+          PY
+      - name: Render the frames
+        env:
+          SHOTS: ${{ inputs.shots }}
+        run: python render.py --scene scenes/director.py --frames "${{ steps.pick.outputs.frames }}" --out out --width ${{ inputs.width }} --height ${{ inputs.height }} --samples ${{ inputs.samples }} --fps ${{ inputs.fps }}
+      - name: Dump the rest skeleton
+        if: inputs.rig == 'true'
+        run: python scenes/rigdump.py rig_rest.json
+      - name: Contact sheet and commit to the previews branch
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -e
+          python - <<'PY'
+          import json, os
+          from PIL import Image, ImageDraw
+          meta = json.load(open("frames_meta.json")); os.makedirs("pub", exist_ok=True)
+          ims = []
+          for m in meta:
+              im = Image.open(f"out/frame_{m['frame']:06d}.png").convert("RGB")
+              im.save(f"pub/f{m['frame']:06d}.jpg", quality=88)
+              d = ImageDraw.Draw(im); d.rectangle((0, 0, 190, 16), fill=(0, 0, 0)); d.text((4, 3), f"shot {m['shot']}  {m['t']}s  fr {m['frame']}", fill=(255, 255, 0)); ims.append(im)
+          w, h = ims[0].size; cols = 3 if w >= 600 else 4; rows = (len(ims) + cols - 1) // cols
+          sheet = Image.new("RGB", (w * cols, h * rows))
+          for k, im in enumerate(ims):
+              sheet.paste(im, ((k % cols) * w, (k // cols) * h))
+          sheet.save("pub/sheet.jpg", quality=85)
+          json.dump(meta, open("pub/frames.json", "w"))
+          PY
+          [ -f rig_rest.json ] && cp rig_rest.json pub/ || true
+          cd pub
+          git init -q -b previews
+          git config user.name "frames-bot"; git config user.email "frames-bot@users.noreply.github.com"
+          echo "$TAG" > TAG.txt
+          git add -A
+          git commit -q -m "previews: $TAG"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" previews
