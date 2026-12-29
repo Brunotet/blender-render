@@ -23,8 +23,9 @@ def load_scene_module(path):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--scene", default="scenes/demo.py")
-    p.add_argument("--start", type=int, required=True)
-    p.add_argument("--end", type=int, required=True)
+    p.add_argument("--start", type=int, default=None)
+    p.add_argument("--end", type=int, default=None)
+    p.add_argument("--frames", default="", help="comma list of frame numbers (instead of --start/--end/--step): a handful of frames, for previews")
     p.add_argument("--step", type=int, default=1)
     p.add_argument("--out", required=True)
     p.add_argument("--width", type=int, default=1280)
@@ -32,6 +33,11 @@ def main():
     p.add_argument("--samples", type=int, default=24)
     p.add_argument("--fps", type=int, default=24)
     a = p.parse_args()
+    pick = sorted({int(x) for x in a.frames.split(",") if x.strip()}) if a.frames else []
+    if pick:
+        a.start, a.end = pick[0], pick[-1]
+    elif a.start is None or a.end is None:
+        p.error("give --start and --end, or --frames")
 
     os.makedirs(a.out, exist_ok=True)
     os.environ["RENDER_RANGE"] = f"{a.start},{a.end}"     # director poses/fits only the shots this job renders
@@ -51,7 +57,7 @@ def main():
     sc.render.fps = a.fps
     sc.render.threads_mode = "AUTO"
 
-    frames = list(range(a.start, a.end + 1, a.step))
+    frames = pick or list(range(a.start, a.end + 1, a.step))
     t0 = time.time()
     for i, f in enumerate(frames, 1):
         sc.frame_set(f)
