@@ -845,6 +845,7 @@ class Compiler(Stage):
                             self.warn(f"{actx}: the walk to the place is {distw:.0f} m; showing {capw:.0f} m ({budw:.0f} s), then cutting to the arrival")
                             ch["_jump"] = tuple(route[-1])
                             route = self._trim(start, route, capw)
+                            ch["_shown"] = tuple(route[-1][:2])                  # (the camera frames what is SHOWN, not the arrival that only appears after the cut)
                         wact = dict(char=cid, clip=wclip, at=act["at"])
                         if "move" in act:
                             wact["move"] = act.pop("move")
@@ -938,6 +939,7 @@ class Compiler(Stage):
                             ch["_jump"] = tuple(dest)
                             route = self._trim(start, route, cap)
                             dest = route[-1]; dist = self._plen(start, route)
+                            ch["_shown"] = tuple(dest[:2])
                     s = float(a.get("speed", 1.0)) * ch["vary"]
                     if want:
                         s = dist / (v0 * float(want)) if dist > 0.01 else 1.0
@@ -985,6 +987,8 @@ class Compiler(Stage):
                 ch["_place"] = False; ch["seen"] = True
             if ch.get("_jump"):
                 ch["pos"] = ch.pop("_jump"); ch["_place"] = True
+            else:
+                ch.pop("_shown", None)
         self.hold_places(per)
         self.body_pass(per, falls)
         self.social_pass(per)
@@ -1265,7 +1269,19 @@ class Compiler(Stage):
             plan.append((round(f["at"] + f["dur"] - 0.3, 2), r[0]))
         return plan if len(plan) > 1 else None
 
-    def camera_for(self, beat, bi, ctx, falls, tod, dur_hint):
+    def camera_for(self, *args, **kw):
+        """The camera frames what the beat SHOWS. A traveller whose journey was cut short stands at the trimmed end of his walk for the whole shot (the cut
+        to the arrival comes with the next shot), so for the framing his position is that point, not the arrival."""
+        swapped = {cid: ch["pos"] for cid, ch in self.chars.items() if ch.get("_shown")}
+        for cid in swapped:
+            self.chars[cid]["pos"] = self.chars[cid]["_shown"]
+        try:
+            return self._camera_for(*args, **kw)
+        finally:
+            for cid, p in swapped.items():
+                self.chars[cid]["pos"] = p
+
+    def _camera_for(self, beat, bi, ctx, falls, tod, dur_hint):
         shot = beat.get("shot", "medium")
         if shot not in V.SHOTS:
             near = difflib.get_close_matches(shot, list(V.SHOTS), n=3)

@@ -50,6 +50,39 @@ def audit(spec):
     return bad
 
 
+def empty_frames(spec):
+    """Shots whose camera aims at a point (a place / a group) with nobody there: at 25 % and 75 % of the shot no character that acts in it is within
+    max(4 m, half the visible width) of the aim point. Returns [(shot, time, nearest distance, camera distance)]."""
+    chars = {c["id"]: c for c in spec["characters"]}
+    moves = {k: [] for k in chars}; starts = []; t0 = 0.0
+    for sh in spec["shots"]:
+        starts.append(t0)
+        for a in sh.get("actions", []):
+            if "move" in a:
+                dur = a.get("dur", sh["dur"] - a.get("at", 0)); moves[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur, a["move"]))
+        t0 += sh["dur"]
+    trk = {}
+    for k, c in chars.items():
+        px, py = (list(c.get("pos", [0, 0])) + [0, 0])[:2]
+        trk[k] = M.build((px, py, math.radians(c.get("rot_z", 0))), moves[k])
+    out = []
+    for si, sh in enumerate(spec["shots"]):
+        tg = (sh.get("camera") or {}).get("target") or {}
+        if "point" not in tg:
+            continue
+        acting = {a["char"] for a in sh.get("actions", [])}
+        if not acting:
+            continue
+        f0, f1 = sh["camera"].get("from", {}), sh["camera"].get("to", {})
+        cd = min(float(f0.get("dist", 10)) * 36.0 / float(f0.get("lens", 40)), float(f1.get("dist", 10)) * 36.0 / float(f1.get("lens", 40)))     # visible width in metres at the aim point (the narrower end of the move)
+        for frac in (0.25, 0.75):
+            t = starts[si] + sh["dur"] * frac
+            d = min(math.hypot(trk[k].sample(t)[0] - tg["point"][0], trk[k].sample(t)[1] - tg["point"][1]) for k in acting)
+            if d > max(4.0, 0.5 * cd):
+                out.append((si, round(t, 1), round(d, 1), round(cd, 1)))
+    return out
+
+
 def pops(spec):
     """Mid-shot cuts: a character that is hard-placed (move.place) anywhere but at the start of a shot pops from one spot to another in plain view.
     Returns [(shot, char, action index in that character's list, `at`)]."""
@@ -68,7 +101,7 @@ def pops(spec):
 
 if __name__ == "__main__":
     spec = json.load(open(sys.argv[1]))
-    bad = audit(spec) + [(si, 0, c, "mid-shot pop", k, 0, at) for si, c, k, at in pops(spec)]
+    bad = audit(spec) + [(si, 0, c, "mid-shot pop", k, 0, at) for si, c, k, at in pops(spec)] + [(si, t, "camera", "empty frame", d, cd, 0) for si, t, d, cd in empty_frames(spec)]
     for b in bad:
         print(b)
     print(len(bad), "flags over", len(spec["shots"]), "shots")

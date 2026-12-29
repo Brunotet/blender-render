@@ -193,6 +193,22 @@ assert facing_audit.pops(spec_p) and not facing_audit.pops({"shots": [{"dur": 2,
 assert facing_audit.pops(spec0) == [] and facing_audit.pops(spec1) == [], (facing_audit.pops(spec0), facing_audit.pops(spec1))
 print("PASS cuts only happen at the shot cut (no character pops from one spot to another in the middle of a shot)")
 
+# ---- the camera frames what the beat SHOWS: a journey cut short stands at the trimmed end for the shot, not at the arrival that only appears after the cut
+comp = C.Compiler.__new__(C.Compiler)
+comp.chars = {"a": {"pos": (30.0, 30.0), "_shown": (2.0, 3.0)}, "b": {"pos": (7.0, 8.0)}}
+seen = {}
+comp._camera_for = lambda *a, **k: seen.update({k_: tuple(v["pos"]) for k_, v in comp.chars.items()}) or "cam"
+assert comp.camera_for({}, 0, "x", [], "day", 4.0) == "cam"
+assert seen == {"a": (2.0, 3.0), "b": (7.0, 8.0)}, seen
+assert comp.chars["a"]["pos"] == (30.0, 30.0), "the arrival position is restored after the framing"
+empty = {"characters": [{"id": "a", "pos": [0, 0]}], "shots": [{"dur": 3.0, "actions": [dict(char="a", clip="Idle_Loop", at=0.0, dur=3.0)],
+                                                              "camera": {"target": {"point": [9.0, 9.0, 1.0]}, "from": {"dist": 10, "lens": 44}, "to": {"dist": 10, "lens": 44}}}]}
+assert facing_audit.empty_frames(empty), "an aim point 12 m from the only actor is an empty frame"
+empty["shots"][0]["camera"]["target"]["point"] = [1.0, 1.0, 1.0]
+assert facing_audit.empty_frames(empty) == []
+assert facing_audit.empty_frames(spec0) == [] and facing_audit.empty_frames(spec1) == [], (facing_audit.empty_frames(spec0), facing_audit.empty_frames(spec1))
+print("PASS the camera aims at the shown part of a cut journey; the audit finds cameras aimed at nothing")
+
 # ---- disabled agent: the pass writes a fallback direction and never raises
 os.environ["STORY_AGENT"] = "0"
 assert not agent.enabled()
