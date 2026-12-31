@@ -47,6 +47,15 @@ def est_speech(text):
     return w / WORDS_PER_SEC + 0.25 * len(re.findall(r"[,;:—–]", text)) + 0.35 * len(re.findall(r"[.!?]", text))
 
 
+def open_vocab():
+    """Unknown verbs / things are handed to the designers (story/motion_design.py, story/prop_design.py) instead of failing - only when the agent is reachable."""
+    try:
+        import agent
+        return agent.enabled() and os.environ.get("OPEN_VOCAB", "1") != "0"
+    except Exception:
+        return False
+
+
 def split_narration(text, n):
     """Cut narration into n consecutive pieces (sentence ends, then clause boundaries, then conjunctions),
     choosing the cuts that make the pieces' word counts as even as possible."""
@@ -87,6 +96,7 @@ class Compiler(Stage):
     def __init__(self, sb, tts=None, fps=24, tts_pieces=None):
         self.sb, self.tts, self.fps, self.tts_pieces = sb, tts, fps, tts_pieces
         self.errs, self.warns = [], []
+        self.open_verbs, self._dconcepts, self.platforms, self.designed_props = [], {}, [], []
         self.sun_over = {}
         self.rng_seed = int(sb.get("seed", 7))
         self.things, self.chars, self.groups, self.order, self.props, self.lights = {}, {}, {}, [], [], []
@@ -329,13 +339,47 @@ class Compiler(Stage):
                 s += 3
             if s > bs:
                 best, bs = name, s
+        if best is not None and open_vocab():                  # a thing the catalogue only resembles (a ship is not a canoe) is designed, not approximated
+            cw = set(V.CONCEPTS[best]["words"]) | set(tok(best))
+            if not any(t in cw for t in q):
+                best = None
+        if best is None and open_vocab():
+            return self.design_concept(what, ctx)
         if best is None:
             near = difflib.get_close_matches(str(what).lower(), list(V.CONCEPTS) + [w for c in V.CONCEPTS.values() for w in c["words"]], n=5)
             self.err(f"{ctx}: no known concept for {what!r} (closest: {near}). Known: {sorted(V.CONCEPTS)}. "
                      f"Unknown things need the asset generator: add the word to story/vocab.py CONCEPTS or request a generated model")
         return best
 
+    def design_concept(self, what, ctx):
+        """A thing the vocabulary has no word for: the prop designer (agent) writes a Blender builder for it; if that fails the closest CC0 catalogue model stands in (reported)."""
+        key = "~" + re.sub(r"[^a-z0-9]+", "_", str(what).lower()).strip("_")
+        if key in self._dconcepts:
+            return key
+        import prop_design
+        try:
+            dsg = prop_design.design(str(what), context=str(self.sb.get("title") or ""))
+            h = dsg.get("height_m") or dsg["length_m"] * 0.35
+            self._dconcepts[key] = dict(words=[], picks=[], h=h, r=dsg["footprint_r"], slope=dsg["slope"], design=dsg)
+            self.designed_props.append(dict(what=str(what), name=dsg["name"], model=dsg.get("model"), anchors=sorted(dsg.get("anchors_doc", {}))))
+            return key
+        except Exception as e:                                  # PropDesignError / AgentError: the backup is the catalogue
+            fb = None
+            try:
+                fb = prop_design.catalog_fallback(str(what))
+            except Exception:
+                fb = None
+            if not fb:
+                self.err(f"{ctx}: no catalogue model for {what!r} and the prop designer failed: {str(e)[:300]}")
+                return None
+            a = fb["asset"]
+            self.warn(f"{ctx}: prop designer failed for {what!r} ({str(e)[:120]}); using catalogue model {fb['label']}")
+            self._dconcepts[key] = dict(words=[], picks=[(a["kit"], "^" + re.escape(a["n"]) + "$")], h=1.5, r=1.0, slope=0.4)
+            return key
+
     def catalog_items(self, c, ctx):
+        if c.get("design"):
+            return [None]
         import props
         cat = props.catalog()["items"]
         out = []
@@ -365,7 +409,7 @@ class Compiler(Stage):
             cname = self.concept(t.get("what", ""), ctx)
             if not cname:
                 continue
-            c = V.CONCEPTS[cname]
+            c = V.CONCEPTS.get(cname) or self._dconcepts[cname]
             items = self.catalog_items(c, ctx)
             if not items:
                 continue
@@ -403,10 +447,22 @@ class Compiler(Stage):
                 self.things[tid].append(dict(pos=p, r=rad, h=h))
                 placed.append((p[0], p[1], rad))
                 i = len(self.things[tid]) - 1
-                self.props.append({"id": f"{tid}_{i}", "asset": {"kit": it["kit"], "n": it["n"]}, "pos": [round(p[0], 3), round(p[1], 3)],
-                                   "rot_z": round(yaw, 1), "height": round(h * rng.uniform(0.92, 1.08) if n > 1 else h, 3),
-                                   "max_w": round(2.3 * rad, 3),
-                                   **({"soft": True} if cname in NATURAL else {})})
+                if c.get("design"):
+                    import prop_design
+                    ps = prop_design.to_prop_spec(c["design"], f"{tid}_{i}", [round(p[0], 3), round(p[1], 3)], round(yaw, 1))
+                    k_ = (h / c["h"]) if "height" in t else 1.0              # the storyboard may resize the designed thing
+                    for kk in ("height", "length"):
+                        if kk in ps:
+                            ps[kk] = round(ps[kk] * k_, 3)
+                    sa = c["design"].get("stand_anchor")
+                    if sa:
+                        self.platforms.append({"prop": f"{tid}_{i}", "anchor": sa, "r": round(0.8 * rad * k_, 3), "pos": [round(p[0], 3), round(p[1], 3)]})
+                    self.props.append(ps)
+                else:
+                    self.props.append({"id": f"{tid}_{i}", "asset": {"kit": it["kit"], "n": it["n"]}, "pos": [round(p[0], 3), round(p[1], 3)],
+                                       "rot_z": round(yaw, 1), "height": round(h * rng.uniform(0.92, 1.08) if n > 1 else h, 3),
+                                       "max_w": round(2.3 * rad, 3),
+                                       **({"soft": True} if cname in NATURAL else {})})
                 lt = c.get("lit")
                 if lt and t.get("lit", True):
                     self.lights.append({"pos": [round(p[0], 3), round(p[1], 3), round(self.G(*p) + lt["dz"] * h / c["h"], 3)], "color": list(lt["color"]),
@@ -436,8 +492,18 @@ class Compiler(Stage):
         if near:
             self.warn(f"{ctx}: action {phrase!r} read as clip {near[0]} (closest match)")
             return near[0]
+        if open_vocab():
+            fb = self.fallback_clip(raw)
+            self.warn(f"{ctx}: no library animation for {phrase!r}: the motion designer will make one (library stand-in {fb})")
+            self.open_verbs.append(raw)
+            return fb
         self.err(f"{ctx}: no animation for {phrase!r}. Verbs: {sorted(V.VERBS)[:60]}...; clips: {V.CLIPS}")
         return None
+
+    def fallback_clip(self, raw):
+        """The library clip that stands in for a verb nobody has a clip for (used only if its designed motion fails): nearest verb by spelling, else a plain gesture."""
+        near = difflib.get_close_matches(raw.lower().split()[0] if raw.split() else raw.lower(), list(V.VERBS), n=1, cutoff=0.6)
+        return V.VERBS[near[0]] if near else "Interact"
 
     # ------------------------------------------------------------------------------------------------ beats
     def members(self, who, ctx):
@@ -773,6 +839,8 @@ class Compiler(Stage):
                         lag = min(lag, 0.22 * float(beat["_cap"]))
                     t_at += lag
                 act = dict(char=cid, clip=clip, at=round(t_at, 3))
+                if not (roles is not None and ch["group"] in gnames and roles.get(cid) is None):
+                    act["says"] = str(phrase)                      # the storyboard's own words for this action: the motion designer (story/perform.py) animates from them
                 if "energy" in a:
                     try:
                         en = float(a["energy"])
@@ -1695,6 +1763,8 @@ class Compiler(Stage):
             chars.append(ent)
         spec = {"fps": self.fps, "voice": self.sb.get("voice", "bm_george"), "terrain": self.terrain_spec, "characters": chars,
                 "props": self.props, "lights": self.lights, "shots": out_shots}
+        if self.platforms:                                       # designed things people stand on (a ship's deck): the director lifts characters there
+            spec["platforms"] = self.platforms
         if self.sb.get("title"):
             spec["title"] = self.sb["title"]
         return spec
@@ -1705,8 +1775,17 @@ def compile_story(sb, tts=None, fps=24, tts_pieces=None):
     spec = c.run()
     secs = sum(s["dur"] for s in spec["shots"])
     rep = {"title": sb.get("title"), "seconds": round(secs, 2), "frames": int(round(secs * fps)), "shots": len(spec["shots"]),
-           "characters": len(spec["characters"]), "props": len(spec["props"]), "lights": len(spec["lights"]), "warnings": c.warns}
+           "characters": len(spec["characters"]), "props": len(spec["props"]), "lights": len(spec["lights"]), "warnings": c.warns,
+           "open_verbs": sorted(set(c.open_verbs)), "designed_props": c.designed_props}
     return spec, rep
+
+
+def _perform_on():
+    try:
+        import agent
+        return agent.enabled() and os.environ.get("MOTION_MODE", "agent") != "library"
+    except Exception:
+        return False
 
 
 def main():
@@ -1751,6 +1830,15 @@ def main():
         if a.report:
             json.dump({"ok": False, "errors": e.errs}, open(a.report, "w"), indent=1)
         sys.exit(2)
+    if _perform_on():                                       # the motion designer: movement authored for every acted action (library clips stay the fallback)
+        import json as _j, motion_synth, perform
+        rig = motion_synth.Rig(_j.load(open(os.path.join(HERE, "..", "motion", "rig_rest.json")))["bones"])
+        rep["performance"] = perform.apply(spec, rig)
+        pr = rep["performance"]
+        print(f"performance: {len(pr['designed'])} motions designed, {len(pr['fell_back'])} fell back to the library ({pr['skipped']} over budget)", file=sys.stderr)
+    for sh_ in spec["shots"]:
+        for a_ in sh_.get("actions", []):
+            a_.pop("says", None)
     if proto is not None:
         spec["narrator"] = dict(engine=proto.chain[0], id=proto.engine_id)
         rep["narrator"] = dict(spec["narrator"], notes=proto.notes)

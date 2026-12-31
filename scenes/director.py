@@ -175,6 +175,13 @@ def build(bpy, fps):
             if mn in clips_c:
                 raise ValueError(f"mocap clip name {mn!r} collides with a library clip")
             mocap_c[mn] = mocap.load_clip(os.path.join(os.path.dirname(spec_path), mp_) if not os.path.isabs(mp_) else mp_, rest)
+    if spec.get("pose_scripts"):    # agent-designed movements (story/perform.py): pose scripts -> exact FK/IK on THIS rig -> clips that duck-type the library ones
+        import motion_synth, mocap
+        rig_ = motion_synth.Rig(mocap.rest_from_armature(next(ch["arm"] for ch in chars.values())))
+        for pn, ps_ in spec["pose_scripts"].items():
+            if pn in clips_c or pn in mocap_c:
+                raise ValueError(f"pose script name {pn!r} collides with another clip")
+            mocap_c[pn], _res = motion_synth.clip(ps_, rig_)
     clips_c.update(mocap_c)
     validate(spec, sorted(clips_c))
     if "Idle_Loop" not in clips_c:
@@ -343,6 +350,16 @@ def build(bpy, fps):
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
 
+    platforms = []                                         # (x, y, r, z): standing surfaces of designed props (a ship's deck): characters inside r stand at z
+    for pf in spec.get("platforms", []):
+        if pf["prop"] not in made:
+            raise ValueError(f"platform: unknown prop {pf['prop']!r} (have {sorted(made)})")
+        top_ = made[pf["prop"]]
+        anc = json.loads(top_.get("anchors") or "{}")
+        if pf["anchor"] not in anc:
+            raise ValueError(f"platform: prop {pf['prop']!r} has no anchor {pf['anchor']!r} (it has {sorted(anc)})")
+        platforms.append((pf["pos"][0], pf["pos"][1], float(pf["r"]), float(top_.get("z_expect", 0.0)) + float(anc[pf["anchor"]][2])))
+
     # ---- character motion: eased walks along rounded routes (motion.py) and falls (ballistic + tumble, slides down terrain) -----------
     ridden = {r["char"] for r in spec.get("rides", [])}
     free = []                                              # frame ranges where facing/ground rules are suspended (falls, hard cuts)
@@ -366,6 +383,9 @@ def build(bpy, fps):
                 z = max(G(x, y), G(x + 0.35 * fx, y + 0.35 * fy), G(x - 0.35 * fx, y - 0.35 * fy), G(x + 0.18 * lx, y + 0.18 * ly), G(x - 0.18 * lx, y - 0.18 * ly)) + lift
             else:
                 z = pz
+            for (qx, qy, qr, qz) in platforms:
+                if math.hypot(x - qx, y - qy) <= qr:
+                    z = max(z, qz + lift)
             lk = lying.offset(lies[cid], t) * ch["root"].scale.z          # lying/sliding/rolling: lift by the body's thickness, and follow the ground along its length
             if lk > 0.0 and T is not None:
                 fx, fy = math.sin(yw), -math.cos(yw)

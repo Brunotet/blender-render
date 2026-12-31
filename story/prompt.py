@@ -110,9 +110,9 @@ cliff_valley = high plateau (cliff_approach, cliff_top ~91 m) over a 90 m cliff 
 
 ## VERBS for `action` (each selects an animation; every character can do all)
 {' '.join(verbs)}
-Exact clip names, only when no verb fits: {' '.join(exact)}
+OPEN ACTIONS: when no verb says what the sentence says, write the action in 2-6 plain words naming the movement ("climb the mast hand over hand", "lift the spoon to his mouth"); a motion designer animates it.
 
-## CONCEPT for `what` (height; synonyms the compiler also accepts; unknown words fail)
+## CONCEPT for `what` (height; synonyms accepted). Anything not listed is built by a prop designer: describe it ("sailing ship with one tall mast").
 {concept_lines}
 
 ## Example (first scene of a longer storyboard)

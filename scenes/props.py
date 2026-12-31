@@ -2,8 +2,10 @@
 Library: CC0 mirror of Kenney/Quaternius/Poly Haven models (assets/props/catalog.json, built by tools_build_catalog.py).
 Spec (shot-list top level):  "props": [{"id":"car1","find":"sedan","pos":[x,y,z],"rot_z":deg,"height":1.5,"length":4.5,
    "drive":{"path":[[x,y],...],"speed":8.0,"t0":0}}, {"find":"road straight","row":{"from":[x,y],"to":[x,y]}},
-   {"glb":"path/to.glb",...}, {"gen":"prompt"}]   (gen = GPU image-to-3D job output, referenced by manifest name)"""
-import json, math, os, re, sys, urllib.error, urllib.parse, urllib.request
+   {"glb":"path/to.glb",...}, {"gen":"prompt"}, {"build":{"code":"<bpy builder source>","anchors":{...}},"height":0.9|"length":12,"width":..,"seed":n}]
+   (gen = GPU image-to-3D job output, referenced by manifest name; build = agent-authored builder run by scenes/propgen.py, already scaled to height/length/width,
+   its named anchors land on the placed object as the JSON custom property "anchors": {name: [x,y,z]} in metres from the footprint centre on the ground, rot_z not applied)"""
+import json, math, os, re, sys, urllib.error, urllib.parse, urllib.request, zlib
 try:
     from mathutils import Vector      # only inside Blender; catalog search (find) also works in plain python for the story compiler
 except ImportError:
@@ -129,7 +131,14 @@ def _import(bpy, path):
     return top, new
 
 def place(bpy, spec, fps, n_frames, gen_dir=None, ground=None):
-    if "glb" in spec:
+    built = spec.get("build")
+    if built is not None:
+        import propgen
+        if not isinstance(built, dict) or not isinstance(built.get("code"), str):
+            raise ValueError(f"prop {spec.get('id')!r}: \"build\" needs {{\"code\": <bpy builder source>}}")
+        seed = int(spec["seed"]) if "seed" in spec else zlib.crc32(str(spec.get("id", built["code"][:60])).encode())
+        label = "build:" + propgen.cache_key(built["code"], spec.get("height"), spec.get("length"), spec.get("width"))[:10]
+    elif "glb" in spec:
         path = spec["glb"]; label = path
     elif "gen" in spec:
         path = os.path.join(gen_dir or "gen/props", spec["gen"].replace(" ", "_") + ".glb")
@@ -141,11 +150,20 @@ def place(bpy, spec, fps, n_frames, gen_dir=None, ground=None):
         it = exact(spec["asset"]["kit"], spec["asset"]["n"]); path = fetch(it); label = f"{it['kit']}/{it['n']}"
     else:
         it = find(spec["find"])[0]; path = fetch(it); label = f"{it['kit']}/{it['n']}"
-    top, objs = _import(bpy, path)
+    anchors = None
+    if built is not None:
+        top, anchors, _rep = propgen.build(bpy, built["code"], height=spec.get("height"), length=spec.get("length"), width=spec.get("width"), seed=seed,
+                                           anchors=built.get("anchors"))
+        objs = list(top.children_recursive)
+    else:
+        top, objs = _import(bpy, path)
     meshes = [o for o in objs if o.type == "MESH"]
     lo, hi = _bounds(meshes); size = hi - lo
     k = 1.0
-    if "height" in spec:
+    if built is not None:                         # propgen has already scaled it to height / length / width; only a footprint cap may still shrink it
+        if "max_w" in spec:
+            k = min(1.0, spec["max_w"] / max(size.x, size.y, 1e-6))
+    elif "height" in spec:
         k = spec["height"] / max(size.z, 1e-6)
         if "max_w" in spec:                       # a flat, wide model (fire ring, fountain) must not become a monster when scaled to its height
             k = min(k, spec["max_w"] / max(size.x, size.y, 1e-6))
@@ -166,6 +184,8 @@ def place(bpy, spec, fps, n_frames, gen_dir=None, ground=None):
     top.location = Vector((px, py, pz)) - top.rotation_euler.to_matrix() @ Vector((c.x, c.y, lo.z))
     top["label"] = label
     top["z_expect"] = pz
+    if anchors is not None:                       # metres from the footprint centre on the ground, before rot_z (the story compiler rotates them by rot_z)
+        top["anchors"] = json.dumps({n: [round(k * v, 5) for v in p_] for n, p_ in anchors.items()})
     top.name = spec.get("id", label)
     import sanity
     bpy.context.view_layer.update()

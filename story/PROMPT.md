@@ -64,9 +64,9 @@ black blue brown cream green grey maroon navy olive orange pink purple red rust 
 
 ## VERBS for `action` (each selects an animation; every character can do all)
 accept ache advance agree aim amble announce approach argue ascend block blown boast breathe call carry cast celebrate chase chest chop climb collapse crawl creep crouch dance dash dead deny die disagree dizzy doubt drink drive drop duck duel eat enter escape examine explain faint fall feel fight fix flee flinch float fold follow fumble gasp gesture get_up go grab grope guard harvest heal hide hike hit hurry idle inspect jog judge jump kneel knock knockback land lantern lean leap leave lie lift limp listen look march no nod open operate pace pain pause phone pick plant plead plunge ponder pray press pull punch push reach recoil recover refuse reject repair rest ride rise roll run rush say scramble scratch search shield shock shoot shout shove shuffle sit sit_down sit_talk sitting skeptical slash slide slip sneak speak spell sprint stagger stand stand_up stare startle strike stroll stumble swim sword talk tell think throw tiptoe torch touch treat trek trip tumble unconscious use wait wake walk wander watch water wonder yes
-Exact clip names, only when no verb fits: Jump_Start Pistol_Aim_Down Pistol_Aim_Up Pistol_Idle_Loop Pistol_Reload Punch_Enter Spell_Simple_Enter Spell_Simple_Exit Idle_Shield_Break Melee_Hook Melee_Hook_Rec NinjaJump_Idle_Loop NinjaJump_Land NinjaJump_Start Shield_OneShot Slide_Exit Sword_Regular_A_Rec Sword_Regular_B Sword_Regular_B_Rec Sword_Regular_C Zombie_Idle_Loop
+OPEN ACTIONS: when no verb says what the sentence says, write the action in 2-6 plain words naming the movement ("climb the mast hand over hand", "lift the spoon to his mouth"); a motion designer animates it.
 
-## CONCEPT for `what` (height; synonyms the compiler also accepts; unknown words fail)
+## CONCEPT for `what` (height; synonyms accepted). Anything not listed is built by a prop designer: describe it ("sailing ship with one tall mast").
 pine (9m): conifer evergreen fir forest spruce tree trees woods
 tree (7m): broadleaf deciduous oak
 dead tree (3m): bare dead stump withered
