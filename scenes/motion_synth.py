@@ -21,6 +21,7 @@ FPS = 24
 ANK = 0.104                                  # ankle height above the floor when standing (rig measurement)
 SIDES = ("L", "R")
 STAND_PELVIS_U = 0.9167
+REF_ARM, REF_LEG = 0.5470, 0.8296    # the reference body the designer writes for: arm (upper + fore) and leg (thigh + shin) lengths in metres
 REACH_TOL_HAND = 0.15         # an arm that stops 15 cm short of its mark (arm fully straight) is invisible; further than that the designer must fix the target
 REACH_TOL_FOOT = 0.04         # a planted foot must be where it is said to be
 
@@ -70,6 +71,8 @@ class Rig:
         self.l_leg = (self.len["DEF-thigh.L"], self.len["DEF-shin.L"])
         self.ank0 = {s: self.tail["DEF-shin." + s].copy() for s in SIDES}   # standing ankle (armature space)
         self.ank_h = float(self.ank0["L"][2])
+        k = 0.5 * (sum(self.l_arm) / REF_ARM + sum(self.l_leg) / REF_LEG)     # this body's size against the reference: a script is written for 1.0 and scaled here
+        self.k = 1.0 if abs(k - 1.0) < 0.004 else k
 
     # character frame <-> armature space (armature: +X left, -Y forward, +Z up)
     def to_arm(self, p):
@@ -235,6 +238,12 @@ def synth(script, rig, fps=FPS):
     keys = sorted((dict(k) for k in script["keys"]), key=lambda k: k["t"])
     if loop and keys[-1]["t"] < 1.0:
         keys.append(dict(keys[0], t=1.0))
+    k = rig.k
+    if k != 1.0:                                                           # every length in a script (metres) scales with the body; angles and times do not
+        for kk in keys:
+            for chn in ("pelvis", "hand_l", "hand_r", "elbow_l", "elbow_r", "foot_l", "foot_r", "knee_l", "knee_r"):
+                if kk.get(chn) is not None:
+                    kk[chn] = [v * k for v in kk[chn]]
     life = float(script.get("life", 1.0 if loop or dur > 1.6 else 0.5))
     seed = int(hashlib.sha1(str(script.get("name", "x")).encode()).hexdigest()[:6], 16)
     tsec = ph * dur
@@ -246,7 +255,7 @@ def synth(script, rig, fps=FPS):
     def ch(name, default, dim=3):
         return _channel(keys, name, default, ph, dim)
 
-    pel_default = [0.0, STAND_PELVIS_U - 0.012, 0.0]            # a hair of knee bend: dead-straight legs look robotic
+    pel_default = [0.0, (STAND_PELVIS_U - 0.012) * k, 0.0]            # a hair of knee bend: dead-straight legs look robotic
     pel, _ = ch("pelvis", pel_default)
     pel = pel + life * np.stack([np.zeros(T), 0.0035 * np.sin(2 * math.pi * hz(0.27) * tsec + ph0), 0.008 * np.sin(2 * math.pi * hz(0.17) * tsec + ph1)], 1) * (1 if loop or dur > 1.2 else 0)
     pyaw, _ = ch("pelvis_yaw", [0.0], 1)
@@ -317,7 +326,7 @@ def synth(script, rig, fps=FPS):
             dd = nrm(Dc @ d0 + np.array([0.0, -0.22 * fwd, 0.30 * rise]))
             W[sho] = swing(rig.Rm[sho][:, 1], dd) @ rig.Rm[sho]
             S = rig.fk(W, loc)[ua]
-            relax = S + Dc @ np.array([sx * 0.07, 0.03, -0.505])               # relaxed hand: beside the hip, a touch forward
+            relax = S + Dc @ (np.array([sx * 0.07, 0.03, -0.505]) * k)               # relaxed hand: beside the hip, a touch forward
             goal = rig.to_arm(hand[s][t]) * w_ + relax * (1 - w_)
             if has_elbow[s]:
                 pole = rig.to_arm(elb[s][t])
