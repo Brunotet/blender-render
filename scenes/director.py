@@ -169,16 +169,18 @@ def build(bpy, fps):
                 ch["xr"].append(m2.node_tree.nodes["XR"])
             ch["organs"] = anatomy.build_anatomy(bpy, ch["arm"], f"{cid}")
     mocap_c = {}
+    base_ch = next((ch for ch in chars.values() if not ch["adapt"]), next(iter(chars.values())))     # the base (male) rig: `adapt` conjugations are relative to it
+    base_adapted = bool(base_ch["adapt"])
     if spec.get("mocap"):   # parked video-to-motion clips (kept for later): {"clip_name": "path/to/motion.json"}
         import mocap
-        rest = mocap.rest_from_armature(next(ch["arm"] for ch in chars.values()))
+        rest = mocap.rest_from_armature(base_ch["arm"])
         for mn, mp_ in spec["mocap"].items():
             if mn in clips_c:
                 raise ValueError(f"mocap clip name {mn!r} collides with a library clip")
             mocap_c[mn] = mocap.load_clip(os.path.join(os.path.dirname(spec_path), mp_) if not os.path.isabs(mp_) else mp_, rest)
     if spec.get("pose_scripts"):    # agent-designed movements (story/perform.py): pose scripts -> exact FK/IK on THIS rig -> clips that duck-type the library ones
         import motion_synth, mocap
-        rig_ = motion_synth.Rig(mocap.rest_from_armature(next(ch["arm"] for ch in chars.values())))
+        rig_ = motion_synth.Rig(mocap.rest_from_armature(base_ch["arm"]))
         for pn, ps_ in spec["pose_scripts"].items():
             if pn in clips_c or pn in mocap_c:
                 raise ValueError(f"pose script name {pn!r} collides with another clip")
@@ -247,7 +249,7 @@ def build(bpy, fps):
             dur_f = max(2, int(round(dur_s * fps)))
             xf = min(a.get("blend", CROSSFADE), max(1, dur_f // 2))
             clip = clips_c[a["clip"]]
-            if chars[a["char"]]["adapt"]:
+            if chars[a["char"]]["adapt"] and not (base_adapted and a["clip"] in spec.get("pose_scripts", {})):     # (solved on an adapted rig already: no second conjugation)
                 clip = clipbank.Adapted(clip, chars[a["char"]]["adapt"])
             en = float(a.get("energy", spec.get("energy", 1.0)))
             if chars[a["char"]]["cfg"].get("hero"):

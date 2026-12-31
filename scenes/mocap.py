@@ -255,7 +255,7 @@ def retarget(motion, rest, min_cutoff=1.5, beta=0.4, ik=True, max_reach_err=0.05
 class MotionClip:
     """Duck-types posebake.Clip: .start/.end/.len, sample(t, loop) -> {(data_path, idx): value}."""
     def __init__(self, res):
-        self.res = res; T = len(res["hips_loc"])
+        self.res = res; T = len(res["hips_loc"]); self.fc = {}      # (clipbank.Adapted only mirrors .fc; sampling never reads it)
         self.start, self.end = 1.0, float(T); self.len = max(self.end - self.start, 1e-6)
     def sample(self, t, loop):
         if loop:
