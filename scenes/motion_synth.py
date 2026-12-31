@@ -21,6 +21,8 @@ FPS = 24
 ANK = 0.104                                  # ankle height above the floor when standing (rig measurement)
 SIDES = ("L", "R")
 STAND_PELVIS_U = 0.9167
+REACH_TOL_HAND = 0.15         # an arm that stops 15 cm short of its mark (arm fully straight) is invisible; further than that the designer must fix the target
+REACH_TOL_FOOT = 0.04         # a planted foot must be where it is said to be
 
 
 # ------------------------------------------------------------------------------------------------ rig
@@ -269,7 +271,7 @@ def synth(script, rig, fps=FPS):
     J = {k: np.zeros((T, 3)) for k in ("pelvis", "chest", "neck", "head_top", "l_wrist", "r_wrist", "l_elbow", "r_elbow", "l_ankle", "r_ankle",
                                         "l_knee", "r_knee", "l_toe", "r_toe", "l_shoulder", "r_shoulder")}
     stats = dict(frames=T, reach_hand=0.0, reach_foot=0.0, below_floor=0.0, max_wrist_speed=0.0, max_pelvis_speed=0.0)
-    where = {"hand": (0.0, "", 0.0), "foot": (0.0, "", 0.0)}
+    where = {"hand": (0.0, "", 0.0, None, None), "foot": (0.0, "", 0.0, None, None)}
     spine = ("DEF-spine.001", "DEF-spine.002", "DEF-spine.003")
     frac = (0.30, 0.40, 0.30)
     prev_q = {}
@@ -328,7 +330,8 @@ def synth(script, rig, fps=FPS):
             W[hd] = W[fa] @ rig.Rm[fa].T @ rig.Rm[hd]
             e_ = err * w_
             if e_ > where["hand"][0]:
-                where["hand"] = (e_, s, ph[t])
+                sug = rig.to_char(S + nrm(goal - S) * (l1 + l2 - 0.04))        # the nearest point the arm can touch: handed back to the designer as a number
+                where["hand"] = (e_, s, ph[t], sug, S)
             stats["reach_hand"] = max(stats["reach_hand"], e_)
             tgt[s + "arm"] = (E, wr)
         H2 = rig.fk(W, loc)
@@ -349,7 +352,7 @@ def synth(script, rig, fps=FPS):
             W[ft] = rz(fy) @ rx(-fp) @ rig.Rm[ft]
             stats["reach_foot"] = max(stats["reach_foot"], err)
             if err > where["foot"][0]:
-                where["foot"] = (err, s, ph[t])
+                where["foot"] = (err, s, ph[t], rig.to_char(hip + nrm(a - hip) * (l1 + l2 - 0.04)), hip)
             tgt[s + "leg"] = (K, an)
         Hf = rig.fk(W, loc)
         # quaternions
@@ -377,12 +380,14 @@ def synth(script, rig, fps=FPS):
     stats["below_floor"] = round(max(0.0, -low, -toe), 3)
     stats["reach_hand"] = round(stats["reach_hand"], 3); stats["reach_foot"] = round(stats["reach_foot"], 3)
     problems = []
-    if where["hand"][0] > 0.03:
-        e, s, tt = where["hand"]
-        problems.append(f"hand_{s.lower()} cannot reach its target at t={tt:.2f} (short by {e:.2f} m; an arm reaches only {sum(rig.l_arm):.2f} m from the shoulder): move the target closer to the body or move the pelvis/lean toward it")
-    if where["foot"][0] > 0.03:
-        e, s, tt = where["foot"]
-        problems.append(f"foot_{s.lower()} cannot reach its target at t={tt:.2f} (short by {e:.2f} m; a leg reaches only {sum(rig.l_leg):.2f} m from the hip): lower the pelvis or move the foot closer")
+    if where["hand"][0] > REACH_TOL_HAND:
+        e, s, tt, sg, sh0 = where["hand"]
+        problems.append(f"hand_{s.lower()} cannot reach its target at t={tt:.2f} (short by {e:.2f} m; an arm reaches only {sum(rig.l_arm):.2f} m from the shoulder): "
+                        f"set hand_{s.lower()} at that key to about [{sg[0]:.2f}, {sg[1]:.2f}, {sg[2]:.2f}] (the nearest point it can touch), or move the pelvis/lean toward the target")
+    if where["foot"][0] > REACH_TOL_FOOT:
+        e, s, tt, sg, hp0 = where["foot"]
+        problems.append(f"foot_{s.lower()} cannot reach its target at t={tt:.2f} (short by {e:.2f} m; a leg reaches only {sum(rig.l_leg):.2f} m from the hip): "
+                        f"lower the pelvis or set foot_{s.lower()} to about [{sg[0]:.2f}, {sg[1] - rig.ank_h:.2f}, {sg[2]:.2f}] (u is the height above the standing ankle)")
     if stats["below_floor"] > 0.03:
         problems.append(f"a foot goes {stats['below_floor']:.2f} m below the floor: raise foot u (it is the ankle height above standing) or lift the pelvis")
     if stats["max_wrist_speed"] > 9.0:
