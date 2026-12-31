@@ -12,6 +12,7 @@ GLB = os.path.join(HERE, "..", "assets", "ual", "Animation Library[Standard]", "
 CROSSFADE = 6  # frames of overlapping blend between clips (no pops)
 DEFAULT_SHOTS = os.path.join(HERE, "shots", "demo.json")
 HIP = 0.9      # metres: tumble pivot (body centre above the feet)
+RAMP = 2.5     # metres: smooth gangway outside a platform's edge (a ship's deck) over which a walking character rises onto it
 
 def clamp(x, a=0.0, b=1.0):
     return a if x < a else b if x > b else x
@@ -383,9 +384,11 @@ def build(bpy, fps):
                 z = max(G(x, y), G(x + 0.35 * fx, y + 0.35 * fy), G(x - 0.35 * fx, y - 0.35 * fy), G(x + 0.18 * lx, y + 0.18 * ly), G(x - 0.18 * lx, y - 0.18 * ly)) + lift
             else:
                 z = pz
-            for (qx, qy, qr, qz) in platforms:
-                if math.hypot(x - qx, y - qy) <= qr:
-                    z = max(z, qz + lift)
+            for (qx, qy, qr, qz) in platforms:                  # a gangway: the deck is reached by a smooth ramp over RAMP metres outside its edge, never a pop
+                dq = math.hypot(x - qx, y - qy)
+                if dq <= qr + RAMP:
+                    u_ = min(1.0, (qr + RAMP - dq) / RAMP)
+                    z = max(z, z + (qz + lift - z) * (u_ * u_ * (3 - 2 * u_)))
             lk = lying.offset(lies[cid], t) * ch["root"].scale.z          # lying/sliding/rolling: lift by the body's thickness, and follow the ground along its length
             if lk > 0.0 and T is not None:
                 fx, fy = math.sin(yw), -math.cos(yw)

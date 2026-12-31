@@ -96,7 +96,7 @@ class Compiler(Stage):
     def __init__(self, sb, tts=None, fps=24, tts_pieces=None):
         self.sb, self.tts, self.fps, self.tts_pieces = sb, tts, fps, tts_pieces
         self.errs, self.warns = [], []
-        self.open_verbs, self._dconcepts, self.platforms, self.designed_props = [], {}, [], []
+        self.open_verbs, self._dconcepts, self.platforms, self.designed_props, self._relaxed = [], {}, [], [], set()
         self.sun_over = {}
         self.rng_seed = int(sb.get("seed", 7))
         self.things, self.chars, self.groups, self.order, self.props, self.lights = {}, {}, {}, [], [], []
@@ -397,7 +397,7 @@ class Compiler(Stage):
 
     def scatter_things(self, keep):
         """Place every storyboard thing on the terrain. keep: list of (x, y, r) no-go discs (cast, paths, camera subjects)."""
-        self.things, self.props, self.lights = {}, [], []
+        self.things, self.props, self.lights, self.platforms = {}, [], [], []
         rng = random.Random(self.rng_seed + 101)
         placed = []                                           # (x, y, r) of everything placed (spacing)
         for t in sorted(self.sb.get("things", []), key=lambda t: (int(t.get("count", 1)) > 1)):      # single hero things first
@@ -421,10 +421,13 @@ class Compiler(Stage):
             rad = c["r"] * h / c["h"]
             self.things[tid] = []
             tries = 0
+            at_ = t.get("at")
+            ref = (at_.get("near") or at_.get("at")) if isinstance(at_, dict) else None      # "the mast at the ship": it belongs to that thing, so it may overlap it
             while len(self.things[tid]) < n and tries < 300 * n:
                 tries += 1
+                relax = bool(c.get("design")) and tries > 100 * n      # a designed thing is never dropped for lack of room: clearances are relaxed (and reported)
                 if r_out <= 0 and n == 1:                         # a single named spot: exact point first, then nudge outward
-                    if tries == 1:
+                    if tries == 1 or relax:
                         p = at
                     else:
                         a, d = rng.uniform(0, 2 * math.pi), min(8.0, 0.05 * tries)
@@ -435,17 +438,21 @@ class Compiler(Stage):
                     p = (at[0] + d * math.sin(a), at[1] + d * math.cos(a))
                 if abs(p[0]) > self.half or abs(p[1]) > self.half:
                     continue
-                ms = max(self.slope(p[0] + dx, p[1] + dy) for dx, dy in ((0, 0), (rad * .6, 0), (-rad * .6, 0), (0, rad * .6), (0, -rad * .6)))
-                if ms > c["slope"]:
-                    continue
-                if any(math.hypot(p[0] - k[0], p[1] - k[1]) < rad + k[2] + 0.4 for k in keep):
-                    continue
-                if any(math.hypot(p[0] - q[0], p[1] - q[1]) < rad + q[2] + 0.5 for q in placed):
-                    continue
+                if not relax:
+                    ms = max(self.slope(p[0] + dx, p[1] + dy) for dx, dy in ((0, 0), (rad * .6, 0), (-rad * .6, 0), (0, rad * .6), (0, -rad * .6)))
+                    if ms > c["slope"]:
+                        continue
+                    if any(math.hypot(p[0] - k[0], p[1] - k[1]) < rad + k[2] + 0.4 for k in keep):
+                        continue
+                    if any(math.hypot(p[0] - q[0], p[1] - q[1]) < rad + q[2] + 0.5 for q in placed if q[3] != ref):
+                        continue
+                elif ctx not in self._relaxed:
+                    self._relaxed.add(ctx)
+                    self.warn(f"{ctx}: no clear spot for the designed {cname}: placed at {at_} ignoring clearances")
                 it = items[rng.randrange(len(items))]
                 yaw = float(t["rot"]) if "rot" in t else (rng.choice([0, 90, 180, 270]) + rng.uniform(-12, 12) if cname in ("house", "hut", "tower", "stall") else rng.uniform(0, 360))
                 self.things[tid].append(dict(pos=p, r=rad, h=h))
-                placed.append((p[0], p[1], rad))
+                placed.append((p[0], p[1], rad, tid))
                 i = len(self.things[tid]) - 1
                 if c.get("design"):
                     import prop_design
