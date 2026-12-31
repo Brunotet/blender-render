@@ -47,6 +47,10 @@ jobs:
       - name: Compile storyboard (hard-fails with the full error list; the report is committed either way)
         id: compile
         continue-on-error: true
+        timeout-minutes: 45
+        env:
+          STORY_LLM_URL: ${{ secrets.STORY_LLM_URL }}
+          STORY_LLM_KEY: ${{ secrets.STORY_LLM_KEY }}
         run: |
           DIRECTION=""
           if [ -f "story/${{ inputs.name }}.direction.json" ]; then DIRECTION="--direction story/${{ inputs.name }}.direction.json"; fi
@@ -57,6 +61,7 @@ jobs:
         run: |
           git config user.name "story-compiler"; git config user.email "story-compiler@users.noreply.github.com"
           git add -f story/PROMPT.md "story/${{ inputs.name }}.report.json" "story/${{ inputs.name }}.direction.json" "scenes/shots/${{ inputs.name }}.json" 2>/dev/null || true
+          git add -f story/motioncache story/propcache 2>/dev/null || true
           git commit -m "story: compile ${{ inputs.name }} (${{ steps.compile.outcome }})" || echo "nothing to commit"
           git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
           git push origin "HEAD:${GITHUB_REF_NAME}"
