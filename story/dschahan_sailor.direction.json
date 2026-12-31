@@ -1,0 +1,182 @@
+{
+ "version": 1,
+ "status": "ok",
+ "beats": {
+  "0": {
+   "shot": "establishing",
+   "move": "static",
+   "side": "3q_right",
+   "energy": 1.0,
+   "why": "Introduce ship and Dschahan approaching"
+  },
+  "1": {
+   "shot": "medium",
+   "move": "push",
+   "side": "left",
+   "energy": 1.0,
+   "why": "Follow him climbing aboard"
+  },
+  "2": {
+   "shot": "medium",
+   "move": "static",
+   "side": "front",
+   "energy": 1.0,
+   "why": "Captain addresses newcomer directly"
+  },
+  "3": {
+   "shot": "close",
+   "move": "push",
+   "side": "3q_left",
+   "energy": 1.4,
+   "why": "Push into captain's questioning face"
+  },
+  "4": {
+   "shot": "medium",
+   "move": "static",
+   "side": "front",
+   "energy": 1.0,
+   "why": "Dschahan answers with confidence"
+  },
+  "5": {
+   "shot": "close",
+   "move": "push",
+   "side": "3q_right",
+   "energy": 1.4,
+   "why": "Push in on his proud declaration"
+  },
+  "6": {
+   "shot": "medium",
+   "move": "static",
+   "side": "3q_left",
+   "energy": 1.0,
+   "why": "Captain gives the order"
+  },
+  "7": {
+   "shot": "close",
+   "move": "push",
+   "side": "front",
+   "energy": 1.4,
+   "why": "Tighten on captain's commanding point"
+  },
+  "8": {
+   "shot": "low",
+   "move": "rise",
+   "side": "3q_right",
+   "energy": 1.0,
+   "why": "Rise to show mast height above"
+  },
+  "9": {
+   "shot": "medium",
+   "move": "static",
+   "side": "front",
+   "energy": 1.4,
+   "why": "Dschahan admits the height frightens him"
+  },
+  "10": {
+   "shot": "close",
+   "move": "push",
+   "side": "3q_left",
+   "energy": 1.4,
+   "why": "Push in on his clever proposal"
+  },
+  "11": {
+   "shot": "medium",
+   "move": "static",
+   "side": "right",
+   "energy": 1.0,
+   "why": "Side angle shows him crouching down"
+  },
+  "12": {
+   "shot": "establishing",
+   "move": "static",
+   "side": "3q_right",
+   "energy": 1.0,
+   "why": "Re-establish deck for new action"
+  },
+  "13": {
+   "shot": "medium",
+   "move": "static",
+   "side": "front",
+   "energy": 1.0,
+   "why": "Captain announces the cauldron order"
+  },
+  "14": {
+   "shot": "close",
+   "move": "static",
+   "side": "3q_left",
+   "energy": 1.0,
+   "why": "Close on captain gesturing to cauldron"
+  },
+  "15": {
+   "shot": "wide",
+   "move": "static",
+   "side": "right",
+   "energy": 1.0,
+   "why": "Wide shows crew bringing cauldron"
+  },
+  "16": {
+   "shot": "follow",
+   "move": "static",
+   "side": "left",
+   "energy": 1.0,
+   "why": "Track crew carrying the cauldron"
+  },
+  "17": {
+   "shot": "medium",
+   "move": "push",
+   "side": "3q_right",
+   "energy": 1.4,
+   "why": "Push in as Dschahan eats greedily"
+  },
+  "18": {
+   "shot": "close",
+   "move": "static",
+   "side": "front",
+   "energy": 1.8,
+   "why": "Close on his enthusiastic eating face"
+  },
+  "19": {
+   "shot": "medium",
+   "move": "static",
+   "side": "right",
+   "energy": 1.4,
+   "why": "Side view of him and cauldron"
+  },
+  "20": {
+   "shot": "medium",
+   "side": "right",
+   "energy": 1.0,
+   "why": "Show empty cauldron bottom revealed"
+  },
+  "21": {
+   "shot": "close",
+   "move": "push",
+   "side": "front",
+   "energy": 1.8,
+   "why": "Push in on his triumphant shout"
+  },
+  "22": {
+   "shot": "medium",
+   "move": "static",
+   "side": "3q_right",
+   "energy": 1.0,
+   "why": "Calm moment, lifting spoon to mouth"
+  },
+  "23": {
+   "shot": "low",
+   "move": "push",
+   "side": "3q_left",
+   "energy": 1.4,
+   "why": "Low angle elevates his quiet triumph"
+  }
+ },
+ "rejected": [],
+ "dropped": [
+  "beat 20: same shot+move as the beat before"
+ ],
+ "models": [
+  "joj-agent",
+  "joj-agent"
+ ],
+ "seconds": 18.2
+}
