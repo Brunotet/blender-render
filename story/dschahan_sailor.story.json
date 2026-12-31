@@ -1,0 +1,561 @@
+{
+ "title": "Dschahan and the Cauldron",
+ "voice": "bm_george",
+ "seed": 42,
+ "world": {
+  "terrain": "flat",
+  "seed": 42
+ },
+ "cast": [
+  {
+   "id": "dschahan",
+   "hero": true,
+   "gender": "male",
+   "outfit": "villager",
+   "hair": "buzzed",
+   "hair_color": "black",
+   "skin": "olive",
+   "beard": false,
+   "color": "brown",
+   "scale": 1,
+   "at": "center",
+   "face": "center"
+  },
+  {
+   "id": "captain",
+   "gender": "male",
+   "outfit": "noble",
+   "hair": "parted",
+   "hair_color": "grey",
+   "skin": "fair",
+   "beard": true,
+   "color": "navy",
+   "scale": 1,
+   "at": "center",
+   "face": "center"
+  },
+  {
+   "id": "crew",
+   "crowd": 6,
+   "gender": "male",
+   "outfit": [
+    "villager",
+    "farmer"
+   ],
+   "at": {
+    "near": "center",
+    "dist": 5
+   },
+   "spread": 4,
+   "formation": "cluster",
+   "palette": [
+    "brown",
+    "olive",
+    "tan",
+    "grey"
+   ]
+  }
+ ],
+ "things": [
+  {
+   "id": "ship",
+   "what": "cart",
+   "count": 1,
+   "at": {
+    "near": "center",
+    "dist": 12
+   },
+   "height": 1.5
+  },
+  {
+   "id": "cauldron",
+   "what": "large cauldron of soup",
+   "count": 1,
+   "at": {
+    "near": "center",
+    "dist": 8
+   },
+   "height": 0.8
+  },
+  {
+   "id": "spoon",
+   "what": "large wooden spoon",
+   "count": 1,
+   "at": {
+    "near": "cauldron",
+    "dist": 1
+   },
+   "height": 0.6
+  }
+ ],
+ "scenes": [
+  {
+   "time": "day",
+   "narration": "Once, Dschahan wanted to become a sailor; therefore, he went aboard a ship.",
+   "beats": [
+    {
+     "shot": "establishing",
+     "focus": "ship",
+     "side": "3q_right",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "walk",
+       "from": "center",
+       "to": {
+        "near": "ship",
+        "dist": 3
+       },
+       "secs": 2.5,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "left",
+     "move": "push",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "climb",
+       "from": {
+        "near": "ship",
+        "dist": 3
+       },
+       "to": {
+        "at": "ship",
+        "offset": [
+         0,
+         2
+        ]
+       },
+       "secs": 2.5,
+       "energy": 1.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "The captain spoke to him: \"Dschahan, what can you accomplish?\"",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "captain",
+     "side": "front",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "captain",
+       "action": "gesture",
+       "face": "dschahan",
+       "secs": 2.5,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "captain",
+     "side": "3q_left",
+     "move": "push",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "captain",
+       "action": "speak",
+       "face": "dschahan",
+       "secs": 2.5,
+       "energy": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "\"Captain, I can climb from bottom to top and from top to bottom.\"",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "front",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "gesture",
+       "face": "captain",
+       "secs": 2.5,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "dschahan",
+     "side": "3q_right",
+     "move": "push",
+     "secs": 3,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "speak",
+       "face": "captain",
+       "secs": 3,
+       "energy": 1.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "Then the captain said: \"Good; climb up the mast.\"",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "captain",
+     "side": "3q_left",
+     "secs": 2,
+     "do": [
+      {
+       "who": "captain",
+       "action": "nod",
+       "secs": 2,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "captain",
+     "side": "front",
+     "move": "push",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "captain",
+       "action": "point",
+       "face": "dschahan",
+       "secs": 2.5,
+       "energy": 1.1
+      }
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "dschahan",
+     "side": "3q_right",
+     "move": "rise",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "look",
+       "face": {
+        "at": "ship",
+        "offset": [
+         0,
+         8
+        ]
+       },
+       "secs": 2.5,
+       "energy": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "\"No, Captain; that is too high for me. I cannot climb up; but I will show you what one can accomplish by going down.",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "front",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "shake",
+       "face": "captain",
+       "secs": 2.5,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "dschahan",
+     "side": "3q_left",
+     "move": "push",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "speak",
+       "face": "captain",
+       "secs": 2.5,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "right",
+     "secs": 3,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "crouch",
+       "secs": 3,
+       "energy": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "Let them bring me a cauldron of soup.",
+   "beats": [
+    {
+     "shot": "establishing",
+     "focus": [
+      "ship",
+      "crew"
+     ],
+     "side": "3q_right",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "captain",
+       "action": "gesture",
+       "face": "cauldron",
+       "secs": 2.5,
+       "energy": 1.2
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "captain",
+     "side": "front",
+     "secs": 2.2,
+     "do": [
+      {
+       "who": "captain",
+       "action": "announce",
+       "secs": 2.2,
+       "energy": 1.4
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "captain",
+     "side": "3q_left",
+     "secs": 2,
+     "do": [
+      {
+       "who": "captain",
+       "action": "gesture",
+       "to": "cauldron",
+       "secs": 2,
+       "energy": 1.3
+      }
+     ]
+    },
+    {
+     "shot": "wide",
+     "focus": [
+      "crew",
+      "cauldron"
+     ],
+     "side": "right",
+     "secs": 2.2,
+     "do": [
+      {
+       "who": "crew",
+       "action": "advance",
+       "from": {
+        "near": "center",
+        "dist": 5
+       },
+       "to": {
+        "near": "cauldron",
+        "dist": 2
+       },
+       "secs": 2.2,
+       "energy": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "They brought the cauldron, and Dschahan, who was a glutton, ate everything up.",
+   "beats": [
+    {
+     "shot": "follow",
+     "focus": "crew",
+     "side": "left",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "crew",
+       "action": "carry",
+       "from": {
+        "near": "center",
+        "dist": 5
+       },
+       "to": {
+        "near": "cauldron",
+        "dist": 1
+       },
+       "secs": 2.5,
+       "energy": 1.2
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "3q_right",
+     "move": "push",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "eat",
+       "from": "center",
+       "to": {
+        "near": "cauldron",
+        "dist": 1
+       },
+       "secs": 2.5,
+       "energy": 1.6
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "dschahan",
+     "side": "front",
+     "secs": 2.2,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "eat",
+       "secs": 2.2,
+       "energy": 1.8
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": [
+      "dschahan",
+      "cauldron"
+     ],
+     "side": "right",
+     "secs": 2,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "eat",
+       "secs": 2,
+       "energy": 1.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "time": "day",
+   "narration": "When the bottom of the cauldron became visible, he cried: \"Do you see it now? Even going down, with the spoon, is a feat.\"",
+   "beats": [
+    {
+     "shot": "medium",
+     "focus": "cauldron",
+     "side": "right",
+     "secs": 2.2,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "inspect",
+       "secs": 2.2,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "dschahan",
+     "side": "front",
+     "move": "push",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "shout",
+       "secs": 2.5,
+       "energy": 1.8
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "3q_right",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "grab",
+       "from": {
+        "near": "cauldron",
+        "dist": 1
+       },
+       "to": {
+        "near": "spoon",
+        "dist": 0.5
+       },
+       "secs": 1,
+       "energy": 1.2
+      },
+      {
+       "who": "dschahan",
+       "action": "lift the spoon to his mouth",
+       "secs": 1.5,
+       "energy": 1.2
+      }
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "dschahan",
+     "side": "3q_left",
+     "secs": 2.2,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "eat",
+       "secs": 2.2,
+       "energy": 1.5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
