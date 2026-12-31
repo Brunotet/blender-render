@@ -24,13 +24,13 @@ from scipy.ndimage import uniform_filter1d          # noqa: E402
 SR = 44100
 DEFAULT_ENGINES = "qwen,kokoro"      # the first engine that can speak the WHOLE narration does; the rest are the backup
 DEFAULT_KOKORO_VOICE = "bm_fable"
-KOKORO_SPEED = 0.93
+KOKORO_SPEED = 1.04                # brisk documentary pace (0.93 felt slow)
 PERSONA = ("A mature male storyteller with a deep, warm, resonant baritone voice and a calm, measured, slightly husky delivery, like a "
            "documentary narrator or an audiobook reader. Slow, unhurried pace, natural pauses between clauses, gentle emphasis on "
            "key words, intimate close-microphone sound.")
 REF_TEXT = ("The road ran on through the hills, and for a long time nothing moved on it at all. Then, far off, a single lantern "
             "appeared, swaying slowly, and the old man knew that somebody was coming home.")
-PAUSE = {".": 0.55, "?": 0.6, "!": 0.5, "…": 0.65, ";": 0.4, ":": 0.4}
+PAUSE = {".": 0.4, "?": 0.45, "!": 0.38, "…": 0.5, ";": 0.3, ":": 0.3}
 STRETCH_MAX = 1.25
 PAUSE_DB = -32.0                                   # a cut only goes where the 60 ms level is this far below the speech peak (a real pause)
 HERE = os.path.dirname(os.path.abspath(__file__))
