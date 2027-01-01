@@ -358,6 +358,9 @@ def build(bpy, fps):
         if pf["prop"] not in made:
             raise ValueError(f"platform: unknown prop {pf['prop']!r} (have {sorted(made)})")
         top_ = made[pf["prop"]]
+        if top_.get("fallback_reason"):                    # the designed model failed and a catalogue model stands in (reported by props.place): it has no deck to stand on
+            print(f"PLATFORM dropped: {pf['prop']!r} is a catalogue stand-in", flush=True)
+            continue
         anc = json.loads(top_.get("anchors") or "{}")
         if pf["anchor"] not in anc:
             raise ValueError(f"platform: prop {pf['prop']!r} has no anchor {pf['anchor']!r} (it has {sorted(anc)})")

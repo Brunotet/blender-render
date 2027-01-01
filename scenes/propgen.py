@@ -236,6 +236,25 @@ def _make_mat_helper(bpy):
     return mat
 
 
+def lookup(seq):
+    """bmesh sequences must have their lookup table rebuilt before an element is fetched by index: the classic bmesh mistake is made impossible."""
+    seq.ensure_lookup_table()
+    return seq
+
+
+class _Lookup(ast.NodeTransformer):
+    """bm.verts[i] / bm.faces[i] / bm.edges[i]  ->  lookup(bm.verts)[i]   (and  bm.verts.ensure_lookup_table()[i]  -> lookup(bm.verts)[i])."""
+    def visit_Subscript(self, node):
+        self.generic_visit(node)
+        v = node.value
+        if isinstance(node.ctx, ast.Load):
+            if isinstance(v, ast.Attribute) and v.attr in ("verts", "faces", "edges"):
+                node.value = ast.Call(func=ast.Name(id="lookup", ctx=ast.Load()), args=[v], keywords=[])
+            elif isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute) and v.func.attr == "ensure_lookup_table" and not v.args:
+                node.value = ast.Call(func=ast.Name(id="lookup", ctx=ast.Load()), args=[v.func.value], keywords=[])
+        return node
+
+
 def _line_of(exc):
     import traceback
     ln = None
@@ -259,10 +278,12 @@ def _run(code, modules, extras, seed):
     ns = {"__builtins__": bi, "__name__": "prop"}
     ns.update(modules)
     ns.update(extras)
+    ns["lookup"] = lookup
     _random.seed(seed)
+    tree = ast.fix_missing_locations(_Lookup().visit(ast.parse(code)))
     try:
         with _time_limit(TIME_LIMIT):
-            exec(compile(code, "<prop>", "exec"), ns)
+            exec(compile(tree, "<prop>", "exec"), ns)
     except Exception as e:
         ln = _line_of(e)
         raise RuntimeError(f"prop code failed{f' at line {ln}' if ln else ''}: {type(e).__name__}: {e}") from e

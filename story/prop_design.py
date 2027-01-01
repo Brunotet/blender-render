@@ -36,6 +36,7 @@ CODE CONTRACT (the code is checked by a validator first; anything outside it is 
 - Units: build in any size but with REAL proportions; +Z is up; the FRONT (bow, nose, door, spout) points to -Y. The origin does not matter: the prop is re-centred, set on the ground and scaled to height_m / length_m.
 - NOT allowed: while loops, try/except, classes, .format() (use f-strings), names or attributes starting with an underscore, getattr/setattr/open/exec/eval/type, files, network, bpy.ops.wm/render/export/import, bpy.data.images/libraries.
   Keep it small: <= 24 segments per ring, <= 60 objects, <= 20000 faces. No textures, no text objects.
+- bmesh: call bm.verts.ensure_lookup_table() / bm.faces.ensure_lookup_table() before you index bm.verts[i] or bm.faces[i] (the runner also does it for you).
 LOOK: stylised low-poly with flat colours, like Kenney / Quaternius assets: chunky simple shapes, 3-6 materials, strong readable silhouette, nothing fiddly. Make it look like what it is.
 ANCHORS: named points that characters use. A BIG composite prop (ship, house, wagon, tower, well) must model the main body AND everything people interact with (mast, sail, door, deck, hatch, steps, helm, seat)
 and give each a lower_snake_case anchor: mast_base, mast_top, deck, door, hatch, helm, seat, bow, stern, top ... (anchors are in the same units as the geometry).

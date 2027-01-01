@@ -151,10 +151,25 @@ def place(bpy, spec, fps, n_frames, gen_dir=None, ground=None):
     else:
         it = find(spec["find"])[0]; path = fetch(it); label = f"{it['kit']}/{it['n']}"
     anchors = None
+    fb_reason = None
     if built is not None:
-        top, anchors, _rep = propgen.build(bpy, built["code"], height=spec.get("height"), length=spec.get("length"), width=spec.get("width"), seed=seed,
-                                           anchors=built.get("anchors"))
-        objs = list(top.children_recursive)
+        before = set(bpy.data.objects)
+        try:
+            top, anchors, _rep = propgen.build(bpy, built["code"], height=spec.get("height"), length=spec.get("length"), width=spec.get("width"), seed=seed,
+                                               anchors=built.get("anchors"))
+            objs = list(top.children_recursive)
+        except Exception as e:
+            fb = spec.get("fallback")
+            if not fb:
+                raise
+            for o in [o for o in bpy.data.objects if o not in before]:       # what the failed builder left behind
+                bpy.data.objects.remove(o, do_unlink=True)
+            fb_reason = f"{type(e).__name__}: {str(e)[:300]}"
+            print(f"PROP FALLBACK {spec.get('id')!r}: the designed builder failed ({fb_reason}); using catalogue model {fb['asset']['kit']}/{fb['asset']['n']}", flush=True)
+            built = None
+            it = exact(fb["asset"]["kit"], fb["asset"]["n"]); path = fetch(it); label = f"{it['kit']}/{it['n']}"
+            top, objs = _import(bpy, path)
+            anchors = None
     else:
         top, objs = _import(bpy, path)
     meshes = [o for o in objs if o.type == "MESH"]
@@ -183,6 +198,8 @@ def place(bpy, spec, fps, n_frames, gen_dir=None, ground=None):
     # rotate about the footprint centre rather than the origin
     top.location = Vector((px, py, pz)) - top.rotation_euler.to_matrix() @ Vector((c.x, c.y, lo.z))
     top["label"] = label
+    if fb_reason:
+        top["fallback_reason"] = fb_reason
     top["z_expect"] = pz
     if anchors is not None:                       # metres from the footprint centre on the ground, before rot_z (the story compiler rotates them by rot_z)
         top["anchors"] = json.dumps({n: [round(k * v, 5) for v in p_] for n, p_ in anchors.items()})

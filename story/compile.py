@@ -461,6 +461,12 @@ class Compiler(Stage):
                     for kk in ("height", "length"):
                         if kk in ps:
                             ps[kk] = round(ps[kk] * k_, 3)
+                    try:
+                        fbk = prop_design.catalog_fallback(str(c["design"].get("name") or cname))
+                    except Exception:
+                        fbk = None
+                    if fbk:
+                        ps["fallback"] = {"asset": fbk["asset"]}       # props.place switches to it (loudly) if the designed builder fails inside Blender
                     sa = c["design"].get("stand_anchor")
                     if sa:
                         self.platforms.append({"prop": f"{tid}_{i}", "anchor": sa, "r": round(0.8 * rad * k_, 3), "pos": [round(p[0], 3), round(p[1], 3)]})
