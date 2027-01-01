@@ -88,15 +88,33 @@ def _mirrors(it, rel):
     q = urllib.parse.quote(rel)
     return [f"https://raw.githubusercontent.com/zuujis-cc0/{repo}/{sha}/{q}", f"https://cdn.jsdelivr.net/gh/zuujis-cc0/{repo}@{sha}/{q}"]
 
+# Textures that only refine a surface (normal / roughness / metal / occlusion / emissive maps). A kit that lists one it never shipped (a 404 on every mirror) must not
+# stop a render: the surface simply renders without that map (stripped in _import). Geometry, buffers and colour textures are never skipped.
+_OPTIONAL_MAPS = ("normal", "rough", "metal", "occlusion", "_orm", "emissive")
+
+def _get_texture(it, rel, dst):
+    try:
+        _get(_mirrors(it, rel), dst)
+    except RuntimeError as e:
+        m = re.search(r"\((\d+) mirror\(s\), (\d+) without the file\)", str(e))
+        gone = bool(m) and m.group(1) == m.group(2)
+        if gone and any(k in rel.lower() for k in _OPTIONAL_MAPS):
+            print(f"ASSET TEXTURE MISSING (optional map, rendered without it): {it['kit']}/{it['n']} -> {rel}", flush=True)
+            return
+        raise
+
 def fetch(it):
     dst = os.path.join(CACHE, it["r"], it["p"])
     _get(_mirrors(it, it["p"]), dst)
     if dst.lower().endswith(".gltf"):
         g = json.load(open(dst))
         d = os.path.dirname(it["p"])
-        for ref in [b["uri"] for b in g.get("buffers", [])] + [i["uri"] for i in g.get("images", [])]:
+        for ref in [b["uri"] for b in g.get("buffers", [])]:
             if not ref.startswith("data:"):
                 _get(_mirrors(it, d + "/" + ref), os.path.join(CACHE, it["r"], d, ref))
+        for ref in [i["uri"] for i in g.get("images", []) if "uri" in i]:
+            if not ref.startswith("data:"):
+                _get_texture(it, d + "/" + ref, os.path.join(CACHE, it["r"], d, ref))
     if dst.lower().endswith(".glb"):         # Kenney GLBs reference external textures (Textures/colormap.png)
         import struct
         raw = open(dst, "rb").read(); n = struct.unpack("<I", raw[12:16])[0]
@@ -119,6 +137,14 @@ def _import(bpy, path):
     new = [o for o in bpy.data.objects if o not in before]
     if not any(o.type == "MESH" for o in new):
         raise RuntimeError(f"{path}: no mesh")
+    for o in new:                                           # optional maps the kit never shipped: drop their image nodes instead of rendering a magenta placeholder
+        for slot in getattr(o, "material_slots", []):
+            mt = slot.material
+            if mt is not None and mt.use_nodes:
+                gone = [n for n in mt.node_tree.nodes if n.type == "TEX_IMAGE" and n.image is not None and not n.image.packed_file
+                        and not os.path.exists(bpy.path.abspath(n.image.filepath))]
+                for n in gone:
+                    mt.node_tree.nodes.remove(n)
     for o in [o for o in new if o.type == "LIGHT" or o.type == "CAMERA"]:
         bpy.data.objects.remove(o, do_unlink=True)
     new = [o for o in new if o.name in bpy.data.objects]
