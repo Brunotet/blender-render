@@ -37,6 +37,7 @@ CODE CONTRACT (the code is checked by a validator first; anything outside it is 
 - NOT allowed: while loops, try/except, classes, .format() (use f-strings), names or attributes starting with an underscore, getattr/setattr/open/exec/eval/type, files, network, bpy.ops.wm/render/export/import, bpy.data.images/libraries.
   Keep it small: <= 24 segments per ring, <= 60 objects, <= 20000 faces. No textures, no text objects.
 - bmesh: call bm.verts.ensure_lookup_table() / bm.faces.ensure_lookup_table() before you index bm.verts[i] or bm.faces[i] (the runner also does it for you).
+  bm.faces.new([...]) needs at least 3 DIFFERENT vertices of the same bmesh, and the same face must not be made twice (no try/except here: build each face once, skip degenerate ones with `if len(set(idx)) >= 3`).
 LOOK: stylised low-poly with flat colours, like Kenney / Quaternius assets: chunky simple shapes, 3-6 materials, strong readable silhouette, nothing fiddly. Make it look like what it is.
 ANCHORS: named points that characters use. A BIG composite prop (ship, house, wagon, tower, well) must model the main body AND everything people interact with (mast, sail, door, deck, hatch, steps, helm, seat)
 and give each a lower_snake_case anchor: mast_base, mast_top, deck, door, hatch, helm, seat, bow, stern, top ... (anchors are in the same units as the geometry).
@@ -188,6 +189,61 @@ def design(what, context="", size_hint=None, call=None):
                 json.dump({**{k: v for k, v in clean.items() if k not in ("version",)}}, f, indent=1, ensure_ascii=False)
             return clean
     raise PropDesignError(f"prop {what!r}: the agent's design is unusable after a repair round:\n  " + "\n  ".join(problems[:12]), problems)
+
+
+RUNTIME_HINT = """Your code passed the validator but CRASHED when Blender ran it. Typical causes: bm.faces.new with fewer than 3 different vertices or a face that already exists, an index past the end of a list, bmesh data used after bm.free() or after bm.to_mesh(), a wrong argument type or count for a bmesh.ops call, an attribute that does not exist.
+Find the line the crash names, fix the cause (do not hide it) and keep everything else: same prop, same proportions, same anchor names, same stand_anchor."""
+
+
+def find_cached(code):
+    """(path, design) of the cache entry whose builder code is exactly `code`, or None."""
+    d = _cache_dir()
+    if not os.path.isdir(d):
+        return None
+    for fn in sorted(os.listdir(d)):
+        if fn.endswith(".json"):
+            path = os.path.join(d, fn)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    raw = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(raw, dict) and raw.get("code") == code:
+                return path, raw
+    return None
+
+
+def repair_runtime(dsg, error, call=None):
+    """The builder passed the validator but crashed in Blender: ask the agent for a corrected design of the SAME prop (validated, and written over the broken cache entry).
+    Raises agent.AgentError when nobody answers, PropDesignError when the corrected design is unusable or changes the stand anchor."""
+    call = call or agent.call
+    code = dsg.get("code", "")
+    problems = [f"Blender error: {str(error)[:900]}"]
+    m = re.search(r"at line (\d+)", str(error))
+    if m:
+        lines = code.splitlines()
+        ln = int(m.group(1))
+        if 1 <= ln <= len(lines):
+            problems.append(f"line {ln} of your code is: {lines[ln - 1].strip()[:200]}")
+    problems.append(RUNTIME_HINT)
+    prev = json.dumps({k: dsg[k] for k in ("name", "height_m", "length_m", "footprint_r", "code", "anchors_doc", "stand_anchor", "slope", "movable") if k in dsg}, ensure_ascii=False)
+    user = _user(dsg.get("name") or "prop", "", None) + "\n\n" + REPAIR.format(problems="\n".join(f"- {p}" for p in problems), previous=prev[:18000])
+    res = call(SYSTEM, user, json_mode=True, max_tokens=MAX_TOKENS)
+    try:
+        d, model = _reply_json(res)
+    except (ValueError, json.JSONDecodeError) as e:
+        raise PropDesignError(f"prop {dsg.get('name')!r}: the runtime repair was not a valid JSON object ({e})")
+    clean, bad = validate(d)
+    if not bad and dsg.get("stand_anchor") and clean.get("stand_anchor") != dsg["stand_anchor"]:
+        bad = [f"stand_anchor must stay {dsg['stand_anchor']!r}"]
+    if bad:
+        raise PropDesignError(f"prop {dsg.get('name')!r}: the runtime repair is unusable:\n  " + "\n  ".join(bad[:10]), bad)
+    key = dsg.get("key") or key_of(dsg.get("name"))
+    clean.update(model=model, key=key, version=DESIGN_VERSION)
+    os.makedirs(_cache_dir(), exist_ok=True)
+    with open(os.path.join(_cache_dir(), key + ".json"), "w", encoding="utf-8") as f:
+        json.dump({k: v for k, v in clean.items() if k != "version"}, f, indent=1, ensure_ascii=False)
+    return clean
 
 
 def to_prop_spec(dsg, pid, pos, rot_z=0.0):
