@@ -58,15 +58,15 @@ cliff_valley = high plateau (cliff_approach, cliff_top ~91 m) over a 90 m cliff 
 ## TIME
 day dusk night overcast sunrise afternoon clear cloudy dawn daylight evening midnight morning noon sunset twilight
 ## SHOT
-close medium wide full low high aerial establishing follow profile over   (default camera moves are automatic)
+close medium wide full low high aerial establishing follow profile over
 ## Colours
 black blue brown cream green grey maroon navy olive orange pink purple red rust sand tan teal white yellow or #rrggbb
 
 ## VERBS for `action` (each selects an animation; every character can do all)
 accept ache advance agree aim amble announce approach argue ascend block blown boast breathe call carry cast celebrate chase chest chop climb collapse crawl creep crouch dance dash dead deny die disagree dizzy doubt drink drive drop duck duel eat enter escape examine explain faint fall feel fight fix flee flinch float fold follow fumble gasp gesture get_up go grab grope guard harvest heal hide hike hit hurry idle inspect jog judge jump kneel knock knockback land lantern lean leap leave lie lift limp listen look march no nod open operate pace pain pause phone pick plant plead plunge ponder pray press pull punch push reach recoil recover refuse reject repair rest ride rise roll run rush say scramble scratch search shield shock shoot shout shove shuffle sit sit_down sit_talk sitting skeptical slash slide slip sneak speak spell sprint stagger stand stand_up stare startle strike stroll stumble swim sword talk tell think throw tiptoe torch touch treat trek trip tumble unconscious use wait wake walk wander watch water wonder yes
-OPEN ACTIONS: when no verb says what the sentence says, write the action in 2-6 plain words naming the movement ("climb the mast hand over hand", "lift the spoon to his mouth"); a motion designer animates it.
+OPEN ACTIONS: when no verb fits, write the action as 2-6 plain words naming the movement ("lift the spoon to his mouth"); a motion designer animates it.
 
-## CONCEPT for `what` (height; synonyms accepted). Anything not listed is built by a prop designer: describe it ("sailing ship with one tall mast"). NEVER substitute a different listed object for a thing the script names (a cauldron is not a "chest", a spoon is not a "signpost"): the thing's `id` and its `what` must name the same object, so describe a cauldron as "large black iron cooking cauldron".
+## CONCEPT for `what` (height; synonyms accepted). Anything not listed is built by a prop designer: describe it ("sailing ship with one tall mast"). Never stand in a listed object for a named thing (a cauldron is not a "chest"): `id` and `what` name the same object.
 pine (9m): conifer evergreen fir forest spruce tree trees woods
 tree (7m): broadleaf deciduous oak
 dead tree (3m): bare dead stump withered
