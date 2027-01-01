@@ -178,13 +178,31 @@ def build(bpy, fps):
             if mn in clips_c:
                 raise ValueError(f"mocap clip name {mn!r} collides with a library clip")
             mocap_c[mn] = mocap.load_clip(os.path.join(os.path.dirname(spec_path), mp_) if not os.path.isabs(mp_) else mp_, rest)
+    lost_motion = {}
     if spec.get("pose_scripts"):    # agent-designed movements (story/perform.py): pose scripts -> exact FK/IK on THIS rig -> clips that duck-type the library ones
         import motion_synth, mocap
         rig_ = motion_synth.Rig(mocap.rest_from_armature(base_ch["arm"]))
         for pn, ps_ in spec["pose_scripts"].items():
             if pn in clips_c or pn in mocap_c:
                 raise ValueError(f"pose script name {pn!r} collides with another clip")
-            mocap_c[pn], _res = motion_synth.clip(ps_, rig_)
+            try:
+                mocap_c[pn], _res = motion_synth.clip(ps_, rig_)
+            except RuntimeError as e1:                       # the body here is not the reference body: the arm may stop a few cm short of its mark. Second try: clamp it
+                try:
+                    mocap_c[pn], _res = motion_synth.clip(ps_, rig_, soft=True)
+                    print(f"MOTION SOFT {pn}: {str(e1)[:240]}", flush=True)
+                except RuntimeError as e2:                   # last resort, for THIS action only: the library clip it replaced (perform.py keeps it as action["lib"])
+                    lost_motion[pn] = str(e2)[:240]
+                    print(f"MOTION FALLBACK {pn}: {str(e2)[:240]}", flush=True)
+    if lost_motion:
+        for sh_ in spec["shots"]:
+            for a_ in sh_.get("actions", []):
+                if a_.get("clip") in lost_motion:
+                    if not a_.get("lib"):
+                        raise RuntimeError(f"motion {a_['clip']!r} cannot be solved on this rig and has no library clip to fall back on: {lost_motion[a_['clip']]}")
+                    a_["clip"] = a_["lib"]
+        for pn in lost_motion:
+            spec["pose_scripts"].pop(pn, None)
     clips_c.update(mocap_c)
     validate(spec, sorted(clips_c))
     if "Idle_Loop" not in clips_c:

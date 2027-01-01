@@ -173,12 +173,14 @@ print("PASS interpreter asks the agent first and moves to the strict-JSON chain 
 import facing_audit
 flags = facing_audit.audit(spec0)
 assert flags == [], flags
-orig = C.Compiler.social_pass
+orig, orig_rf = C.Compiler.social_pass, C.repair_facing
 C.Compiler.social_pass = lambda self, per: None
+C.repair_facing = lambda spec, warn=print, rounds=4: 0          # the final facing repair would hide the back-turned people too
 try:
     spec_off, _ = C.compile_story(copy.deepcopy(STORY), None, 24)
 finally:
     C.Compiler.social_pass = orig
+    C.repair_facing = orig_rf
 assert len(facing_audit.audit(spec_off)) >= 3, "without the social pass the story has back-turned people (the audit must see them)"
 print("PASS no back-turned people near the lead with the social pass; the audit finds them without it")
 

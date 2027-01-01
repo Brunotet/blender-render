@@ -226,8 +226,10 @@ def _local(rig, n, Wn, W):
     return (W[p] @ rig.Rm[p].T @ rig.Rm[n]).T @ Wn
 
 
-def synth(script, rig, fps=FPS):
-    """script -> dict(locals={bone: (T,4)}, hips_loc=(T,3), fps, stats, problems, joints={name: (T,3) char-frame}). Raises ValueError on a malformed script."""
+def synth(script, rig, fps=FPS, soft=False):
+    """script -> dict(locals={bone: (T,4)}, hips_loc=(T,3), fps, stats, problems, soft, joints={name: (T,3) char-frame}). Raises ValueError on a malformed script.
+    soft=True (the director's second attempt): a hand that cannot quite reach its mark simply stops at the nearest point it can touch (the solver already clamps it)
+    and the shortfall is listed under "soft" instead of "problems"."""
     probs = validate_script(script)
     if probs:
         raise ValueError("pose script: " + "; ".join(probs[:8]))
@@ -388,11 +390,12 @@ def synth(script, rig, fps=FPS):
     toe = min(float(J[f"{x}_toe"][:, 1].min()) for x in "lr")
     stats["below_floor"] = round(max(0.0, -low, -toe), 3)
     stats["reach_hand"] = round(stats["reach_hand"], 3); stats["reach_foot"] = round(stats["reach_foot"], 3)
-    problems = []
+    problems, soft_notes = [], []
     if where["hand"][0] > REACH_TOL_HAND:
         e, s, tt, sg, sh0 = where["hand"]
-        problems.append(f"hand_{s.lower()} cannot reach its target at t={tt:.2f} (short by {e:.2f} m; an arm reaches only {sum(rig.l_arm):.2f} m from the shoulder): "
-                        f"set hand_{s.lower()} at that key to about [{sg[0]:.2f}, {sg[1]:.2f}, {sg[2]:.2f}] (the nearest point it can touch), or move the pelvis/lean toward the target")
+        (soft_notes if soft else problems).append(
+            f"hand_{s.lower()} cannot reach its target at t={tt:.2f} (short by {e:.2f} m; an arm reaches only {sum(rig.l_arm):.2f} m from the shoulder): "
+            f"set hand_{s.lower()} at that key to about [{sg[0]:.2f}, {sg[1]:.2f}, {sg[2]:.2f}] (the nearest point it can touch), or move the pelvis/lean toward the target")
     if where["foot"][0] > REACH_TOL_FOOT:
         e, s, tt, sg, hp0 = where["foot"]
         problems.append(f"foot_{s.lower()} cannot reach its target at t={tt:.2f} (short by {e:.2f} m; a leg reaches only {sum(rig.l_leg):.2f} m from the hip): "
@@ -403,12 +406,12 @@ def synth(script, rig, fps=FPS):
         problems.append(f"hand speed {stats['max_wrist_speed']} m/s is impossible (max 9): spread big hand moves over more of the duration")
     if stats["max_pelvis_speed"] > 6.0:
         problems.append(f"pelvis speed {stats['max_pelvis_speed']} m/s is impossible (max 6): spread the root move over more of the duration")
-    return dict(locals=locs, hips_loc=hips_loc, fps=float(fps), stats=stats, problems=problems, joints=J, dur=dur, loop=loop)
+    return dict(locals=locs, hips_loc=hips_loc, fps=float(fps), stats=stats, problems=problems, soft=soft_notes, joints=J, dur=dur, loop=loop)
 
 
-def clip(script, rig, fps=FPS):
+def clip(script, rig, fps=FPS, soft=False):
     """-> (mocap.MotionClip, result). Raises RuntimeError listing every problem so the designer can repair or fall back."""
-    res = synth(script, rig, fps)
+    res = synth(script, rig, fps, soft=soft)
     if res["problems"]:
         raise RuntimeError("motion %r: " % script.get("name", "?") + "; ".join(res["problems"]))
     return mocap.MotionClip(res), res
