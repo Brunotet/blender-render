@@ -112,7 +112,7 @@ cliff_valley = high plateau (cliff_approach, cliff_top ~91 m) over a 90 m cliff 
 {' '.join(verbs)}
 OPEN ACTIONS: when no verb says what the sentence says, write the action in 2-6 plain words naming the movement ("climb the mast hand over hand", "lift the spoon to his mouth"); a motion designer animates it.
 
-## CONCEPT for `what` (height; synonyms accepted). Anything not listed is built by a prop designer: describe it ("sailing ship with one tall mast").
+## CONCEPT for `what` (height; synonyms accepted). Anything not listed is built by a prop designer: describe it ("sailing ship with one tall mast"). NEVER substitute a different listed object for a thing the script names (a cauldron is not a "chest", a spoon is not a "signpost"): the thing's `id` and its `what` must name the same object, so describe a cauldron as "large black iron cooking cauldron".
 {concept_lines}
 
 ## Example (first scene of a longer storyboard)

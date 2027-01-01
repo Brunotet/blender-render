@@ -351,6 +351,26 @@ class Compiler(Stage):
                      f"Unknown things need the asset generator: add the word to story/vocab.py CONCEPTS or request a generated model")
         return best
 
+    def check_standin(self, tid, what, cname, ctx):
+        """A thing named for one object but described as another ("cauldron" built as a "chest", "spoon" as a "signpost") is a library stand-in, not the thing the
+        script talks about. Its `what` must describe the thing itself so the prop designer builds it. Only ids that are not vocabulary words and share nothing with
+        `what` are refused; the repair loop of the interpreter hands the message back to the storyboard writer."""
+        if not open_vocab() or str(cname).startswith("~"):
+            return
+        def stem(w):                                           # huts -> hut, boxes -> box
+            return w[:-2] if w.endswith("es") and len(w) > 4 else (w[:-1] if w.endswith("s") and len(w) > 3 else w)
+        idt = [x for x in tok(tid) if len(x) > 2 and not x.isdigit()]
+        if not idt:
+            return
+        cw = {stem(w) for w in set(V.CONCEPTS[cname]["words"]) | set(tok(cname)) | set(tok(what))}
+        if any(stem(x) in cw or any(len(w) > 3 and (w.startswith(stem(x)) or stem(x).startswith(w)) for w in cw) for x in idt):
+            return
+        known = {stem(w) for c in V.CONCEPTS.values() for w in c["words"]} | {stem(w) for n in V.CONCEPTS for w in tok(n)}
+        unknown = [x for x in idt if stem(x) not in known]
+        if unknown:
+            self.err(f"{ctx}: `what` {what!r} is a stand-in ({cname}) for the {' '.join(idt)}: describe the {' '.join(idt)} ITSELF in `what` "
+                     f"(for example 'large black iron {idt[-1]}') and a prop designer builds it; never substitute a different object from the library")
+
     def design_concept(self, what, ctx):
         """A thing the vocabulary has no word for: the prop designer (agent) writes a Blender builder for it; if that fails the closest CC0 catalogue model stands in (reported)."""
         key = "~" + re.sub(r"[^a-z0-9]+", "_", str(what).lower()).strip("_")
@@ -409,6 +429,7 @@ class Compiler(Stage):
             cname = self.concept(t.get("what", ""), ctx)
             if not cname:
                 continue
+            self.check_standin(tid, t.get("what", ""), cname, ctx)
             c = V.CONCEPTS.get(cname) or self._dconcepts[cname]
             items = self.catalog_items(c, ctx)
             if not items:
