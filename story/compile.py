@@ -1783,9 +1783,47 @@ class Compiler(Stage):
         return spec
 
 
+def repair_facing(spec, warn=print, rounds=4):
+    """Nobody stands with his back to the lead, for the whole beat. The social pass turns people at the START of a beat, but the lead walks on and the people
+    he was facing end up behind him. This runs the back-turned audit over the finished shot list and gives every flagged idle person (or the lead, when he has
+    his back to the group) a turn on the spot toward where the lead (or the group) is at the flagged moment. Returns the number of turns added."""
+    import facing_audit as FA
+    total = 0
+    for _ in range(rounds):
+        bad = FA.audit(spec)
+        if not bad:
+            break
+        chars, trk, starts, hero = FA.tracks(spec)
+        done, added = set(), 0
+        for (si, t, k, why, _off, _extra, _clip) in bad:
+            if (si, k) in done or hero is None:
+                continue
+            sh, ts = spec["shots"][si], starts[si]
+            act = next((a for a in sh.get("actions", []) if a["char"] == k and ts + a.get("at", 0) <= t <= ts + a.get("at", 0) + a.get("dur", sh["dur"])), None)
+            if act is None or (act.get("move") or {}).get("mode"):
+                continue
+            H = trk[hero].sample(t)
+            if why == "back to hero":
+                tgt = (H[0], H[1])
+            else:
+                near = [trk[o].sample(t) for o in chars if o != hero and math.hypot(trk[o].sample(t)[0] - H[0], trk[o].sample(t)[1] - H[1]) < 5]
+                if not near:
+                    continue
+                tgt = (sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near))
+            act["move"] = dict(act.get("move") or {}, face_at=[round(tgt[0], 3), round(tgt[1], 3)])
+            done.add((si, k))
+            added += 1
+            warn(f"facing: {k} turns toward {'the group' if why != 'back to hero' else hero} in shot {si} (his back was turned at {t}s)")
+        total += added
+        if not added:
+            break
+    return total
+
+
 def compile_story(sb, tts=None, fps=24, tts_pieces=None):
     c = Compiler(sb, tts, fps, tts_pieces)
     spec = c.run()
+    repair_facing(spec, c.warn)
     secs = sum(s["dur"] for s in spec["shots"])
     rep = {"title": sb.get("title"), "seconds": round(secs, 2), "frames": int(round(secs * fps)), "shots": len(spec["shots"]),
            "characters": len(spec["characters"]), "props": len(spec["props"]), "lights": len(spec["lights"]), "warnings": c.warns,

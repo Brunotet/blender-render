@@ -6,6 +6,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import motion as M
 
 
+def tracks(spec):
+    """(chars by id, motion tracks by id, shot start times, hero id) of a compiled shot list: the positions the director will really give everybody."""
+    chars = {c["id"]: c for c in spec["characters"]}
+    moves = {k: [] for k in chars}; t0 = 0.0; starts = []
+    for sh in spec["shots"]:
+        starts.append(t0)
+        for a in sh.get("actions", []):
+            if "move" in a:
+                dur = a.get("dur", sh["dur"] - a.get("at", 0)); moves[a["char"]].append((t0 + a.get("at", 0), t0 + a.get("at", 0) + dur, a["move"]))
+        t0 += sh["dur"]
+    trk = {}
+    for k, c in chars.items():
+        px, py = (list(c.get("pos", [0, 0])) + [0, 0])[:2]
+        trk[k] = M.build((px, py, math.radians(c.get("rot_z", 0))), moves[k])
+    return chars, trk, starts, next((k for k, c in chars.items() if c.get("hero")), None)
+
+
 def audit(spec):
     chars = {c["id"]: c for c in spec["characters"]}
     moves = {k: [] for k in chars}; t0 = 0.0; starts = []
