@@ -5,149 +5,149 @@
   "0": {
    "shot": "establishing",
    "move": "push",
-   "side": "3q_right",
+   "side": "front",
    "energy": 0.8,
-   "why": "Introduce ship and Dschahan approaching"
+   "why": "reveal ship and hero walking toward it"
   },
   "1": {
    "shot": "medium",
    "move": "static",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "Dschahan steps aboard the ship"
+   "why": "hero decision to board the ship"
   },
   "2": {
-   "shot": "over",
+   "shot": "close",
    "move": "static",
-   "side": "behind_left",
+   "side": "front",
    "energy": 1.0,
-   "why": "Captain speaks to Dschahan"
+   "why": "captain's challenging question lands"
   },
   "3": {
    "shot": "medium",
    "move": "static",
    "side": "3q_right",
    "energy": 0.8,
-   "why": "Dschahan listens thoughtfully"
+   "why": "hero listens and considers answer"
   },
   "4": {
    "shot": "close",
    "move": "push",
-   "side": "front",
-   "energy": 1.4,
-   "why": "Dschahan declares his ability"
-  },
-  "5": {
-   "shot": "full",
-   "move": "arc",
    "side": "3q_left",
    "energy": 1.4,
-   "why": "Show full climb bottom to top"
+   "why": "hero confident claim pushes forward"
+  },
+  "5": {
+   "shot": "low",
+   "move": "rise",
+   "side": "right",
+   "energy": 1.4,
+   "why": "climbing upward matches spoken feat"
   },
   "6": {
    "shot": "close",
    "move": "static",
    "side": "front",
    "energy": 1.0,
-   "why": "Captain gives his command"
+   "why": "captain approves and issues command"
   },
   "7": {
    "shot": "low",
    "move": "static",
    "side": "3q_right",
    "energy": 0.8,
-   "why": "Emphasize mast height from below"
+   "why": "hero gazes up at tall mast"
   },
   "8": {
    "shot": "medium",
    "move": "static",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "Dschahan refuses the high climb"
+   "why": "hero admits difficulty honestly"
   },
   "9": {
    "shot": "close",
    "move": "push",
    "side": "front",
    "energy": 1.4,
-   "why": "Dschahan proposes going down"
+   "why": "hero proposes going down instead"
   },
   "10": {
-   "shot": "wide",
+   "shot": "medium",
    "move": "descend",
-   "side": "3q_right",
+   "side": "right",
    "energy": 1.0,
-   "why": "Show descent from top to bottom"
+   "why": "camera drops with hero descending"
   },
   "11": {
    "shot": "wide",
    "move": "static",
-   "side": "3q_left",
+   "side": "3q_right",
    "energy": 1.0,
-   "why": "Dschahan requests the cauldron"
+   "why": "hero points requesting cauldron of soup"
   },
   "12": {
    "shot": "medium",
    "move": "static",
    "side": "front",
    "energy": 1.0,
-   "why": "Dschahan gestures captain nods"
+   "why": "captain nods agreement to request"
   },
   "13": {
    "shot": "follow",
    "move": "static",
    "side": "left",
    "energy": 1.0,
-   "why": "Crew carries cauldron across deck"
+   "why": "crew carries cauldron across deck"
   },
   "14": {
    "shot": "medium",
-   "move": "static",
-   "side": "3q_right",
+   "move": "push",
+   "side": "3q_left",
    "energy": 1.4,
-   "why": "Dschahan eats voraciously"
+   "why": "hero eats eagerly and joyfully"
   },
   "15": {
    "shot": "close",
-   "move": "push",
-   "side": "front",
-   "energy": 1.8,
-   "why": "Gluttonous eating close up"
-  },
-  "16": {
-   "shot": "low",
-   "move": "descend",
-   "side": "3q_left",
-   "energy": 1.0,
-   "why": "Reveal empty cauldron bottom"
-  },
-  "17": {
-   "shot": "close",
    "move": "static",
    "side": "front",
    "energy": 1.8,
-   "why": "Dschahan cries triumphantly"
+   "why": "gluttonous eating is comic peak"
+  },
+  "16": {
+   "shot": "low",
+   "move": "static",
+   "side": "right",
+   "energy": 1.0,
+   "why": "cauldron bottom revealed from below"
+  },
+  "17": {
+   "shot": "close",
+   "move": "push",
+   "side": "3q_left",
+   "energy": 1.8,
+   "why": "hero triumphant shout at empty pot"
   },
   "18": {
    "shot": "medium",
    "move": "static",
    "side": "3q_right",
    "energy": 1.4,
-   "why": "Dschahan gestures at cauldron"
+   "why": "hero gestures proudly at feat"
   },
   "19": {
    "shot": "wide",
    "move": "pull",
    "side": "front",
-   "energy": 1.4,
-   "why": "Show Dschahan eating with spoon"
+   "energy": 1.0,
+   "why": "pull back reveals whole crew scene"
   },
   "20": {
    "shot": "medium",
    "move": "static",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "Captain acknowledges Dschahan feat"
+   "why": "captain nods approval closing story"
   }
  },
  "rejected": [],
@@ -155,5 +155,5 @@
  "models": [
   "joj-agent"
  ],
- "seconds": 20.6
+ "seconds": 31.0
 }
