@@ -495,7 +495,7 @@ class Compiler(Stage):
                 else:
                     self.props.append({"id": f"{tid}_{i}", "asset": {"kit": it["kit"], "n": it["n"]}, "pos": [round(p[0], 3), round(p[1], 3)],
                                        "rot_z": round(yaw, 1), "height": round(h * rng.uniform(0.92, 1.08) if n > 1 else h, 3),
-                                       "max_w": round(2.3 * rad, 3),
+                                       "max_w": round(2.3 * rad, 3), "what": str(t.get("what") or cname)[:80],
                                        **({"soft": True} if cname in NATURAL else {})})
                 lt = c.get("lit")
                 if lt and t.get("lit", True):

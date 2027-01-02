@@ -400,7 +400,7 @@ bi = posebake.compose([], 4, dict(clip=_P(), speed=1.0, phase=0.3))[0][('pose.bo
 check("the idle base also takes a phase", abs(bi - 3.0) < 1e-6, str(bi))
 
 import subprocess
-for _t in ("test_motion.py", "test_netget.py", "test_audio.py", "test_direct.py"):
+for _t in ("test_motion.py", "test_netget.py", "test_audio.py", "test_direct.py", "test_designed_things.py", "test_propcheck.py", "test_facing_repair.py", "test_motion_soft.py", "test_props_textures.py"):
     if subprocess.run([sys.executable, os.path.join(HERE, _t)]).returncode:
         fails.append(_t[:-3])
 
