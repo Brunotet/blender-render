@@ -11,26 +11,27 @@
    "id": "dschahan",
    "hero": true,
    "gender": "male",
-   "outfit": "villager",
+   "outfit": "sailor",
    "hair": "buzzed",
    "hair_color": "black",
    "skin": "olive",
-   "beard": false,
-   "color": "brown",
+   "beard": true,
+   "aura": "gold",
+   "color": "navy",
    "scale": 1,
-   "at": "center",
-   "face": "ship"
+   "at": "ship",
+   "face": "mast"
   },
   {
    "id": "captain",
    "gender": "male",
-   "outfit": "noble",
-   "hair": "parted",
+   "outfit": "sailor",
+   "hair": "buzzed",
    "hair_color": "grey",
-   "skin": "fair",
-   "beard": true,
-   "color": "navy",
-   "scale": 1,
+   "skin": "tan",
+   "beard": false,
+   "color": "white",
+   "scale": 1.05,
    "at": "ship",
    "face": "dschahan"
   },
@@ -38,18 +39,15 @@
    "id": "crew",
    "crowd": 6,
    "gender": "mixed",
-   "outfit": [
-    "villager",
-    "farmer"
-   ],
+   "outfit": "sailor",
    "at": "ship",
    "spread": 4,
    "formation": "cluster",
    "palette": [
-    "brown",
-    "olive",
-    "tan",
-    "grey"
+    "navy",
+    "white",
+    "black",
+    "brown"
    ]
   }
  ],
@@ -59,29 +57,64 @@
    "what": "sailing ship with one tall mast",
    "count": 1,
    "at": "center",
+   "spread": 0,
    "height": 12
   },
   {
-   "id": "cauldron",
-   "what": "chest",
+   "id": "mast",
+   "what": "tall wooden mast rising from the ship",
    "count": 1,
    "at": {
-    "near": "ship",
-    "dist": 3,
-    "az": 90
+    "at": "ship",
+    "offset": [
+     0,
+     0
+    ]
    },
-   "height": 0.8
+   "spread": 0,
+   "height": 10
+  },
+  {
+   "id": "cauldron",
+   "what": "large round cauldron with a wide mouth and a lid",
+   "count": 1,
+   "at": {
+    "at": "ship",
+    "offset": [
+     2,
+     0
+    ]
+   },
+   "spread": 0,
+   "height": 1
   },
   {
    "id": "spoon",
-   "what": "signpost",
+   "what": "large wooden spoon with a long handle",
    "count": 1,
    "at": {
-    "near": "cauldron",
-    "dist": 1,
-    "az": 0
+    "at": "ship",
+    "offset": [
+     3,
+     0
+    ]
    },
+   "spread": 0,
    "height": 0.5
+  },
+  {
+   "id": "soup_barrel",
+   "what": "barrel of soup broth",
+   "count": 1,
+   "at": {
+    "at": "ship",
+    "offset": [
+     2.5,
+     1
+    ]
+   },
+   "spread": 0,
+   "height": 0.95
   }
  ],
  "scenes": [
@@ -92,40 +125,44 @@
     {
      "shot": "establishing",
      "focus": "ship",
-     "move": "push",
-     "secs": 2.5,
+     "secs": 3,
      "do": [
       {
        "who": "dschahan",
        "action": "walk",
        "from": "center",
-       "to": {
-        "near": "ship",
-        "dist": 2,
-        "az": 0
-       },
-       "secs": 2.5
+       "to": "ship",
+       "secs": 3
       }
      ]
     },
     {
      "shot": "medium",
      "focus": "dschahan",
-     "side": "3q_left",
-     "move": "static",
+     "side": "3q_right",
      "secs": 2.5,
      "do": [
       {
        "who": "dschahan",
-       "action": "ascend",
-       "from": {
-        "near": "ship",
-        "dist": 2,
-        "az": 0
-       },
+       "action": "look",
+       "face": "mast",
+       "secs": 2.5
+      }
+     ]
+    },
+    {
+     "shot": "wide",
+     "focus": "dschahan",
+     "side": "3q_left",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "enter",
+       "from": "ship",
        "to": "ship",
        "secs": 2.5,
-       "energy": 1.2
+       "face": "mast"
       }
      ]
     }
@@ -139,27 +176,39 @@
      "shot": "close",
      "focus": "captain",
      "side": "front",
-     "move": "static",
-     "secs": 2.5,
+     "secs": 3,
      "do": [
       {
        "who": "captain",
        "action": "speak",
        "face": "dschahan",
-       "secs": 2.5
+       "secs": 3
       }
      ]
     },
     {
      "shot": "medium",
      "focus": "dschahan",
-     "side": "3q_right",
-     "move": "static",
-     "secs": 2,
+     "side": "3q_left",
+     "secs": 2.5,
      "do": [
       {
        "who": "dschahan",
        "action": "listen",
+       "face": "captain",
+       "secs": 2.5
+      }
+     ]
+    },
+    {
+     "shot": "close",
+     "focus": "dschahan",
+     "side": "front",
+     "secs": 2,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "ponder",
        "face": "captain",
        "secs": 2
       }
@@ -172,18 +221,32 @@
    "narration": "\"Captain, I can climb from bottom to top and from top to bottom.\"",
    "beats": [
     {
-     "shot": "close",
+     "shot": "medium",
      "focus": "dschahan",
      "side": "front",
-     "move": "push",
+     "secs": 3,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "gesture",
+       "face": "captain",
+       "secs": 3
+      }
+     ]
+    },
+    {
+     "shot": "low",
+     "focus": "dschahan",
+     "side": "3q_right",
      "secs": 2.5,
      "do": [
       {
        "who": "dschahan",
-       "action": "speak",
-       "face": "captain",
+       "action": "climb",
+       "from": "ship",
+       "to": "mast",
        "secs": 2.5,
-       "energy": 1.2
+       "energy": 1.5
       }
      ]
     },
@@ -191,20 +254,15 @@
      "shot": "medium",
      "focus": "dschahan",
      "side": "3q_left",
-     "move": "static",
-     "secs": 2.5,
+     "secs": 2,
      "do": [
       {
        "who": "dschahan",
-       "action": "climb from bottom to top",
-       "from": "ship",
-       "to": {
-        "near": "ship",
-        "dist": 0,
-        "az": 0
-       },
-       "secs": 2.5,
-       "energy": 1.4
+       "action": "descend",
+       "from": "mast",
+       "to": "ship",
+       "secs": 2,
+       "energy": 1.2
       }
      ]
     }
@@ -218,34 +276,45 @@
      "shot": "close",
      "focus": "captain",
      "side": "front",
-     "move": "static",
-     "secs": 2,
+     "secs": 2.5,
      "do": [
       {
        "who": "captain",
        "action": "nod",
-       "secs": 0.8
-      },
-      {
-       "who": "captain",
-       "action": "speak",
        "face": "dschahan",
-       "secs": 2
+       "secs": 2.5
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "3q_right",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "climb",
+       "from": "ship",
+       "to": "mast",
+       "secs": 2.5,
+       "energy": 1.3
       }
      ]
     },
     {
      "shot": "low",
-     "focus": "ship",
-     "side": "front",
-     "move": "static",
-     "secs": 2.5,
+     "focus": "dschahan",
+     "side": "3q_left",
+     "secs": 2,
      "do": [
       {
        "who": "dschahan",
-       "action": "look",
-       "face": "ship",
-       "secs": 2.5
+       "action": "descend",
+       "from": "mast",
+       "to": "ship",
+       "secs": 2,
+       "energy": 1.1
       }
      ]
     }
@@ -256,33 +325,16 @@
    "narration": "\"No, Captain; that is too high for me. I cannot climb up; but I will show you what one can accomplish by going down.",
    "beats": [
     {
-     "shot": "medium",
-     "focus": "dschahan",
-     "side": "3q_right",
-     "move": "static",
-     "secs": 2.5,
-     "do": [
-      {
-       "who": "dschahan",
-       "action": "shake head and speak",
-       "face": "captain",
-       "secs": 2.5
-      }
-     ]
-    },
-    {
      "shot": "close",
      "focus": "dschahan",
      "side": "front",
-     "move": "push",
-     "secs": 2.5,
+     "secs": 3,
      "do": [
       {
        "who": "dschahan",
-       "action": "speak",
+       "action": "gesture",
        "face": "captain",
-       "secs": 2.5,
-       "energy": 1.3
+       "secs": 3
       }
      ]
     },
@@ -290,20 +342,29 @@
      "shot": "medium",
      "focus": "dschahan",
      "side": "3q_left",
-     "move": "static",
-     "secs": 2.5,
+     "secs": 3,
      "do": [
       {
        "who": "dschahan",
        "action": "descend",
-       "from": "ship",
-       "to": {
-        "near": "cauldron",
-        "dist": 1,
-        "az": 0
-       },
-       "secs": 2.5,
-       "energy": 1.1
+       "from": "mast",
+       "to": "ship",
+       "secs": 3,
+       "energy": 1.2
+      }
+     ]
+    },
+    {
+     "shot": "full",
+     "focus": "dschahan",
+     "side": "3q_right",
+     "secs": 2.5,
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "reach",
+       "face": "cauldron",
+       "secs": 2.5
       }
      ]
     }
@@ -316,39 +377,48 @@
     {
      "shot": "wide",
      "focus": "ship",
-     "side": "3q_right",
      "secs": 2.5,
+     "present": [
+      "dschahan",
+      "captain",
+      "crew",
+      "ship",
+      "mast"
+     ],
      "do": [
       {
-       "who": "dschahan",
-       "action": "point",
-       "from": "center",
-       "to": {
-        "near": "cauldron",
-        "dist": 2,
-        "az": 90
-       },
+       "who": "captain",
+       "action": "shout",
+       "face": "dschahan",
        "secs": 2.5,
-       "energy": 1.2
+       "energy": 1.6
       }
      ]
     },
     {
      "shot": "medium",
      "focus": "dschahan",
-     "side": "front",
+     "side": "3q_left",
      "secs": 2.5,
+     "present": [
+      "dschahan",
+      "cauldron"
+     ],
      "do": [
       {
        "who": "dschahan",
-       "action": "gesture",
+       "action": "reach",
+       "from": "ship",
+       "to": {
+        "at": "ship",
+        "offset": [
+         2,
+         0
+        ]
+       },
+       "face": "cauldron",
        "secs": 2.5,
-       "energy": 1.4
-      },
-      {
-       "who": "captain",
-       "action": "nod",
-       "secs": 1.5
+       "energy": 1.2
       }
      ]
     }
@@ -361,19 +431,26 @@
     {
      "shot": "follow",
      "focus": "crew",
-     "side": "left",
-     "secs": 3,
+     "side": "right",
+     "secs": 2.5,
+     "present": [
+      "crew",
+      "cauldron"
+     ],
      "do": [
       {
        "who": "crew",
        "action": "carry",
        "from": "ship",
        "to": {
-        "near": "cauldron",
-        "dist": 2,
-        "az": 90
+        "at": "ship",
+        "offset": [
+         2,
+         0
+        ]
        },
-       "secs": 3,
+       "face": "cauldron",
+       "secs": 2.5,
        "energy": 1.2
       }
      ]
@@ -381,13 +458,26 @@
     {
      "shot": "medium",
      "focus": "dschahan",
-     "side": "3q_left",
+     "side": "front",
      "secs": 3,
+     "present": [
+      "dschahan",
+      "cauldron",
+      "spoon"
+     ],
      "do": [
       {
        "who": "dschahan",
+       "action": "grab",
+       "face": "cauldron",
+       "secs": 1.5,
+       "energy": 1.4
+      },
+      {
+       "who": "dschahan",
        "action": "eat",
-       "secs": 3,
+       "face": "cauldron",
+       "secs": 1.5,
        "energy": 1.6
       }
      ]
@@ -395,12 +485,17 @@
     {
      "shot": "close",
      "focus": "dschahan",
-     "side": "front",
+     "side": "3q_right",
      "secs": 2.5,
+     "present": [
+      "dschahan",
+      "cauldron"
+     ],
      "do": [
       {
        "who": "dschahan",
        "action": "eat",
+       "face": "cauldron",
        "secs": 2.5,
        "energy": 1.8
       }
@@ -410,29 +505,50 @@
   },
   {
    "time": "day",
-   "narration": "When the bottom of the cauldron became visible, he cried:",
+   "narration": "When the bottom of the cauldron became visible, he cried: \"Do you see it now? Even going down, with the spoon, is a feat.\"",
    "beats": [
     {
      "shot": "low",
      "focus": "cauldron",
-     "side": "front",
      "secs": 2.5,
+     "present": [
+      "cauldron",
+      "spoon"
+     ],
      "do": [
       {
        "who": "dschahan",
-       "action": "lean",
-       "from": {
-        "near": "cauldron",
-        "dist": 1,
-        "az": 90
-       },
-       "to": {
-        "near": "cauldron",
-        "dist": 0.5,
-        "az": 90
-       },
+       "action": "inspect",
+       "face": "cauldron",
        "secs": 2.5,
+       "energy": 1
+      }
+     ]
+    },
+    {
+     "shot": "medium",
+     "focus": "dschahan",
+     "side": "left",
+     "secs": 3,
+     "present": [
+      "dschahan",
+      "cauldron",
+      "spoon"
+     ],
+     "do": [
+      {
+       "who": "dschahan",
+       "action": "grab",
+       "face": "spoon",
+       "secs": 1,
        "energy": 1.2
+      },
+      {
+       "who": "dschahan",
+       "action": "shout",
+       "face": "cauldron",
+       "secs": 2,
+       "energy": 1.8
       }
      ]
     },
@@ -441,76 +557,17 @@
      "focus": "dschahan",
      "side": "front",
      "secs": 2.5,
-     "do": [
-      {
-       "who": "dschahan",
-       "action": "shout",
-       "secs": 2.5,
-       "energy": 2
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "time": "day",
-   "narration": "\"Do you see it now? Even going down, with the spoon, is a feat.\"",
-   "beats": [
-    {
-     "shot": "medium",
-     "focus": "dschahan",
-     "side": "3q_right",
-     "secs": 3,
+     "present": [
+      "dschahan",
+      "spoon"
+     ],
      "do": [
       {
        "who": "dschahan",
        "action": "gesture",
-       "secs": 3,
-       "energy": 1.6
-      }
-     ]
-    },
-    {
-     "shot": "wide",
-     "focus": "dschahan",
-     "side": "front",
-     "secs": 3,
-     "do": [
-      {
-       "who": "dschahan",
-       "action": "pick",
-       "from": {
-        "near": "cauldron",
-        "dist": 1,
-        "az": 90
-       },
-       "to": {
-        "near": "spoon",
-        "dist": 0.5,
-        "az": 0
-       },
-       "secs": 1.5,
-       "energy": 1.2
-      },
-      {
-       "who": "dschahan",
-       "action": "eat",
-       "secs": 1.5,
-       "energy": 1.5
-      }
-     ]
-    },
-    {
-     "shot": "medium",
-     "focus": "captain",
-     "side": "front",
-     "secs": 2.5,
-     "do": [
-      {
-       "who": "captain",
-       "action": "nod",
+       "face": "spoon",
        "secs": 2.5,
-       "energy": 1
+       "energy": 1.4
       }
      ]
     }
