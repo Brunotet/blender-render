@@ -262,9 +262,8 @@
   },
   {
    "id": "soup_barrel_0",
-   "asset": {
-    "kit": "fantasy-props-megakit",
-    "n": "Barrel"
+   "build": {
+    "code": "import bpy\nimport bmesh\nimport math\n\n# Barrel body - octagonal prism\nbm = bmesh.new()\nme = bpy.data.meshes.new('barrel_body')\n\nsegs = 12\nbottom_r = 0.22\nmid_r = 0.28\ntop_r = 0.22\nheight = 0.6\n\nverts_bottom = []\nverts_mid = []\nverts_top = []\n\nfor i in range(segs):\n    a = 2 * math.pi * i / segs\n    verts_bottom.append(bm.verts.new((bottom_r * math.cos(a), bottom_r * math.sin(a), 0)))\n    verts_mid.append(bm.verts.new((mid_r * math.cos(a), mid_r * math.sin(a), height * 0.5)))\n    verts_top.append(bm.verts.new((top_r * math.cos(a), top_r * math.sin(a), height)))\n\nbm.verts.ensure_lookup_table()\n\n# Bottom face\nbm.faces.new(list(reversed(verts_bottom)))\n\n# Bottom band\nfor i in range(segs):\n    j = (i + 1) % segs\n    bm.faces.new([verts_bottom[i], verts_bottom[j], verts_mid[j], verts_mid[i]])\n\n# Top band\nfor i in range(segs):\n    j = (i + 1) % segs\n    bm.faces.new([verts_mid[i], verts_mid[j], verts_top[j], verts_top[i]])\n\n# Top face\nbm.faces.new(verts_top)\n\nbm.to_mesh(me)\nbm.free()\n\nob_body = bpy.data.objects.new('barrel_body', me)\nbpy.context.scene.collection.objects.link(ob_body)\nme.materials.append(mat('barrel_wood', '#8B5E3C', rough=0.8))\n\n# Metal bands\nband_results = []\nfor band_z in [0.08, 0.3, 0.52]:\n    bm2 = bmesh.new()\n    me2 = bpy.data.meshes.new(f'band_{band_z}')\n    inner_r = mid_r * 0.95\n    outer_r = mid_r * 1.05\n    band_h = 0.03\n    for i in range(segs):\n        a = 2 * math.pi * i / segs\n        r = inner_r + (outer_r - inner_r) * (1 - abs(band_z - 0.3) / 0.3)\n        x = r * math.cos(a)\n        y = r * math.sin(a)\n        bm2.verts.new((x, y, band_z - band_h))\n        bm2.verts.new((x, y, band_z + band_h))\n    bm2.verts.ensure_lookup_table()\n    for i in range(segs):\n        j = (i + 1) % segs\n        bm2.faces.new([bm2.verts[i*2], bm2.verts[j*2], bm2.verts[j*2+1], bm2.verts[i*2+1]])\n    bm2.to_mesh(me2)\n    bm2.free()\n    band_ob = bpy.data.objects.new(f'band_{band_z}', me2)\n    bpy.context.scene.collection.objects.link(band_ob)\n    me2.materials.append(mat('barrel_metal', '#5C5C5C', rough=0.4, metal=0.6))\n    band_results.append(band_ob)\n\n# Soup surface\nbm3 = bmesh.new()\nme3 = bpy.data.meshes.new('soup_surface')\nsoup_r = top_r * 0.9\nsoup_z = height - 0.05\nfor i in range(segs):\n    a = 2 * math.pi * i / segs\n    bm3.verts.new((soup_r * math.cos(a), soup_r * math.sin(a), soup_z))\nbm3.verts.ensure_lookup_table()\nverts_list = list(bm3.verts)\nbm3.faces.new(verts_list)\nbm3.to_mesh(me3)\nbm3.free()\n\nob_soup = bpy.data.objects.new('soup_surface', me3)\nbpy.context.scene.collection.objects.link(ob_soup)\nme3.materials.append(mat('soup_broth', '#D4A050', rough=0.3))\n\nRESULT = [ob_body] + band_results + [ob_soup]\nANCHORS = {'rim': (0, 0, height), 'soup_surface': (0, 0, soup_z)}"
    },
    "pos": [
     4.802,
@@ -272,7 +271,7 @@
    ],
    "rot_z": 188.6,
    "height": 0.95,
-   "max_w": 0.92
+   "what": "barrel of soup broth"
   }
  ],
  "lights": [],
@@ -306,7 +305,7 @@
      "char": "dschahan",
      "clip": "Walk_Loop",
      "at": 0.0,
-     "energy": 1.0,
+     "energy": 0.8,
      "dur": 0.5,
      "speed": 1.0,
      "move": {
@@ -413,7 +412,7 @@
      "char": "dschahan",
      "clip": "Idle_Loop",
      "at": 0.0,
-     "energy": 0.8,
+     "energy": 1.0,
      "move": {
       "to": [
        0.0,
@@ -605,9 +604,9 @@
     },
     "from": {
      "az": 218.0,
-     "dist": 3.6,
+     "dist": 4.752,
      "h": 1.53,
-     "lens": 44
+     "lens": 41.8
     },
     "to": {
      "az": 218.0,
@@ -651,13 +650,13 @@
      ]
     },
     "from": {
-     "az": 218.0,
-     "dist": 3.564,
+     "az": 142.0,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 49.4
+     "lens": 52
     },
     "to": {
-     "az": 218.0,
+     "az": 142.0,
      "dist": 2.7,
      "h": 1.656,
      "lens": 52
@@ -889,20 +888,26 @@
    "time": "day",
    "camera": {
     "target": {
-     "char": "dschahan"
+     "char": "dschahan",
+     "offset": [
+      0.0,
+      0.0,
+      0.15
+     ]
     },
     "from": {
-     "az": -106.01,
-     "dist": 7.2,
-     "h": 1.62,
-     "lens": 32
+     "az": -30.01,
+     "dist": 4.752,
+     "h": 1.53,
+     "lens": 41.8
     },
     "to": {
-     "az": -106.01,
-     "dist": 7.2,
-     "h": 1.62,
-     "lens": 32
-    }
+     "az": -30.01,
+     "dist": 3.6,
+     "h": 1.53,
+     "lens": 44
+    },
+    "frame": "waist"
    },
    "actions": [
     {
@@ -930,13 +935,13 @@
      "char": "dschahan"
     },
     "from": {
-     "az": -30.01,
+     "az": -106.01,
      "dist": 4.32,
      "h": 2.07,
      "lens": 28
     },
     "to": {
-     "az": -30.01,
+     "az": -106.01,
      "dist": 4.32,
      "h": 0.2,
      "lens": 28
@@ -973,13 +978,13 @@
      ]
     },
     "from": {
-     "az": 180.0,
-     "dist": 3.564,
+     "az": 218.0,
+     "dist": 2.7,
      "h": 1.656,
-     "lens": 49.4
+     "lens": 52
     },
     "to": {
-     "az": 180.0,
+     "az": 218.0,
      "dist": 2.7,
      "h": 1.656,
      "lens": 52
@@ -989,9 +994,9 @@
    "actions": [
     {
      "char": "dschahan",
-     "clip": "Idle_Talking_Loop",
+     "clip": "X_gesture_2",
      "at": 0.0,
-     "energy": 1.4,
+     "energy": 0.0,
      "move": {
       "to": [
        0.0,
@@ -1002,7 +1007,8 @@
        0.0
       ]
      },
-     "dur": 3.0
+     "dur": 3.0,
+     "lib": "Idle_Talking_Loop"
     }
    ],
    "narration": "\"No,"
@@ -1048,15 +1054,15 @@
      ]
     },
     "from": {
-     "az": 218.0,
+     "az": 142.0,
      "dist": 3.6,
-     "h": 1.53,
+     "h": 3.33,
      "lens": 44
     },
     "to": {
-     "az": 218.0,
+     "az": 142.0,
      "dist": 3.6,
-     "h": 1.53,
+     "h": 0.765,
      "lens": 44
     },
     "frame": "waist"
@@ -1115,14 +1121,14 @@
      "char": "dschahan"
     },
     "from": {
-     "az": 49.44,
+     "az": 125.44,
      "dist": 5.04,
      "h": 1.44,
      "lens": 38
     },
     "to": {
-     "az": 49.44,
-     "dist": 8.064,
+     "az": 125.44,
+     "dist": 5.04,
      "h": 1.44,
      "lens": 38
     }
@@ -1189,13 +1195,13 @@
      ]
     },
     "from": {
-     "az": 38.0,
+     "az": 0.0,
      "dist": 26.4,
      "h": 6.811,
      "lens": 32
     },
     "to": {
-     "az": 38.0,
+     "az": 0.0,
      "dist": 26.4,
      "h": 6.811,
      "lens": 32
@@ -1253,13 +1259,13 @@
      ]
     },
     "from": {
-     "az": 124.11,
+     "az": 48.11,
      "dist": 4.752,
      "h": 1.53,
      "lens": 41.8
     },
     "to": {
-     "az": 124.11,
+     "az": 48.11,
      "dist": 3.6,
      "h": 1.53,
      "lens": 44
@@ -1337,13 +1343,13 @@
      ]
     },
     "from": {
-     "az": 48.11,
+     "az": 124.11,
      "dist": 3.375,
      "h": 1.656,
      "lens": 52
     },
     "to": {
-     "az": 8.11,
+     "az": 84.11,
      "dist": 2.7,
      "h": 1.656,
      "lens": 52
@@ -1771,15 +1777,15 @@
      ]
     },
     "from": {
-     "az": 38.0,
+     "az": 90.0,
      "dist": 8.556,
-     "h": 11.437,
+     "h": 1.437,
      "lens": 28
     },
     "to": {
-     "az": 38.0,
+     "az": 90.0,
      "dist": 8.556,
-     "h": 0.719,
+     "h": 1.437,
      "lens": 28
     }
    },
@@ -1818,14 +1824,14 @@
      ]
     },
     "from": {
-     "az": 176.11,
+     "az": 124.11,
      "dist": 3.6,
      "h": 1.53,
      "lens": 44
     },
     "to": {
-     "az": 176.11,
-     "dist": 3.6,
+     "az": 124.11,
+     "dist": 5.22,
      "h": 1.53,
      "lens": 44
     },
@@ -1852,9 +1858,9 @@
     },
     {
      "char": "dschahan",
-     "clip": "Idle_Rail_Call",
+     "clip": "X_shout_10",
      "at": 1.0,
-     "energy": 1.8,
+     "energy": 0.0,
      "move": {
       "to": [
        2.0,
@@ -1865,7 +1871,8 @@
        -0.261
       ]
      },
-     "dur": 2.0
+     "dur": 2.0,
+     "lib": "Idle_Rail_Call"
     }
    ],
    "narration": "he cried: \"Do you see it now?"
@@ -1883,13 +1890,13 @@
      ]
     },
     "from": {
-     "az": 124.11,
+     "az": 86.11,
      "dist": 2.7,
      "h": 1.656,
      "lens": 40.6
     },
     "to": {
-     "az": 124.11,
+     "az": 86.11,
      "dist": 2.7,
      "h": 1.656,
      "lens": 52
@@ -2471,6 +2478,334 @@
    ],
    "hold": false,
    "note": "A man gestures openly with both hands as if presenting possibilities, arms sweeping outward and upward in a welcoming explanatory motion, then returns to rest."
+  },
+  "X_gesture_2": {
+   "name": "X_gesture_2",
+   "dur": 3.0,
+   "loop": false,
+   "keys": [
+    {
+     "pelvis": [
+      0,
+      0.92,
+      0
+     ],
+     "lean": [
+      0,
+      0,
+      0
+     ],
+     "head": [
+      0,
+      0,
+      0
+     ],
+     "hand_l": [
+      -0.04,
+      0.94,
+      0.26
+     ],
+     "hand_r": [
+      -0.04,
+      0.94,
+      -0.26
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.0
+    },
+    {
+     "pelvis": [
+      0,
+      0.82,
+      0
+     ],
+     "lean": [
+      12,
+      0,
+      0
+     ],
+     "head": [
+      8,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.1,
+      1.05,
+      0.22
+     ],
+     "hand_r": [
+      0.08,
+      1,
+      -0.22
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.11666666666666665
+    },
+    {
+     "pelvis": [
+      0.02,
+      0.72,
+      0.02
+     ],
+     "lean": [
+      8,
+      0,
+      5
+     ],
+     "head": [
+      5,
+      -5,
+      0
+     ],
+     "hand_l": [
+      0.25,
+      1.55,
+      0.15
+     ],
+     "hand_r": [
+      0.12,
+      1.1,
+      -0.28
+     ],
+     "elbow_l": [
+      0.1,
+      1.3,
+      0.2
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.25
+    },
+    {
+     "pelvis": [
+      0.04,
+      0.85,
+      0
+     ],
+     "lean": [
+      5,
+      0,
+      0
+     ],
+     "head": [
+      0,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.3,
+      1.7,
+      0.1
+     ],
+     "hand_r": [
+      0.18,
+      1.2,
+      -0.25
+     ],
+     "elbow_r": [
+      0.05,
+      1.1,
+      -0.2
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.39999999999999997
+    },
+    {
+     "pelvis": [
+      0.02,
+      0.78,
+      0.01
+     ],
+     "lean": [
+      10,
+      0,
+      -5
+     ],
+     "head": [
+      5,
+      5,
+      0
+     ],
+     "hand_l": [
+      0.15,
+      1.15,
+      0.28
+     ],
+     "hand_r": [
+      0.28,
+      1.65,
+      -0.12
+     ],
+     "elbow_r": [
+      0.12,
+      1.35,
+      -0.18
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.5499999999999999
+    },
+    {
+     "pelvis": [
+      0,
+      0.9,
+      0
+     ],
+     "lean": [
+      6,
+      0,
+      0
+     ],
+     "head": [
+      0,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.2,
+      1.3,
+      0.25
+     ],
+     "hand_r": [
+      0.32,
+      1.75,
+      -0.1
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.7000000000000001
+    },
+    {
+     "pelvis": [
+      0,
+      0.86,
+      0
+     ],
+     "lean": [
+      8,
+      0,
+      0
+     ],
+     "head": [
+      3,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.25,
+      1.5,
+      0.2
+     ],
+     "hand_r": [
+      0.2,
+      1.4,
+      -0.22
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.85
+    },
+    {
+     "pelvis": [
+      0,
+      0.92,
+      0
+     ],
+     "lean": [
+      0,
+      0,
+      0
+     ],
+     "head": [
+      0,
+      0,
+      0
+     ],
+     "hand_l": [
+      -0.04,
+      0.94,
+      0.26
+     ],
+     "hand_r": [
+      -0.04,
+      0.94,
+      -0.26
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 1.0
+    }
+   ],
+   "hold": false,
+   "note": "Climbing motion: alternating hand reaches upward with body rise and slight lean, arms reaching overhead in sequence"
   },
   "X_reach_3": {
    "name": "X_reach_3",
@@ -4391,6 +4726,281 @@
    ],
    "hold": false,
    "note": "Bend down and reach both hands toward the bottom of the cauldron to grab it, then rise back up."
+  },
+  "X_shout_10": {
+   "name": "X_shout_10",
+   "dur": 2.0,
+   "loop": false,
+   "keys": [
+    {
+     "pelvis": [
+      0,
+      0.92,
+      0
+     ],
+     "lean": [
+      5,
+      0,
+      0
+     ],
+     "head": [
+      -5,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.15,
+      1.1,
+      -0.2
+     ],
+     "hand_r": [
+      0.15,
+      1.1,
+      0.2
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.0
+    },
+    {
+     "pelvis": [
+      0.02,
+      0.9,
+      0
+     ],
+     "lean": [
+      8,
+      0,
+      0
+     ],
+     "head": [
+      -15,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.2,
+      1.15,
+      -0.22
+     ],
+     "hand_r": [
+      0.2,
+      1.15,
+      0.22
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.05
+    },
+    {
+     "pelvis": [
+      0.05,
+      0.88,
+      0
+     ],
+     "lean": [
+      12,
+      0,
+      0
+     ],
+     "head": [
+      -20,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.3,
+      1.3,
+      -0.25
+     ],
+     "hand_r": [
+      0.3,
+      1.3,
+      0.25
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.15
+    },
+    {
+     "pelvis": [
+      0.08,
+      0.87,
+      0
+     ],
+     "lean": [
+      15,
+      0,
+      5
+     ],
+     "head": [
+      -25,
+      10,
+      0
+     ],
+     "hand_l": [
+      0.35,
+      1.4,
+      -0.3
+     ],
+     "hand_r": [
+      0.35,
+      1.4,
+      0.3
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.3
+    },
+    {
+     "pelvis": [
+      0.1,
+      0.86,
+      0
+     ],
+     "lean": [
+      18,
+      0,
+      0
+     ],
+     "head": [
+      -30,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.4,
+      1.5,
+      -0.35
+     ],
+     "hand_r": [
+      0.4,
+      1.5,
+      0.35
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.5
+    },
+    {
+     "pelvis": [
+      0.05,
+      0.88,
+      0
+     ],
+     "lean": [
+      12,
+      0,
+      -5
+     ],
+     "head": [
+      -20,
+      -10,
+      0
+     ],
+     "hand_l": [
+      0.3,
+      1.3,
+      -0.25
+     ],
+     "hand_r": [
+      0.3,
+      1.3,
+      0.25
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 0.7
+    },
+    {
+     "pelvis": [
+      0,
+      0.92,
+      0
+     ],
+     "lean": [
+      5,
+      0,
+      0
+     ],
+     "head": [
+      -5,
+      0,
+      0
+     ],
+     "hand_l": [
+      0.15,
+      1.1,
+      -0.2
+     ],
+     "hand_r": [
+      0.15,
+      1.1,
+      0.2
+     ],
+     "foot_l": [
+      0.01,
+      0,
+      0.09
+     ],
+     "foot_r": [
+      0.01,
+      0,
+      -0.09
+     ],
+     "t": 1.0
+    }
+   ],
+   "hold": false,
+   "note": "A man leans forward and shouts with open, expressive hand gestures, head leading the motion."
   },
   "X_gesture_11": {
    "name": "X_gesture_11",

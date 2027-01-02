@@ -1,8 +1,15 @@
 {
- "checked": 4,
+ "checked": 5,
  "repaired": [],
  "fallbacks": [],
  "failed": [],
  "rounds": 0,
+ "assets": [
+  {
+   "id": "soup_barrel_0",
+   "was": "fantasy-props-megakit/Barrel",
+   "now": "designed by the agent"
+  }
+ ],
  "ok": true
 }

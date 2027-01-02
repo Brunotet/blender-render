@@ -171,7 +171,7 @@
     "dur": 2.0,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "A man pondering: head tilts down and to the side, one hand rises toward chin in thought, slight torso twist, then settles back to neutral ready to gesture."
    },
    {
@@ -180,8 +180,17 @@
     "dur": 2.85,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "A man gestures openly with both hands as if presenting possibilities, arms sweeping outward and upward in a welcoming explanatory motion, then returns to rest."
+   },
+   {
+    "name": "X_gesture_2",
+    "verb": "gesture",
+    "dur": 3.0,
+    "model": "joj-agent",
+    "rounds": 0,
+    "cached": false,
+    "note": "Climbing motion: alternating hand reaches upward with body rise and slight lean, arms reaching overhead in sequence"
    },
    {
     "name": "X_reach_3",
@@ -189,7 +198,7 @@
     "dur": 2.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "A slow, deliberate crouch downward with arms extending forward to present the gesture of going down, settling into a mid-squat as the word 'down' lands."
    },
    {
@@ -198,7 +207,7 @@
     "dur": 2.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "A man reaches his right hand high overhead and forward, head leading the gaze upward, then settles back to relaxed standing."
    },
    {
@@ -207,7 +216,7 @@
     "dur": 1.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "Dschahan reaches forward with both hands to grab food, anticipating the eating action"
    },
    {
@@ -216,7 +225,7 @@
     "dur": 1.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "a gluttonous bite: lean forward eagerly, bring food to mouth with an open eager posture, head down toward the food, then settle back"
    },
    {
@@ -225,7 +234,7 @@
     "dur": 2.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "Man scoops and eats food, alternating bites with subtle torso sway and head bobbing, finishing the plate by 2.1s then relaxing arms back down."
    },
    {
@@ -234,7 +243,7 @@
     "dur": 2.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "Character leans forward to inspect an empty plate or surface below, scanning left to right, then relaxes back to standing."
    },
    {
@@ -243,8 +252,17 @@
     "dur": 1.0,
     "model": "joj-agent",
     "rounds": 1,
-    "cached": false,
+    "cached": true,
     "note": "Bend down and reach both hands toward the bottom of the cauldron to grab it, then rise back up."
+   },
+   {
+    "name": "X_shout_10",
+    "verb": "shout",
+    "dur": 2.0,
+    "model": "joj-agent",
+    "rounds": 0,
+    "cached": false,
+    "note": "A man leans forward and shouts with open, expressive hand gestures, head leading the motion."
    },
    {
     "name": "X_gesture_11",
@@ -252,7 +270,7 @@
     "dur": 2.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "A man gestures with a spoon, lowering it from a proud height as he speaks about the feat of eating with it."
    },
    {
@@ -261,7 +279,7 @@
     "dur": 3.0,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "Captain speaks with natural gestures - slight lean forward, expressive hand movements, head turns toward the person addressed, then settles back to neutral stan"
    },
    {
@@ -270,7 +288,7 @@
     "dur": 2.5,
     "model": "joj-agent",
     "rounds": 1,
-    "cached": false,
+    "cached": true,
     "note": "A captain nods emphatically \u2014 head and torso pitch through a full nodding cycle with clear up-down motion, hands drifting slightly with the body, feet planted, "
    },
    {
@@ -279,22 +297,11 @@
     "dur": 2.5,
     "model": "joj-agent",
     "rounds": 0,
-    "cached": false,
+    "cached": true,
     "note": "Captain bellows a command with growing authority\u2014leaning forward, arms sweeping outward and up, head thrust forward with commanding asymmetry"
    }
   ],
-  "fell_back": [
-   {
-    "verb": "gesture",
-    "dur": 3.0,
-    "why": "no valid pose script for 'gesture' after 3 tries: foot_r cannot reach its target at t=0.51 (short by 0.18 m; a leg reaches only 0.83 m from the hip): lower the pelvis or set foot_r to about [0.06, 0.26, 0.05] (u is the height above the standing ankle)"
-   },
-   {
-    "verb": "shout",
-    "dur": 2.0,
-    "why": "no valid pose script for 'shout' after 3 tries: foot_l cannot reach its target at t=0.25 (short by 0.05 m; a leg reaches only 0.83 m from the hip): lower the pelvis or set foot_l to about [0.02, 0.09, -0.07] (u is the height above the standing ankle)"
-   }
-  ],
+  "fell_back": [],
   "skipped": 0
  },
  "narrator": {

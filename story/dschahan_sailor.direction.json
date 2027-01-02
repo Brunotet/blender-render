@@ -6,162 +6,162 @@
    "shot": "establishing",
    "move": "static",
    "side": "3q_right",
-   "energy": 1.0,
+   "energy": 0.8,
    "why": "Introduce ship and Dschahan approaching"
   },
   "1": {
    "shot": "medium",
    "move": "push",
    "side": "3q_right",
-   "energy": 0.8,
-   "why": "Quiet anticipation as he looks up"
+   "energy": 1.0,
+   "why": "Focus on Dschahan's hopeful expression"
   },
   "2": {
    "shot": "wide",
    "move": "static",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "Show him entering the ship"
+   "why": "Show Dschahan entering the ship"
   },
   "3": {
    "shot": "close",
    "move": "static",
    "side": "front",
-   "energy": 1.4,
-   "why": "Captain's commanding question demands intimacy"
+   "energy": 1.0,
+   "why": "Captain's commanding question to Dschahan"
   },
   "4": {
    "shot": "medium",
-   "move": "static",
+   "move": "push",
    "side": "3q_left",
    "energy": 0.8,
-   "why": "Dschahan listens, modest and calm"
+   "why": "Dschahan listens and thinks quietly"
   },
   "5": {
    "shot": "close",
-   "move": "push",
-   "side": "3q_left",
+   "move": "static",
+   "side": "3q_right",
    "energy": 1.0,
-   "why": "Push into his thinking face"
+   "why": "Dschahan's contemplative face, side angle"
   },
   "6": {
    "shot": "medium",
    "move": "static",
    "side": "front",
    "energy": 1.4,
-   "why": "His confident answer with gesture"
+   "why": "Dschahan answers with confident gesture"
   },
   "7": {
    "shot": "low",
    "move": "rise",
    "side": "3q_right",
    "energy": 1.4,
-   "why": "Low angle rising with his climb"
+   "why": "Climb upward shows ambition and power"
   },
   "8": {
    "shot": "medium",
    "move": "descend",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "Camera follows his controlled descent"
+   "why": "Dschahan climbs back down to ship"
   },
   "9": {
    "shot": "close",
    "move": "static",
    "side": "front",
    "energy": 1.0,
-   "why": "Captain's approving nod, calm authority"
+   "why": "Captain nods approval at Dschahan"
   },
   "10": {
-   "shot": "wide",
-   "move": "static",
-   "side": "3q_right",
+   "shot": "medium",
+   "move": "push",
+   "side": "3q_left",
    "energy": 1.0,
-   "why": "Show full climb in ship context"
+   "why": "Dschahan climbs mast again confidently"
   },
   "11": {
    "shot": "low",
    "move": "descend",
-   "side": "3q_left",
+   "side": "3q_right",
    "energy": 1.0,
-   "why": "Low angle tracking his descent"
+   "why": "Dschahan descends, showing his method"
   },
   "12": {
    "shot": "close",
-   "move": "push",
-   "side": "front",
+   "move": "static",
+   "side": "3q_left",
    "energy": 1.4,
-   "why": "Push in on his honest admission"
+   "why": "Dschahan's clever proposal, side angle"
   },
   "13": {
    "shot": "medium",
-   "move": "static",
-   "side": "3q_left",
-   "energy": 1.0,
-   "why": "Steady frame for his explanation"
+   "move": "descend",
+   "side": "3q_right",
+   "energy": 1.4,
+   "why": "Dschahan demonstrates going down"
   },
   "14": {
    "shot": "full",
-   "move": "pull",
-   "side": "3q_right",
-   "energy": 1.4,
-   "why": "Pull back revealing his full gesture"
+   "move": "static",
+   "side": "3q_left",
+   "energy": 1.0,
+   "why": "Full body shows Dschahan's reach below"
   },
   "15": {
    "shot": "wide",
    "move": "static",
-   "side": "3q_left",
+   "side": "front",
    "energy": 1.0,
-   "why": "Captain's order shown in full scene"
+   "why": "Captain orders cauldron brought to ship"
   },
   "16": {
    "shot": "medium",
    "move": "push",
-   "side": "3q_left",
+   "side": "3q_right",
    "energy": 1.0,
-   "why": "Push toward Dschahan reaching down"
+   "why": "Dschahan reaches for the cauldron"
   },
   "17": {
    "shot": "follow",
    "move": "static",
    "side": "right",
    "energy": 1.0,
-   "why": "Track crew carrying the cauldron"
+   "why": "Crew carries cauldron toward Dschahan"
   },
   "18": {
    "shot": "medium",
    "move": "static",
    "side": "front",
    "energy": 1.4,
-   "why": "His eager grab and eating"
+   "why": "Dschahan grabs cauldron and eats eagerly"
   },
   "19": {
    "shot": "close",
    "move": "zoom",
    "side": "3q_right",
-   "energy": 1.8,
-   "why": "Zoom on gluttonous eating joy"
+   "energy": 1.4,
+   "why": "Close on Dschahan eating enthusiastically"
   },
   "20": {
    "shot": "low",
-   "move": "descend",
-   "side": "3q_left",
-   "energy": 1.0,
-   "why": "Descend toward cauldron bottom reveal"
+   "move": "static",
+   "side": "left",
+   "energy": 0.8,
+   "why": "Low angle on cauldron bottom revealed"
   },
   "21": {
    "shot": "medium",
-   "move": "static",
-   "side": "left",
+   "move": "pull",
+   "side": "3q_left",
    "energy": 1.8,
-   "why": "Triumphant shout with spoon raised"
+   "why": "Dschahan triumphantly shows the feat"
   },
   "22": {
    "shot": "close",
    "move": "push",
    "side": "3q_left",
    "energy": 1.4,
-   "why": "dschahan gestures at cauldron bottom"
+   "why": "triumphant pride in pointing down"
   }
  },
  "rejected": [],
@@ -170,5 +170,5 @@
   "joj-agent",
   "joj-agent"
  ],
- "seconds": 22.6
+ "seconds": 39.8
 }
