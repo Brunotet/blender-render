@@ -4,156 +4,171 @@
  "beats": {
   "0": {
    "shot": "establishing",
-   "move": "push",
-   "side": "front",
-   "energy": 0.8,
-   "why": "reveal ship and hero walking toward it"
+   "move": "static",
+   "side": "3q_right",
+   "energy": 1.0,
+   "why": "Introduce ship and Dschahan approaching"
   },
   "1": {
    "shot": "medium",
+   "move": "push",
+   "side": "3q_right",
+   "energy": 0.8,
+   "why": "Quiet anticipation as he looks up"
+  },
+  "2": {
+   "shot": "wide",
    "move": "static",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "hero decision to board the ship"
+   "why": "Show him entering the ship"
   },
-  "2": {
+  "3": {
    "shot": "close",
    "move": "static",
    "side": "front",
-   "energy": 1.0,
-   "why": "captain's challenging question lands"
-  },
-  "3": {
-   "shot": "medium",
-   "move": "static",
-   "side": "3q_right",
-   "energy": 0.8,
-   "why": "hero listens and considers answer"
+   "energy": 1.4,
+   "why": "Captain's commanding question demands intimacy"
   },
   "4": {
+   "shot": "medium",
+   "move": "static",
+   "side": "3q_left",
+   "energy": 0.8,
+   "why": "Dschahan listens, modest and calm"
+  },
+  "5": {
    "shot": "close",
    "move": "push",
    "side": "3q_left",
-   "energy": 1.4,
-   "why": "hero confident claim pushes forward"
-  },
-  "5": {
-   "shot": "low",
-   "move": "rise",
-   "side": "right",
-   "energy": 1.4,
-   "why": "climbing upward matches spoken feat"
+   "energy": 1.0,
+   "why": "Push into his thinking face"
   },
   "6": {
-   "shot": "close",
+   "shot": "medium",
    "move": "static",
    "side": "front",
-   "energy": 1.0,
-   "why": "captain approves and issues command"
+   "energy": 1.4,
+   "why": "His confident answer with gesture"
   },
   "7": {
    "shot": "low",
-   "move": "static",
+   "move": "rise",
    "side": "3q_right",
-   "energy": 0.8,
-   "why": "hero gazes up at tall mast"
+   "energy": 1.4,
+   "why": "Low angle rising with his climb"
   },
   "8": {
    "shot": "medium",
-   "move": "static",
+   "move": "descend",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "hero admits difficulty honestly"
+   "why": "Camera follows his controlled descent"
   },
   "9": {
    "shot": "close",
-   "move": "push",
+   "move": "static",
    "side": "front",
-   "energy": 1.4,
-   "why": "hero proposes going down instead"
+   "energy": 1.0,
+   "why": "Captain's approving nod, calm authority"
   },
   "10": {
-   "shot": "medium",
-   "move": "descend",
-   "side": "right",
-   "energy": 1.0,
-   "why": "camera drops with hero descending"
-  },
-  "11": {
    "shot": "wide",
    "move": "static",
    "side": "3q_right",
    "energy": 1.0,
-   "why": "hero points requesting cauldron of soup"
+   "why": "Show full climb in ship context"
+  },
+  "11": {
+   "shot": "low",
+   "move": "descend",
+   "side": "3q_left",
+   "energy": 1.0,
+   "why": "Low angle tracking his descent"
   },
   "12": {
-   "shot": "medium",
-   "move": "static",
+   "shot": "close",
+   "move": "push",
    "side": "front",
-   "energy": 1.0,
-   "why": "captain nods agreement to request"
+   "energy": 1.4,
+   "why": "Push in on his honest admission"
   },
   "13": {
-   "shot": "follow",
+   "shot": "medium",
    "move": "static",
-   "side": "left",
+   "side": "3q_left",
    "energy": 1.0,
-   "why": "crew carries cauldron across deck"
+   "why": "Steady frame for his explanation"
   },
   "14": {
+   "shot": "full",
+   "move": "pull",
+   "side": "3q_right",
+   "energy": 1.4,
+   "why": "Pull back revealing his full gesture"
+  },
+  "15": {
+   "shot": "wide",
+   "move": "static",
+   "side": "3q_left",
+   "energy": 1.0,
+   "why": "Captain's order shown in full scene"
+  },
+  "16": {
    "shot": "medium",
    "move": "push",
    "side": "3q_left",
-   "energy": 1.4,
-   "why": "hero eats eagerly and joyfully"
+   "energy": 1.0,
+   "why": "Push toward Dschahan reaching down"
   },
-  "15": {
-   "shot": "close",
-   "move": "static",
-   "side": "front",
-   "energy": 1.8,
-   "why": "gluttonous eating is comic peak"
-  },
-  "16": {
-   "shot": "low",
+  "17": {
+   "shot": "follow",
    "move": "static",
    "side": "right",
    "energy": 1.0,
-   "why": "cauldron bottom revealed from below"
-  },
-  "17": {
-   "shot": "close",
-   "move": "push",
-   "side": "3q_left",
-   "energy": 1.8,
-   "why": "hero triumphant shout at empty pot"
+   "why": "Track crew carrying the cauldron"
   },
   "18": {
    "shot": "medium",
    "move": "static",
-   "side": "3q_right",
+   "side": "front",
    "energy": 1.4,
-   "why": "hero gestures proudly at feat"
+   "why": "His eager grab and eating"
   },
   "19": {
-   "shot": "wide",
-   "move": "pull",
-   "side": "front",
-   "energy": 1.0,
-   "why": "pull back reveals whole crew scene"
+   "shot": "close",
+   "move": "zoom",
+   "side": "3q_right",
+   "energy": 1.8,
+   "why": "Zoom on gluttonous eating joy"
   },
   "20": {
-   "shot": "medium",
-   "move": "static",
+   "shot": "low",
+   "move": "descend",
    "side": "3q_left",
    "energy": 1.0,
-   "why": "captain nods approval closing story"
+   "why": "Descend toward cauldron bottom reveal"
+  },
+  "21": {
+   "shot": "medium",
+   "move": "static",
+   "side": "left",
+   "energy": 1.8,
+   "why": "Triumphant shout with spoon raised"
+  },
+  "22": {
+   "shot": "close",
+   "move": "push",
+   "side": "3q_left",
+   "energy": 1.4,
+   "why": "dschahan gestures at cauldron bottom"
   }
  },
  "rejected": [],
  "dropped": [],
  "models": [
+  "joj-agent",
   "joj-agent"
  ],
- "seconds": 31.0
+ "seconds": 22.6
 }
